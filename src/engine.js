@@ -1,7 +1,7 @@
 // Best on Paper play-by-play engine. Calibrated from 2022 nflverse play-by-play (DATA.league).
 // Exposes ENGINE.playGame(home, away, opts) -> {plays, drives, score, stats}
 var ENGINE = (function(){
-  var L, K = {cmp:0.22, yds:0.64, int:1.0, run:2.4, sack:1.0, ymul:1.12, rmul:1.08}; // fit to 2022 team scoring (RMSE ~2 pts/game)
+  var L, K = {cmp:0.22, yds:0.64, int:1.0, run:2.4, sack:1.0, ymul:1.12, rmul:1.08, hfa:0.012}; // fit to 2022 team scoring (RMSE ~2 pts/game)
   function init(league){ L = league; }
   var rnd = Math.random;
   function qsample(qs){ // sample from percentile table, linear between knots
@@ -19,7 +19,7 @@ var ENGINE = (function(){
     o = o || {};
     var st = {qtr:1, clock:900, pos: rnd()<.5?H:A, ball:75, down:1, togo:10, score:{}, ot:false, otPoss:0, half2Kick:null};
     st.score[H.abbr]=0; st.score[A.abbr]=0; st.half2Kick = st.pos===H?A:H;
-    var plays=[], drives=[], stats={}, drive=null, n=0, playsCap=260;
+    var plays=[], drives=[], stats={}, drive=null, n=0, playsCap=340;
     function S(team,who){ var k=team.abbr+'|'+who; return stats[k]||(stats[k]={team:team.abbr, who:who, cmp:0,att:0,pyds:0,ptd:0,int:0,sk:0,car:0,ryds:0,rtd:0,tgt:0,rec:0,reyds:0,retd:0,dsk:0,dint:0,ff:0}); }
     function other(t){ return t===H?A:H; }
     function fmtClock(){ var c=Math.max(0,st.clock); return (st.qtr<=4?'Q'+st.qtr:'OT')+' '+Math.floor(c/60)+':'+('0'+(c%60)).slice(-2); }
@@ -52,11 +52,12 @@ var ENGINE = (function(){
         if(st.score[H.abbr]===st.score[A.abbr] && !o.noOT){ log('Overtime', {key:1, marker:1}); st.qtr=5; st.clock=600; st.ot=true; st.otPoss=0; kickoff(rnd()<.5?H:A); return true; }
         st.over=true; return true;
       }
-      if(st.qtr===5){ endDrive('End of game'); st.over=true; return true; }
+      if(st.qtr===5){ if(o.playoff && st.score[H.abbr]===st.score[A.abbr]){ log('End of overtime period, still tied', {key:1, marker:1}); st.clock=600; st.otPoss=Math.max(st.otPoss,2); return false; } endDrive('End of game'); st.over=true; return true; }
       return false;
     }
     function quality(off, def, kind){ // EPA/play above league for this matchup
-      return kind==='pass' ? (off.offPass + def.defPass - L.league_epa.pass) : (off.offRun + def.defRun - L.league_epa.run);
+      var h = o.neutral ? 0 : (off===H ? K.hfa : -K.hfa);
+      return h + (kind==='pass' ? (off.offPass + def.defPass - L.league_epa.pass) : (off.offRun + def.defRun - L.league_epa.run));
     }
     function pickTarget(team){ var tg=team.names.tg, tot=0, i; for(i=0;i<tg.length;i++) tot+=tg[i].w; var r=rnd()*tot; for(i=0;i<tg.length;i++){ r-=tg[i].w; if(r<=0) return tg[i].tag; } return tg[0].tag; }
     function pickRusher(team){ var rb=team.names.rb, tot=0, i; for(i=0;i<rb.length;i++) tot+=rb[i].w; var r=rnd()*tot; for(i=0;i<rb.length;i++){ r-=rb[i].w; if(r<=0) return rb[i].tag; } return rb[0].tag; }

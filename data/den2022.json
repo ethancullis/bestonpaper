@@ -1842,5 +1842,6013 @@
    "pass": -0.007,
    "run": 0.014
   }
+ },
+ "names": {
+  "ARI": {
+   "qb": [
+    {
+     "n": "Kyler Murray",
+     "pos": "QB",
+     "v": 390.0,
+     "g": 11
+    },
+    {
+     "n": "Colt McCoy",
+     "pos": "QB",
+     "v": 132.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "James Conner",
+     "pos": "RB",
+     "v": 183.0,
+     "g": 13
+    },
+    {
+     "n": "Eno Benjamin",
+     "pos": "RB",
+     "v": 70.0,
+     "g": 10
+    },
+    {
+     "n": "Keaontay Ingram",
+     "pos": "RB",
+     "v": 27.0,
+     "g": 11
+    }
+   ],
+   "rec": [
+    {
+     "n": "Marquise Brown",
+     "pos": "WR",
+     "v": 107.0,
+     "g": 12
+    },
+    {
+     "n": "DeAndre Hopkins",
+     "pos": "WR",
+     "v": 96.0,
+     "g": 9
+    },
+    {
+     "n": "Zach Ertz",
+     "pos": "TE",
+     "v": 69.0,
+     "g": 10
+    },
+    {
+     "n": "Greg Dortch",
+     "pos": "WR",
+     "v": 64.0,
+     "g": 16
+    },
+    {
+     "n": "James Conner",
+     "pos": "RB",
+     "v": 58.0,
+     "g": 13
+    }
+   ],
+   "rush": [
+    {
+     "n": "J.J. Watt",
+     "pos": "DE",
+     "v": 12.5,
+     "g": 16
+    },
+    {
+     "n": "Zach Allen",
+     "pos": "DE",
+     "v": 5.5,
+     "g": 13
+    },
+    {
+     "n": "Isaiah Simmons",
+     "pos": "SAF",
+     "v": 4.0,
+     "g": 17
+    },
+    {
+     "n": "Myjai Sanders",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 11
+    }
+   ],
+   "cover": [
+    {
+     "n": "Marco Wilson",
+     "pos": "CB"
+    },
+    {
+     "n": "Isaiah Simmons",
+     "pos": "SAF"
+    },
+    {
+     "n": "Budda Baker",
+     "pos": "S"
+    },
+    {
+     "n": "Jalen Thompson",
+     "pos": "DB"
+    }
+   ]
+  },
+  "ATL": {
+   "qb": [
+    {
+     "n": "Marcus Mariota",
+     "pos": "QB",
+     "v": 300.0,
+     "g": 13
+    },
+    {
+     "n": "Desmond Ridder",
+     "pos": "QB",
+     "v": 115.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Tyler Allgeier",
+     "pos": "RB",
+     "v": 210.0,
+     "g": 16
+    },
+    {
+     "n": "Cordarrelle Patterson",
+     "pos": "RB",
+     "v": 144.0,
+     "g": 13
+    },
+    {
+     "n": "Caleb Huntley",
+     "pos": "RB",
+     "v": 76.0,
+     "g": 12
+    }
+   ],
+   "rec": [
+    {
+     "n": "Drake London",
+     "pos": "WR",
+     "v": 117.0,
+     "g": 17
+    },
+    {
+     "n": "Olamide Zaccheaus",
+     "pos": "WR",
+     "v": 61.0,
+     "g": 16
+    },
+    {
+     "n": "Kyle Pitts",
+     "pos": "TE",
+     "v": 59.0,
+     "g": 10
+    },
+    {
+     "n": "Cordarrelle Patterson",
+     "pos": "RB",
+     "v": 31.0,
+     "g": 13
+    },
+    {
+     "n": "Damiere Byrd",
+     "pos": "WR",
+     "v": 23.0,
+     "g": 12
+    }
+   ],
+   "rush": [
+    {
+     "n": "Grady Jarrett",
+     "pos": "DT",
+     "v": 6.0,
+     "g": 17
+    },
+    {
+     "n": "Lorenzo Carter",
+     "pos": "LB",
+     "v": 4.0,
+     "g": 17
+    },
+    {
+     "n": "Arnold Ebiketie",
+     "pos": "LB",
+     "v": 2.5,
+     "g": 14
+    },
+    {
+     "n": "Adetokunbo Ogundeji",
+     "pos": "LB",
+     "v": 2.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Richie Grant",
+     "pos": "SAF"
+    },
+    {
+     "n": "Jaylinn Hawkins",
+     "pos": "SAF"
+    },
+    {
+     "n": "Mykal Walker",
+     "pos": "LB"
+    },
+    {
+     "n": "Isaiah Oliver",
+     "pos": "FS"
+    }
+   ]
+  },
+  "BAL": {
+   "qb": [
+    {
+     "n": "Lamar Jackson",
+     "pos": "QB",
+     "v": 326.0,
+     "g": 12
+    },
+    {
+     "n": "Tyler Huntley",
+     "pos": "QB",
+     "v": 112.0,
+     "g": 5
+    }
+   ],
+   "rb": [
+    {
+     "n": "Kenyan Drake",
+     "pos": "RB",
+     "v": 109.0,
+     "g": 12
+    },
+    {
+     "n": "J.K. Dobbins",
+     "pos": "RB",
+     "v": 92.0,
+     "g": 8
+    },
+    {
+     "n": "Gus Edwards",
+     "pos": "RB",
+     "v": 87.0,
+     "g": 9
+    }
+   ],
+   "rec": [
+    {
+     "n": "Mark Andrews",
+     "pos": "TE",
+     "v": 113.0,
+     "g": 15
+    },
+    {
+     "n": "Demarcus Robinson",
+     "pos": "WR",
+     "v": 75.0,
+     "g": 16
+    },
+    {
+     "n": "Isaiah Likely",
+     "pos": "TE",
+     "v": 60.0,
+     "g": 14
+    },
+    {
+     "n": "Devin Duvernay",
+     "pos": "WR",
+     "v": 49.0,
+     "g": 14
+    },
+    {
+     "n": "Rashod Bateman",
+     "pos": "WR",
+     "v": 28.0,
+     "g": 6
+    }
+   ],
+   "rush": [
+    {
+     "n": "Justin Houston",
+     "pos": "OLB",
+     "v": 9.5,
+     "g": 12
+    },
+    {
+     "n": "Calais Campbell",
+     "pos": "DE",
+     "v": 5.5,
+     "g": 13
+    },
+    {
+     "n": "Nnamdi Madubuike",
+     "pos": "DT",
+     "v": 5.5,
+     "g": 15
+    },
+    {
+     "n": "Patrick Queen",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Marcus Williams",
+     "pos": "FS"
+    },
+    {
+     "n": "Marlon Humphrey",
+     "pos": "CB"
+    },
+    {
+     "n": "Patrick Queen",
+     "pos": "LB"
+    },
+    {
+     "n": "Marcus Peters",
+     "pos": "CB"
+    }
+   ]
+  },
+  "BUF": {
+   "qb": [
+    {
+     "n": "Josh Allen",
+     "pos": "QB",
+     "v": 567.0,
+     "g": 16
+    },
+    {
+     "n": "Case Keenum",
+     "pos": "QB",
+     "v": 7.0,
+     "g": 2
+    }
+   ],
+   "rb": [
+    {
+     "n": "Devin Singletary",
+     "pos": "RB",
+     "v": 177.0,
+     "g": 16
+    },
+    {
+     "n": "James Cook",
+     "pos": "RB",
+     "v": 89.0,
+     "g": 16
+    },
+    {
+     "n": "Zack Moss",
+     "pos": "RB",
+     "v": 17.0,
+     "g": 5
+    }
+   ],
+   "rec": [
+    {
+     "n": "Stefon Diggs",
+     "pos": "WR",
+     "v": 154.0,
+     "g": 16
+    },
+    {
+     "n": "Gabe Davis",
+     "pos": "WR",
+     "v": 93.0,
+     "g": 15
+    },
+    {
+     "n": "Dawson Knox",
+     "pos": "TE",
+     "v": 65.0,
+     "g": 15
+    },
+    {
+     "n": "Isaiah McKenzie",
+     "pos": "WR",
+     "v": 65.0,
+     "g": 15
+    },
+    {
+     "n": "Devin Singletary",
+     "pos": "RB",
+     "v": 52.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Von Miller",
+     "pos": "OLB",
+     "v": 8.0,
+     "g": 11
+    },
+    {
+     "n": "Greg Rousseau",
+     "pos": "LB",
+     "v": 8.0,
+     "g": 13
+    },
+    {
+     "n": "A.J. Epenesa",
+     "pos": "LB",
+     "v": 6.5,
+     "g": 10
+    },
+    {
+     "n": "Shaq Lawson",
+     "pos": "DE",
+     "v": 3.5,
+     "g": 14
+    }
+   ],
+   "cover": [
+    {
+     "n": "Matt Milano",
+     "pos": "OLB"
+    },
+    {
+     "n": "Jordan Poyer",
+     "pos": "FS"
+    },
+    {
+     "n": "Dane Jackson",
+     "pos": "CB"
+    },
+    {
+     "n": "Taron Johnson",
+     "pos": "CB"
+    }
+   ]
+  },
+  "CAR": {
+   "qb": [
+    {
+     "n": "Baker Mayfield",
+     "pos": "QB",
+     "v": 206.0,
+     "g": 7
+    },
+    {
+     "n": "Sam Darnold",
+     "pos": "QB",
+     "v": 140.0,
+     "g": 6
+    }
+   ],
+   "rb": [
+    {
+     "n": "D'Onta Foreman",
+     "pos": "RB",
+     "v": 203.0,
+     "g": 16
+    },
+    {
+     "n": "Chuba Hubbard",
+     "pos": "RB",
+     "v": 95.0,
+     "g": 14
+    },
+    {
+     "n": "Christian McCaffrey",
+     "pos": "RB",
+     "v": 85.0,
+     "g": 6
+    }
+   ],
+   "rec": [
+    {
+     "n": "DJ Moore",
+     "pos": "WR",
+     "v": 118.0,
+     "g": 17
+    },
+    {
+     "n": "Terrace Marshall Jr.",
+     "pos": "WR",
+     "v": 47.0,
+     "g": 13
+    },
+    {
+     "n": "Christian McCaffrey",
+     "pos": "RB",
+     "v": 43.0,
+     "g": 6
+    },
+    {
+     "n": "Shi Smith",
+     "pos": "WR",
+     "v": 41.0,
+     "g": 17
+    },
+    {
+     "n": "Tommy Tremble",
+     "pos": "TE",
+     "v": 32.0,
+     "g": 15
+    }
+   ],
+   "rush": [
+    {
+     "n": "Brian Burns",
+     "pos": "LB",
+     "v": 12.5,
+     "g": 16
+    },
+    {
+     "n": "Frankie Luvu",
+     "pos": "LB",
+     "v": 7.0,
+     "g": 15
+    },
+    {
+     "n": "Marquis Haynes",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 15
+    },
+    {
+     "n": "Yetur Gross-Matos",
+     "pos": "DE",
+     "v": 2.5,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jaycee Horn",
+     "pos": "CB"
+    },
+    {
+     "n": "C.J. Henderson",
+     "pos": "CB"
+    },
+    {
+     "n": "Derrick Brown",
+     "pos": "DT"
+    },
+    {
+     "n": "Donte Jackson",
+     "pos": "CB"
+    }
+   ]
+  },
+  "CHI": {
+   "qb": [
+    {
+     "n": "Justin Fields",
+     "pos": "QB",
+     "v": 318.0,
+     "g": 15
+    },
+    {
+     "n": "Trevor Siemian",
+     "pos": "QB",
+     "v": 26.0,
+     "g": 2
+    }
+   ],
+   "rb": [
+    {
+     "n": "David Montgomery",
+     "pos": "RB",
+     "v": 201.0,
+     "g": 16
+    },
+    {
+     "n": "Khalil Herbert",
+     "pos": "RB",
+     "v": 129.0,
+     "g": 13
+    },
+    {
+     "n": "Trestan Ebner",
+     "pos": "RB",
+     "v": 24.0,
+     "g": 11
+    }
+   ],
+   "rec": [
+    {
+     "n": "Cole Kmet",
+     "pos": "TE",
+     "v": 69.0,
+     "g": 17
+    },
+    {
+     "n": "Darnell Mooney",
+     "pos": "WR",
+     "v": 61.0,
+     "g": 11
+    },
+    {
+     "n": "Dante Pettis",
+     "pos": "WR",
+     "v": 41.0,
+     "g": 17
+    },
+    {
+     "n": "David Montgomery",
+     "pos": "RB",
+     "v": 40.0,
+     "g": 16
+    },
+    {
+     "n": "Equanimeous St. Brown",
+     "pos": "WR",
+     "v": 38.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Jaquan Brisker",
+     "pos": "SAF",
+     "v": 4.0,
+     "g": 15
+    },
+    {
+     "n": "Justin Jones",
+     "pos": "DT",
+     "v": 3.0,
+     "g": 17
+    },
+    {
+     "n": "Trevis Gipson",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 15
+    },
+    {
+     "n": "Roquan Smith",
+     "pos": "ILB",
+     "v": 2.5,
+     "g": 8
+    }
+   ],
+   "cover": [
+    {
+     "n": "Eddie Jackson",
+     "pos": "FS"
+    },
+    {
+     "n": "Kyler Gordon",
+     "pos": "CB"
+    },
+    {
+     "n": "Roquan Smith",
+     "pos": "ILB"
+    },
+    {
+     "n": "Kindle Vildor",
+     "pos": "CB"
+    }
+   ]
+  },
+  "CIN": {
+   "qb": [
+    {
+     "n": "Joe Burrow",
+     "pos": "QB",
+     "v": 606.0,
+     "g": 16
+    },
+    {
+     "n": "Brandon Allen",
+     "pos": "QB",
+     "v": 3.0,
+     "g": 1
+    }
+   ],
+   "rb": [
+    {
+     "n": "Joe Mixon",
+     "pos": "RB",
+     "v": 210.0,
+     "g": 14
+    },
+    {
+     "n": "Samaje Perine",
+     "pos": "RB",
+     "v": 95.0,
+     "g": 16
+    },
+    {
+     "n": "Trayveon Williams",
+     "pos": "RB",
+     "v": 6.0,
+     "g": 7
+    }
+   ],
+   "rec": [
+    {
+     "n": "Ja'Marr Chase",
+     "pos": "WR",
+     "v": 134.0,
+     "g": 12
+    },
+    {
+     "n": "Tee Higgins",
+     "pos": "WR",
+     "v": 109.0,
+     "g": 14
+    },
+    {
+     "n": "Tyler Boyd",
+     "pos": "WR",
+     "v": 82.0,
+     "g": 16
+    },
+    {
+     "n": "Joe Mixon",
+     "pos": "RB",
+     "v": 75.0,
+     "g": 14
+    },
+    {
+     "n": "Hayden Hurst",
+     "pos": "TE",
+     "v": 68.0,
+     "g": 13
+    }
+   ],
+   "rush": [
+    {
+     "n": "Trey Hendrickson",
+     "pos": "LB",
+     "v": 8.0,
+     "g": 15
+    },
+    {
+     "n": "Sam Hubbard",
+     "pos": "DE",
+     "v": 6.5,
+     "g": 15
+    },
+    {
+     "n": "Joseph Ossai",
+     "pos": "DE",
+     "v": 3.5,
+     "g": 13
+    },
+    {
+     "n": "B.J. Hill",
+     "pos": "DT",
+     "v": 3.0,
+     "g": 16
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jessie Bates",
+     "pos": "FS"
+    },
+    {
+     "n": "Vonn Bell",
+     "pos": "S"
+    },
+    {
+     "n": "Germaine Pratt",
+     "pos": "LB"
+    },
+    {
+     "n": "Mike Hilton",
+     "pos": "CB"
+    }
+   ]
+  },
+  "CLE": {
+   "qb": [
+    {
+     "n": "Jacoby Brissett",
+     "pos": "QB",
+     "v": 369.0,
+     "g": 14
+    },
+    {
+     "n": "Deshaun Watson",
+     "pos": "QB",
+     "v": 170.0,
+     "g": 6
+    }
+   ],
+   "rb": [
+    {
+     "n": "Nick Chubb",
+     "pos": "RB",
+     "v": 302.0,
+     "g": 17
+    },
+    {
+     "n": "Kareem Hunt",
+     "pos": "RB",
+     "v": 123.0,
+     "g": 17
+    },
+    {
+     "n": "Jerome Ford",
+     "pos": "RB",
+     "v": 8.0,
+     "g": 13
+    }
+   ],
+   "rec": [
+    {
+     "n": "Amari Cooper",
+     "pos": "WR",
+     "v": 132.0,
+     "g": 17
+    },
+    {
+     "n": "Donovan Peoples-Jones",
+     "pos": "WR",
+     "v": 96.0,
+     "g": 17
+    },
+    {
+     "n": "David Njoku",
+     "pos": "TE",
+     "v": 80.0,
+     "g": 14
+    },
+    {
+     "n": "Kareem Hunt",
+     "pos": "RB",
+     "v": 44.0,
+     "g": 17
+    },
+    {
+     "n": "Harrison Bryant",
+     "pos": "TE",
+     "v": 42.0,
+     "g": 14
+    }
+   ],
+   "rush": [
+    {
+     "n": "Myles Garrett",
+     "pos": "LB",
+     "v": 16.0,
+     "g": 16
+    },
+    {
+     "n": "Taven Bryan",
+     "pos": "DT",
+     "v": 3.0,
+     "g": 15
+    },
+    {
+     "n": "Deion Jones",
+     "pos": "LB",
+     "v": 2.5,
+     "g": 10
+    },
+    {
+     "n": "Jordan Elliott",
+     "pos": "DT",
+     "v": 2.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Denzel Ward",
+     "pos": "CB"
+    },
+    {
+     "n": "Grant Delpit",
+     "pos": "SAF"
+    },
+    {
+     "n": "Martin Emerson",
+     "pos": "CB"
+    },
+    {
+     "n": "John Johnson",
+     "pos": "DB"
+    }
+   ]
+  },
+  "DAL": {
+   "qb": [
+    {
+     "n": "Dak Prescott",
+     "pos": "QB",
+     "v": 394.0,
+     "g": 12
+    },
+    {
+     "n": "Cooper Rush",
+     "pos": "QB",
+     "v": 162.0,
+     "g": 8
+    }
+   ],
+   "rb": [
+    {
+     "n": "Ezekiel Elliott",
+     "pos": "RB",
+     "v": 231.0,
+     "g": 15
+    },
+    {
+     "n": "Tony Pollard",
+     "pos": "RB",
+     "v": 193.0,
+     "g": 16
+    },
+    {
+     "n": "Malik Davis",
+     "pos": "RB",
+     "v": 38.0,
+     "g": 6
+    }
+   ],
+   "rec": [
+    {
+     "n": "CeeDee Lamb",
+     "pos": "WR",
+     "v": 156.0,
+     "g": 17
+    },
+    {
+     "n": "Dalton Schultz",
+     "pos": "TE",
+     "v": 89.0,
+     "g": 15
+    },
+    {
+     "n": "Michael Gallup",
+     "pos": "WR",
+     "v": 74.0,
+     "g": 14
+    },
+    {
+     "n": "Noah Brown",
+     "pos": "WR",
+     "v": 74.0,
+     "g": 16
+    },
+    {
+     "n": "Tony Pollard",
+     "pos": "RB",
+     "v": 55.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Micah Parsons",
+     "pos": "LB",
+     "v": 13.5,
+     "g": 17
+    },
+    {
+     "n": "Dorance Armstrong",
+     "pos": "DE",
+     "v": 8.5,
+     "g": 17
+    },
+    {
+     "n": "Dante Fowler Jr.",
+     "pos": "LB",
+     "v": 6.0,
+     "g": 13
+    },
+    {
+     "n": "DeMarcus Lawrence",
+     "pos": "LB",
+     "v": 6.0,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Trevon Diggs",
+     "pos": "CB"
+    },
+    {
+     "n": "DaRon Bland",
+     "pos": "CB"
+    },
+    {
+     "n": "Malik Hooker",
+     "pos": "FS"
+    },
+    {
+     "n": "Jayron Kearse",
+     "pos": "S"
+    }
+   ]
+  },
+  "DEN": {
+   "qb": [
+    {
+     "n": "Russell Wilson",
+     "pos": "QB",
+     "v": 483.0,
+     "g": 15
+    },
+    {
+     "n": "Brett Rypien",
+     "pos": "QB",
+     "v": 88.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Latavius Murray",
+     "pos": "RB",
+     "v": 160.0,
+     "g": 12
+    },
+    {
+     "n": "Melvin Gordon",
+     "pos": "RB",
+     "v": 90.0,
+     "g": 10
+    },
+    {
+     "n": "Javonte Williams",
+     "pos": "RB",
+     "v": 47.0,
+     "g": 4
+    }
+   ],
+   "rec": [
+    {
+     "n": "Courtland Sutton",
+     "pos": "WR",
+     "v": 109.0,
+     "g": 15
+    },
+    {
+     "n": "Jerry Jeudy",
+     "pos": "WR",
+     "v": 100.0,
+     "g": 15
+    },
+    {
+     "n": "Greg Dulcich",
+     "pos": "TE",
+     "v": 55.0,
+     "g": 10
+    },
+    {
+     "n": "Latavius Murray",
+     "pos": "RB",
+     "v": 34.0,
+     "g": 12
+    },
+    {
+     "n": "Kendall Hinton",
+     "pos": "WR",
+     "v": 33.0,
+     "g": 11
+    }
+   ],
+   "rush": [
+    {
+     "n": "Dre'Mont Jones",
+     "pos": "LB",
+     "v": 6.5,
+     "g": 13
+    },
+    {
+     "n": "Bradley Chubb",
+     "pos": "OLB",
+     "v": 5.5,
+     "g": 8
+    },
+    {
+     "n": "Baron Browning",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 11
+    },
+    {
+     "n": "DeShawn Williams",
+     "pos": "DE",
+     "v": 4.5,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Justin Simmons",
+     "pos": "FS"
+    },
+    {
+     "n": "Pat Surtain II",
+     "pos": "CB"
+    },
+    {
+     "n": "K'Waun Williams",
+     "pos": "DB"
+    },
+    {
+     "n": "Caden Sterns",
+     "pos": "SAF"
+    }
+   ]
+  },
+  "DET": {
+   "qb": [
+    {
+     "n": "Jared Goff",
+     "pos": "QB",
+     "v": 587.0,
+     "g": 17
+    }
+   ],
+   "rb": [
+    {
+     "n": "Jamaal Williams",
+     "pos": "RB",
+     "v": 262.0,
+     "g": 17
+    },
+    {
+     "n": "D'Andre Swift",
+     "pos": "RB",
+     "v": 99.0,
+     "g": 14
+    },
+    {
+     "n": "Justin Jackson",
+     "pos": "RB",
+     "v": 42.0,
+     "g": 15
+    }
+   ],
+   "rec": [
+    {
+     "n": "Amon-Ra St. Brown",
+     "pos": "WR",
+     "v": 146.0,
+     "g": 16
+    },
+    {
+     "n": "D'Andre Swift",
+     "pos": "RB",
+     "v": 70.0,
+     "g": 14
+    },
+    {
+     "n": "Kalif Raymond",
+     "pos": "WR",
+     "v": 64.0,
+     "g": 17
+    },
+    {
+     "n": "Josh Reynolds",
+     "pos": "WR",
+     "v": 59.0,
+     "g": 12
+    },
+    {
+     "n": "DJ Chark",
+     "pos": "WR",
+     "v": 52.0,
+     "g": 11
+    }
+   ],
+   "rush": [
+    {
+     "n": "Aidan Hutchinson",
+     "pos": "DE",
+     "v": 9.5,
+     "g": 16
+    },
+    {
+     "n": "James Houston",
+     "pos": "LB",
+     "v": 8.0,
+     "g": 7
+    },
+    {
+     "n": "John Cominsky",
+     "pos": "DE",
+     "v": 4.0,
+     "g": 12
+    },
+    {
+     "n": "Julian Okwara",
+     "pos": "DE",
+     "v": 2.0,
+     "g": 8
+    }
+   ],
+   "cover": [
+    {
+     "n": "Kerby Joseph",
+     "pos": "SAF"
+    },
+    {
+     "n": "Aidan Hutchinson",
+     "pos": "DE"
+    },
+    {
+     "n": "Jerry Jacobs",
+     "pos": "CB"
+    },
+    {
+     "n": "Jeff Okudah",
+     "pos": "CB"
+    }
+   ]
+  },
+  "GB": {
+   "qb": [
+    {
+     "n": "Aaron Rodgers",
+     "pos": "QB",
+     "v": 542.0,
+     "g": 17
+    },
+    {
+     "n": "Jordan Love",
+     "pos": "QB",
+     "v": 21.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Aaron Jones",
+     "pos": "RB",
+     "v": 213.0,
+     "g": 17
+    },
+    {
+     "n": "AJ Dillon",
+     "pos": "RB",
+     "v": 186.0,
+     "g": 17
+    },
+    {
+     "n": "Patrick Taylor",
+     "pos": "RB",
+     "v": 10.0,
+     "g": 6
+    }
+   ],
+   "rec": [
+    {
+     "n": "Allen Lazard",
+     "pos": "WR",
+     "v": 100.0,
+     "g": 15
+    },
+    {
+     "n": "Aaron Jones",
+     "pos": "RB",
+     "v": 72.0,
+     "g": 17
+    },
+    {
+     "n": "Romeo Doubs",
+     "pos": "WR",
+     "v": 67.0,
+     "g": 13
+    },
+    {
+     "n": "Robert Tonyan",
+     "pos": "TE",
+     "v": 67.0,
+     "g": 17
+    },
+    {
+     "n": "Christian Watson",
+     "pos": "WR",
+     "v": 66.0,
+     "g": 14
+    }
+   ],
+   "rush": [
+    {
+     "n": "Preston Smith",
+     "pos": "DE",
+     "v": 8.5,
+     "g": 16
+    },
+    {
+     "n": "Rashan Gary",
+     "pos": "LB",
+     "v": 6.0,
+     "g": 9
+    },
+    {
+     "n": "Kenny Clark",
+     "pos": "NT",
+     "v": 4.0,
+     "g": 17
+    },
+    {
+     "n": "Kingsley Enagbare",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 14
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jaire Alexander",
+     "pos": "CB"
+    },
+    {
+     "n": "Rasul Douglas",
+     "pos": "CB"
+    },
+    {
+     "n": "Rudy Ford",
+     "pos": "FS"
+    },
+    {
+     "n": "De'Vondre Campbell",
+     "pos": "OLB"
+    }
+   ]
+  },
+  "HOU": {
+   "qb": [
+    {
+     "n": "Davis Mills",
+     "pos": "QB",
+     "v": 479.0,
+     "g": 15
+    },
+    {
+     "n": "Kyle Allen",
+     "pos": "QB",
+     "v": 78.0,
+     "g": 2
+    }
+   ],
+   "rb": [
+    {
+     "n": "Dameon Pierce",
+     "pos": "RB",
+     "v": 220.0,
+     "g": 13
+    },
+    {
+     "n": "Dare Ogunbowale",
+     "pos": "RB",
+     "v": 42.0,
+     "g": 15
+    },
+    {
+     "n": "Royce Freeman",
+     "pos": "RB",
+     "v": 41.0,
+     "g": 4
+    }
+   ],
+   "rec": [
+    {
+     "n": "Brandin Cooks",
+     "pos": "WR",
+     "v": 93.0,
+     "g": 13
+    },
+    {
+     "n": "Chris Moore",
+     "pos": "WR",
+     "v": 74.0,
+     "g": 15
+    },
+    {
+     "n": "Nico Collins",
+     "pos": "WR",
+     "v": 66.0,
+     "g": 10
+    },
+    {
+     "n": "Jordan Akins",
+     "pos": "TE",
+     "v": 54.0,
+     "g": 15
+    },
+    {
+     "n": "Rex Burkhead",
+     "pos": "RB",
+     "v": 51.0,
+     "g": 15
+    }
+   ],
+   "rush": [
+    {
+     "n": "Jerry Hughes",
+     "pos": "DE",
+     "v": 9.0,
+     "g": 16
+    },
+    {
+     "n": "Ogbo Okoronkwo",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 17
+    },
+    {
+     "n": "Rasheem Green",
+     "pos": "DE",
+     "v": 3.5,
+     "g": 16
+    },
+    {
+     "n": "Maliek Collins",
+     "pos": "DT",
+     "v": 3.5,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jalen Pitre",
+     "pos": "SAF"
+    },
+    {
+     "n": "Desmond King",
+     "pos": "DB"
+    },
+    {
+     "n": "Christian Kirksey",
+     "pos": "OLB"
+    },
+    {
+     "n": "Tremon Smith",
+     "pos": "CB"
+    }
+   ]
+  },
+  "IND": {
+   "qb": [
+    {
+     "n": "Matt Ryan",
+     "pos": "QB",
+     "v": 461.0,
+     "g": 12
+    },
+    {
+     "n": "Sam Ehlinger",
+     "pos": "QB",
+     "v": 101.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Jonathan Taylor",
+     "pos": "RB",
+     "v": 192.0,
+     "g": 11
+    },
+    {
+     "n": "Zack Moss",
+     "pos": "RB",
+     "v": 76.0,
+     "g": 8
+    },
+    {
+     "n": "Deon Jackson",
+     "pos": "RB",
+     "v": 68.0,
+     "g": 12
+    }
+   ],
+   "rec": [
+    {
+     "n": "Michael Pittman",
+     "pos": "WR",
+     "v": 141.0,
+     "g": 16
+    },
+    {
+     "n": "Parris Campbell",
+     "pos": "WR",
+     "v": 91.0,
+     "g": 17
+    },
+    {
+     "n": "Alec Pierce",
+     "pos": "WR",
+     "v": 78.0,
+     "g": 16
+    },
+    {
+     "n": "Jelani Woods",
+     "pos": "TE",
+     "v": 40.0,
+     "g": 12
+    },
+    {
+     "n": "Jonathan Taylor",
+     "pos": "RB",
+     "v": 40.0,
+     "g": 11
+    }
+   ],
+   "rush": [
+    {
+     "n": "Yannick Ngakoue",
+     "pos": "DE",
+     "v": 9.5,
+     "g": 13
+    },
+    {
+     "n": "DeForest Buckner",
+     "pos": "DT",
+     "v": 8.0,
+     "g": 16
+    },
+    {
+     "n": "Kwity Paye",
+     "pos": "DE",
+     "v": 6.0,
+     "g": 11
+    },
+    {
+     "n": "Dayo Odeyingbo",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Rodney Thomas",
+     "pos": "SAF"
+    },
+    {
+     "n": "Stephon Gilmore",
+     "pos": "CB"
+    },
+    {
+     "n": "Rodney McLeod Jr.",
+     "pos": "FS"
+    },
+    {
+     "n": "Brandon Facyson",
+     "pos": "DB"
+    }
+   ]
+  },
+  "JAX": {
+   "qb": [
+    {
+     "n": "Trevor Lawrence",
+     "pos": "QB",
+     "v": 584.0,
+     "g": 17
+    },
+    {
+     "n": "C.J. Beathard",
+     "pos": "QB",
+     "v": 11.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Travis Etienne",
+     "pos": "RB",
+     "v": 220.0,
+     "g": 17
+    },
+    {
+     "n": "James Robinson",
+     "pos": "RB",
+     "v": 81.0,
+     "g": 7
+    },
+    {
+     "n": "JaMycal Hasty",
+     "pos": "RB",
+     "v": 46.0,
+     "g": 14
+    }
+   ],
+   "rec": [
+    {
+     "n": "Christian Kirk",
+     "pos": "WR",
+     "v": 133.0,
+     "g": 17
+    },
+    {
+     "n": "Zay Jones",
+     "pos": "WR",
+     "v": 121.0,
+     "g": 16
+    },
+    {
+     "n": "Evan Engram",
+     "pos": "TE",
+     "v": 98.0,
+     "g": 17
+    },
+    {
+     "n": "Marvin Jones",
+     "pos": "WR",
+     "v": 81.0,
+     "g": 16
+    },
+    {
+     "n": "Travis Etienne",
+     "pos": "RB",
+     "v": 45.0,
+     "g": 17
+    }
+   ],
+   "rush": [
+    {
+     "n": "Josh Hines-Allen",
+     "pos": "DE",
+     "v": 7.0,
+     "g": 17
+    },
+    {
+     "n": "Dawuane Smoot",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 13
+    },
+    {
+     "n": "Arden Key",
+     "pos": "DE",
+     "v": 4.5,
+     "g": 16
+    },
+    {
+     "n": "Travon Walker",
+     "pos": "DE",
+     "v": 3.5,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Tyson Campbell",
+     "pos": "CB"
+    },
+    {
+     "n": "Rayshawn Jenkins",
+     "pos": "DB"
+    },
+    {
+     "n": "Andre Cisco",
+     "pos": "SAF"
+    },
+    {
+     "n": "Devin Lloyd",
+     "pos": "LB"
+    }
+   ]
+  },
+  "KC": {
+   "qb": [
+    {
+     "n": "Patrick Mahomes",
+     "pos": "QB",
+     "v": 648.0,
+     "g": 17
+    },
+    {
+     "n": "Chad Henne",
+     "pos": "QB",
+     "v": 2.0,
+     "g": 3
+    }
+   ],
+   "rb": [
+    {
+     "n": "Isiah Pacheco",
+     "pos": "RB",
+     "v": 170.0,
+     "g": 17
+    },
+    {
+     "n": "Jerick McKinnon",
+     "pos": "RB",
+     "v": 72.0,
+     "g": 17
+    },
+    {
+     "n": "Clyde Edwards-Helaire",
+     "pos": "RB",
+     "v": 71.0,
+     "g": 10
+    }
+   ],
+   "rec": [
+    {
+     "n": "Travis Kelce",
+     "pos": "TE",
+     "v": 152.0,
+     "g": 17
+    },
+    {
+     "n": "JuJu Smith-Schuster",
+     "pos": "WR",
+     "v": 101.0,
+     "g": 16
+    },
+    {
+     "n": "Marquez Valdes-Scantling",
+     "pos": "WR",
+     "v": 81.0,
+     "g": 17
+    },
+    {
+     "n": "Jerick McKinnon",
+     "pos": "RB",
+     "v": 71.0,
+     "g": 17
+    },
+    {
+     "n": "Noah Gray",
+     "pos": "TE",
+     "v": 34.0,
+     "g": 17
+    }
+   ],
+   "rush": [
+    {
+     "n": "Chris Jones",
+     "pos": "DE",
+     "v": 15.5,
+     "g": 16
+    },
+    {
+     "n": "George Karlaftis",
+     "pos": "DE",
+     "v": 6.0,
+     "g": 17
+    },
+    {
+     "n": "Frank Clark",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 15
+    },
+    {
+     "n": "Michael Danna",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 11
+    }
+   ],
+   "cover": [
+    {
+     "n": "L'Jarius Sneed",
+     "pos": "CB"
+    },
+    {
+     "n": "Juan Thornhill",
+     "pos": "SAF"
+    },
+    {
+     "n": "Willie Gay Jr.",
+     "pos": "LB"
+    },
+    {
+     "n": "Joshua Williams",
+     "pos": "CB"
+    }
+   ]
+  },
+  "LA": {
+   "qb": [
+    {
+     "n": "Matthew Stafford",
+     "pos": "QB",
+     "v": 303.0,
+     "g": 9
+    },
+    {
+     "n": "Baker Mayfield",
+     "pos": "QB",
+     "v": 129.0,
+     "g": 5
+    }
+   ],
+   "rb": [
+    {
+     "n": "Cam Akers",
+     "pos": "RB",
+     "v": 188.0,
+     "g": 15
+    },
+    {
+     "n": "Darrell Henderson",
+     "pos": "RB",
+     "v": 70.0,
+     "g": 10
+    },
+    {
+     "n": "Kyren Williams",
+     "pos": "RB",
+     "v": 35.0,
+     "g": 8
+    }
+   ],
+   "rec": [
+    {
+     "n": "Tyler Higbee",
+     "pos": "TE",
+     "v": 108.0,
+     "g": 16
+    },
+    {
+     "n": "Cooper Kupp",
+     "pos": "WR",
+     "v": 98.0,
+     "g": 9
+    },
+    {
+     "n": "Ben Skowronek",
+     "pos": "WR",
+     "v": 61.0,
+     "g": 14
+    },
+    {
+     "n": "Allen Robinson",
+     "pos": "WR",
+     "v": 52.0,
+     "g": 10
+    },
+    {
+     "n": "Van Jefferson",
+     "pos": "WR",
+     "v": 44.0,
+     "g": 10
+    }
+   ],
+   "rush": [
+    {
+     "n": "Leonard Floyd",
+     "pos": "DE",
+     "v": 9.0,
+     "g": 17
+    },
+    {
+     "n": "Bobby Wagner",
+     "pos": "MLB",
+     "v": 6.0,
+     "g": 17
+    },
+    {
+     "n": "Aaron Donald",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 11
+    },
+    {
+     "n": "Michael Hoecht",
+     "pos": "LB",
+     "v": 4.5,
+     "g": 11
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jalen Ramsey",
+     "pos": "CB"
+    },
+    {
+     "n": "Cobie Durant",
+     "pos": "CB"
+    },
+    {
+     "n": "Taylor Rapp",
+     "pos": "SAF"
+    },
+    {
+     "n": "Bobby Wagner",
+     "pos": "MLB"
+    }
+   ]
+  },
+  "LAC": {
+   "qb": [
+    {
+     "n": "Justin Herbert",
+     "pos": "QB",
+     "v": 699.0,
+     "g": 17
+    },
+    {
+     "n": "Chase Daniel",
+     "pos": "QB",
+     "v": 12.0,
+     "g": 3
+    }
+   ],
+   "rb": [
+    {
+     "n": "Austin Ekeler",
+     "pos": "RB",
+     "v": 204.0,
+     "g": 17
+    },
+    {
+     "n": "Joshua Kelley",
+     "pos": "RB",
+     "v": 69.0,
+     "g": 12
+    },
+    {
+     "n": "Sony Michel",
+     "pos": "RB",
+     "v": 36.0,
+     "g": 10
+    }
+   ],
+   "rec": [
+    {
+     "n": "Austin Ekeler",
+     "pos": "RB",
+     "v": 127.0,
+     "g": 17
+    },
+    {
+     "n": "Josh Palmer",
+     "pos": "WR",
+     "v": 107.0,
+     "g": 16
+    },
+    {
+     "n": "Mike Williams",
+     "pos": "WR",
+     "v": 93.0,
+     "g": 13
+    },
+    {
+     "n": "Keenan Allen",
+     "pos": "WR",
+     "v": 89.0,
+     "g": 10
+    },
+    {
+     "n": "Gerald Everett",
+     "pos": "TE",
+     "v": 87.0,
+     "g": 15
+    }
+   ],
+   "rush": [
+    {
+     "n": "Khalil Mack",
+     "pos": "OLB",
+     "v": 8.0,
+     "g": 17
+    },
+    {
+     "n": "Morgan Fox",
+     "pos": "DE",
+     "v": 6.5,
+     "g": 16
+    },
+    {
+     "n": "Kyle Van Noy",
+     "pos": "MLB",
+     "v": 5.0,
+     "g": 16
+    },
+    {
+     "n": "Drue Tranquill",
+     "pos": "LB",
+     "v": 5.0,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Michael Davis",
+     "pos": "CB"
+    },
+    {
+     "n": "Asante Samuel Jr.",
+     "pos": "CB"
+    },
+    {
+     "n": "Bryce Callahan",
+     "pos": "CB"
+    },
+    {
+     "n": "Derwin James",
+     "pos": "FS"
+    }
+   ]
+  },
+  "LV": {
+   "qb": [
+    {
+     "n": "Derek Carr",
+     "pos": "QB",
+     "v": 502.0,
+     "g": 15
+    },
+    {
+     "n": "Jarrett Stidham",
+     "pos": "QB",
+     "v": 83.0,
+     "g": 3
+    }
+   ],
+   "rb": [
+    {
+     "n": "Josh Jacobs",
+     "pos": "RB",
+     "v": 340.0,
+     "g": 17
+    },
+    {
+     "n": "Brandon Bolden",
+     "pos": "RB",
+     "v": 17.0,
+     "g": 13
+    },
+    {
+     "n": "Zamir White",
+     "pos": "RB",
+     "v": 17.0,
+     "g": 11
+    }
+   ],
+   "rec": [
+    {
+     "n": "Davante Adams",
+     "pos": "WR",
+     "v": 180.0,
+     "g": 17
+    },
+    {
+     "n": "Mack Hollins",
+     "pos": "WR",
+     "v": 94.0,
+     "g": 17
+    },
+    {
+     "n": "Josh Jacobs",
+     "pos": "RB",
+     "v": 64.0,
+     "g": 17
+    },
+    {
+     "n": "Foster Moreau",
+     "pos": "TE",
+     "v": 54.0,
+     "g": 14
+    },
+    {
+     "n": "Hunter Renfrow",
+     "pos": "WR",
+     "v": 50.0,
+     "g": 10
+    }
+   ],
+   "rush": [
+    {
+     "n": "Maxx Crosby",
+     "pos": "DE",
+     "v": 12.5,
+     "g": 17
+    },
+    {
+     "n": "Chandler Jones",
+     "pos": "DE",
+     "v": 4.5,
+     "g": 15
+    },
+    {
+     "n": "Clelin Ferrell",
+     "pos": "DE",
+     "v": 2.0,
+     "g": 13
+    },
+    {
+     "n": "Bilal Nichols",
+     "pos": "DT",
+     "v": 1.5,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Amik Robertson",
+     "pos": "CB"
+    },
+    {
+     "n": "Duron Harmon",
+     "pos": "S"
+    },
+    {
+     "n": "Denzel Perryman",
+     "pos": "MLB"
+    },
+    {
+     "n": "Rock Ya-Sin",
+     "pos": "CB"
+    }
+   ]
+  },
+  "MIA": {
+   "qb": [
+    {
+     "n": "Tua Tagovailoa",
+     "pos": "QB",
+     "v": 400.0,
+     "g": 13
+    },
+    {
+     "n": "Skylar Thompson",
+     "pos": "QB",
+     "v": 105.0,
+     "g": 7
+    }
+   ],
+   "rb": [
+    {
+     "n": "Raheem Mostert",
+     "pos": "RB",
+     "v": 181.0,
+     "g": 16
+    },
+    {
+     "n": "Jeff Wilson",
+     "pos": "RB",
+     "v": 84.0,
+     "g": 8
+    },
+    {
+     "n": "Chase Edmonds",
+     "pos": "RB",
+     "v": 42.0,
+     "g": 8
+    }
+   ],
+   "rec": [
+    {
+     "n": "Tyreek Hill",
+     "pos": "WR",
+     "v": 170.0,
+     "g": 17
+    },
+    {
+     "n": "Jaylen Waddle",
+     "pos": "WR",
+     "v": 117.0,
+     "g": 17
+    },
+    {
+     "n": "Mike Gesicki",
+     "pos": "TE",
+     "v": 52.0,
+     "g": 17
+    },
+    {
+     "n": "Trent Sherfield",
+     "pos": "WR",
+     "v": 51.0,
+     "g": 16
+    },
+    {
+     "n": "Raheem Mostert",
+     "pos": "RB",
+     "v": 42.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Jaelan Phillips",
+     "pos": "LB",
+     "v": 7.0,
+     "g": 17
+    },
+    {
+     "n": "Melvin Ingram",
+     "pos": "LB",
+     "v": 6.0,
+     "g": 14
+    },
+    {
+     "n": "Elandon Roberts",
+     "pos": "OLB",
+     "v": 4.5,
+     "g": 17
+    },
+    {
+     "n": "Jerome Baker",
+     "pos": "OLB",
+     "v": 4.0,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Xavien Howard",
+     "pos": "CB"
+    },
+    {
+     "n": "Jevon Holland",
+     "pos": "SAF"
+    },
+    {
+     "n": "Kader Kohou",
+     "pos": "CB"
+    },
+    {
+     "n": "Justin Bethel",
+     "pos": "CB"
+    }
+   ]
+  },
+  "MIN": {
+   "qb": [
+    {
+     "n": "Kirk Cousins",
+     "pos": "QB",
+     "v": 643.0,
+     "g": 17
+    },
+    {
+     "n": "Nick Mullens",
+     "pos": "QB",
+     "v": 25.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Dalvin Cook",
+     "pos": "RB",
+     "v": 264.0,
+     "g": 17
+    },
+    {
+     "n": "Alexander Mattison",
+     "pos": "RB",
+     "v": 74.0,
+     "g": 17
+    },
+    {
+     "n": "Kene Nwangwu",
+     "pos": "RB",
+     "v": 9.0,
+     "g": 14
+    }
+   ],
+   "rec": [
+    {
+     "n": "Justin Jefferson",
+     "pos": "WR",
+     "v": 184.0,
+     "g": 17
+    },
+    {
+     "n": "Adam Thielen",
+     "pos": "WR",
+     "v": 107.0,
+     "g": 17
+    },
+    {
+     "n": "K.J. Osborn",
+     "pos": "WR",
+     "v": 90.0,
+     "g": 17
+    },
+    {
+     "n": "T.J. Hockenson",
+     "pos": "TE",
+     "v": 86.0,
+     "g": 10
+    },
+    {
+     "n": "Dalvin Cook",
+     "pos": "RB",
+     "v": 56.0,
+     "g": 17
+    }
+   ],
+   "rush": [
+    {
+     "n": "Danielle Hunter",
+     "pos": "DE",
+     "v": 10.5,
+     "g": 17
+    },
+    {
+     "n": "Za'Darius Smith",
+     "pos": "DE",
+     "v": 10.0,
+     "g": 16
+    },
+    {
+     "n": "Patrick Jones II",
+     "pos": "LB",
+     "v": 4.0,
+     "g": 12
+    },
+    {
+     "n": "DJ Wonnum",
+     "pos": "DE",
+     "v": 4.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Patrick Peterson",
+     "pos": "CB"
+    },
+    {
+     "n": "Harrison Smith",
+     "pos": "FS"
+    },
+    {
+     "n": "Jordan Hicks",
+     "pos": "MLB"
+    },
+    {
+     "n": "Camryn Bynum",
+     "pos": "SAF"
+    }
+   ]
+  },
+  "NE": {
+   "qb": [
+    {
+     "n": "Mac Jones",
+     "pos": "QB",
+     "v": 442.0,
+     "g": 14
+    },
+    {
+     "n": "Bailey Zappe",
+     "pos": "QB",
+     "v": 92.0,
+     "g": 4
+    }
+   ],
+   "rb": [
+    {
+     "n": "Rhamondre Stevenson",
+     "pos": "RB",
+     "v": 210.0,
+     "g": 17
+    },
+    {
+     "n": "Damien Harris",
+     "pos": "RB",
+     "v": 106.0,
+     "g": 11
+    },
+    {
+     "n": "Kevin Harris",
+     "pos": "RB",
+     "v": 18.0,
+     "g": 5
+    }
+   ],
+   "rec": [
+    {
+     "n": "Jakobi Meyers",
+     "pos": "WR",
+     "v": 96.0,
+     "g": 14
+    },
+    {
+     "n": "Rhamondre Stevenson",
+     "pos": "RB",
+     "v": 88.0,
+     "g": 17
+    },
+    {
+     "n": "Hunter Henry",
+     "pos": "TE",
+     "v": 59.0,
+     "g": 16
+    },
+    {
+     "n": "Nelson Agholor",
+     "pos": "WR",
+     "v": 53.0,
+     "g": 14
+    },
+    {
+     "n": "Kendrick Bourne",
+     "pos": "WR",
+     "v": 48.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Matthew Judon",
+     "pos": "OLB",
+     "v": 15.5,
+     "g": 16
+    },
+    {
+     "n": "Joshua Uche",
+     "pos": "LB",
+     "v": 11.5,
+     "g": 11
+    },
+    {
+     "n": "Deatrich Wise",
+     "pos": "DE",
+     "v": 7.5,
+     "g": 17
+    },
+    {
+     "n": "Ja'Whaun Bentley",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 17
+    }
+   ],
+   "cover": [
+    {
+     "n": "Jonathan Jones",
+     "pos": "DB"
+    },
+    {
+     "n": "Devin McCourty",
+     "pos": "FS"
+    },
+    {
+     "n": "Kyle Dugger",
+     "pos": "SAF"
+    },
+    {
+     "n": "Marcus Jones",
+     "pos": "CB"
+    }
+   ]
+  },
+  "NO": {
+   "qb": [
+    {
+     "n": "Andy Dalton",
+     "pos": "QB",
+     "v": 378.0,
+     "g": 14
+    },
+    {
+     "n": "Jameis Winston",
+     "pos": "QB",
+     "v": 115.0,
+     "g": 3
+    }
+   ],
+   "rb": [
+    {
+     "n": "Alvin Kamara",
+     "pos": "RB",
+     "v": 223.0,
+     "g": 15
+    },
+    {
+     "n": "Mark Ingram",
+     "pos": "RB",
+     "v": 62.0,
+     "g": 10
+    },
+    {
+     "n": "David Johnson",
+     "pos": "RB",
+     "v": 12.0,
+     "g": 4
+    }
+   ],
+   "rec": [
+    {
+     "n": "Chris Olave",
+     "pos": "WR",
+     "v": 119.0,
+     "g": 15
+    },
+    {
+     "n": "Alvin Kamara",
+     "pos": "RB",
+     "v": 77.0,
+     "g": 15
+    },
+    {
+     "n": "Juwan Johnson",
+     "pos": "TE",
+     "v": 65.0,
+     "g": 16
+    },
+    {
+     "n": "Jarvis Landry",
+     "pos": "WR",
+     "v": 39.0,
+     "g": 9
+    },
+    {
+     "n": "Rashid Shaheed",
+     "pos": "WR",
+     "v": 34.0,
+     "g": 12
+    }
+   ],
+   "rush": [
+    {
+     "n": "Cameron Jordan",
+     "pos": "LB",
+     "v": 8.5,
+     "g": 16
+    },
+    {
+     "n": "Kaden Elliss",
+     "pos": "LB",
+     "v": 7.0,
+     "g": 16
+    },
+    {
+     "n": "Demario Davis",
+     "pos": "OLB",
+     "v": 6.5,
+     "g": 17
+    },
+    {
+     "n": "Carl Granderson",
+     "pos": "DE",
+     "v": 5.5,
+     "g": 14
+    }
+   ],
+   "cover": [
+    {
+     "n": "Tyrann Mathieu",
+     "pos": "FS"
+    },
+    {
+     "n": "Alontae Taylor",
+     "pos": "CB"
+    },
+    {
+     "n": "Daniel Sorensen",
+     "pos": "DB"
+    },
+    {
+     "n": "Demario Davis",
+     "pos": "OLB"
+    }
+   ]
+  },
+  "NYG": {
+   "qb": [
+    {
+     "n": "Daniel Jones",
+     "pos": "QB",
+     "v": 472.0,
+     "g": 16
+    },
+    {
+     "n": "Davis Webb",
+     "pos": "QB",
+     "v": 40.0,
+     "g": 1
+    }
+   ],
+   "rb": [
+    {
+     "n": "Saquon Barkley",
+     "pos": "RB",
+     "v": 295.0,
+     "g": 16
+    },
+    {
+     "n": "Matt Breida",
+     "pos": "RB",
+     "v": 54.0,
+     "g": 17
+    },
+    {
+     "n": "Gary Brightwell",
+     "pos": "RB",
+     "v": 31.0,
+     "g": 15
+    }
+   ],
+   "rec": [
+    {
+     "n": "Saquon Barkley",
+     "pos": "RB",
+     "v": 76.0,
+     "g": 16
+    },
+    {
+     "n": "Darius Slayton",
+     "pos": "WR",
+     "v": 71.0,
+     "g": 13
+    },
+    {
+     "n": "Richie James",
+     "pos": "WR",
+     "v": 70.0,
+     "g": 16
+    },
+    {
+     "n": "Isaiah Hodgins",
+     "pos": "WR",
+     "v": 42.0,
+     "g": 8
+    },
+    {
+     "n": "Daniel Bellinger",
+     "pos": "TE",
+     "v": 35.0,
+     "g": 11
+    }
+   ],
+   "rush": [
+    {
+     "n": "Dexter Lawrence",
+     "pos": "DT",
+     "v": 7.5,
+     "g": 16
+    },
+    {
+     "n": "Azeez Ojulari",
+     "pos": "LB",
+     "v": 5.5,
+     "g": 6
+    },
+    {
+     "n": "Kayvon Thibodeaux",
+     "pos": "LB",
+     "v": 4.0,
+     "g": 13
+    },
+    {
+     "n": "Jihad Ward",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Julian Love",
+     "pos": "SAF"
+    },
+    {
+     "n": "Fabian Moreau",
+     "pos": "CB"
+    },
+    {
+     "n": "Dane Belton",
+     "pos": "SAF"
+    },
+    {
+     "n": "Darnay Holmes",
+     "pos": "CB"
+    }
+   ]
+  },
+  "NYJ": {
+   "qb": [
+    {
+     "n": "Zach Wilson",
+     "pos": "QB",
+     "v": 242.0,
+     "g": 9
+    },
+    {
+     "n": "Joe Flacco",
+     "pos": "QB",
+     "v": 191.0,
+     "g": 5
+    }
+   ],
+   "rb": [
+    {
+     "n": "Michael Carter",
+     "pos": "RB",
+     "v": 114.0,
+     "g": 16
+    },
+    {
+     "n": "Bam Knight",
+     "pos": "RB",
+     "v": 85.0,
+     "g": 7
+    },
+    {
+     "n": "Breece Hall",
+     "pos": "RB",
+     "v": 80.0,
+     "g": 7
+    }
+   ],
+   "rec": [
+    {
+     "n": "Garrett Wilson",
+     "pos": "WR",
+     "v": 147.0,
+     "g": 17
+    },
+    {
+     "n": "Tyler Conklin",
+     "pos": "TE",
+     "v": 87.0,
+     "g": 17
+    },
+    {
+     "n": "Elijah Moore",
+     "pos": "WR",
+     "v": 65.0,
+     "g": 14
+    },
+    {
+     "n": "Corey Davis",
+     "pos": "WR",
+     "v": 64.0,
+     "g": 13
+    },
+    {
+     "n": "Michael Carter",
+     "pos": "RB",
+     "v": 54.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Quinnen Williams",
+     "pos": "DT",
+     "v": 12.0,
+     "g": 16
+    },
+    {
+     "n": "Carl Lawson",
+     "pos": "DE",
+     "v": 7.0,
+     "g": 16
+    },
+    {
+     "n": "John Franklin-Myers",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 17
+    },
+    {
+     "n": "Bryce Huff",
+     "pos": "DE",
+     "v": 3.5,
+     "g": 11
+    }
+   ],
+   "cover": [
+    {
+     "n": "Sauce Gardner",
+     "pos": "CB"
+    },
+    {
+     "n": "D.J. Reed",
+     "pos": "CB"
+    },
+    {
+     "n": "Lamarcus Joyner",
+     "pos": "S"
+    },
+    {
+     "n": "Michael Carter II",
+     "pos": "CB"
+    }
+   ]
+  },
+  "PHI": {
+   "qb": [
+    {
+     "n": "Jalen Hurts",
+     "pos": "QB",
+     "v": 460.0,
+     "g": 15
+    },
+    {
+     "n": "Gardner Minshew",
+     "pos": "QB",
+     "v": 76.0,
+     "g": 5
+    }
+   ],
+   "rb": [
+    {
+     "n": "Miles Sanders",
+     "pos": "RB",
+     "v": 259.0,
+     "g": 17
+    },
+    {
+     "n": "Boston Scott",
+     "pos": "RB",
+     "v": 54.0,
+     "g": 15
+    },
+    {
+     "n": "Kenny Gainwell",
+     "pos": "RB",
+     "v": 53.0,
+     "g": 17
+    }
+   ],
+   "rec": [
+    {
+     "n": "A.J. Brown",
+     "pos": "WR",
+     "v": 145.0,
+     "g": 17
+    },
+    {
+     "n": "DeVonta Smith",
+     "pos": "WR",
+     "v": 136.0,
+     "g": 17
+    },
+    {
+     "n": "Dallas Goedert",
+     "pos": "TE",
+     "v": 69.0,
+     "g": 12
+    },
+    {
+     "n": "Quez Watkins",
+     "pos": "WR",
+     "v": 51.0,
+     "g": 17
+    },
+    {
+     "n": "Kenny Gainwell",
+     "pos": "RB",
+     "v": 29.0,
+     "g": 17
+    }
+   ],
+   "rush": [
+    {
+     "n": "Haason Reddick",
+     "pos": "OLB",
+     "v": 16.0,
+     "g": 17
+    },
+    {
+     "n": "Brandon Graham",
+     "pos": "DE",
+     "v": 11.0,
+     "g": 16
+    },
+    {
+     "n": "Javon Hargrave",
+     "pos": "NT",
+     "v": 11.0,
+     "g": 17
+    },
+    {
+     "n": "Josh Sweat",
+     "pos": "LB",
+     "v": 11.0,
+     "g": 16
+    }
+   ],
+   "cover": [
+    {
+     "n": "C.J. Gardner-Johnson",
+     "pos": "SAF"
+    },
+    {
+     "n": "James Bradberry",
+     "pos": "CB"
+    },
+    {
+     "n": "Darius Slay",
+     "pos": "CB"
+    },
+    {
+     "n": "Josiah Scott",
+     "pos": "CB"
+    }
+   ]
+  },
+  "PIT": {
+   "qb": [
+    {
+     "n": "Kenny Pickett",
+     "pos": "QB",
+     "v": 389.0,
+     "g": 13
+    },
+    {
+     "n": "Mitchell Trubisky",
+     "pos": "QB",
+     "v": 180.0,
+     "g": 7
+    }
+   ],
+   "rb": [
+    {
+     "n": "Najee Harris",
+     "pos": "RB",
+     "v": 272.0,
+     "g": 17
+    },
+    {
+     "n": "Jaylen Warren",
+     "pos": "RB",
+     "v": 77.0,
+     "g": 16
+    },
+    {
+     "n": "Benny Snell",
+     "pos": "RB",
+     "v": 20.0,
+     "g": 9
+    }
+   ],
+   "rec": [
+    {
+     "n": "Diontae Johnson",
+     "pos": "WR",
+     "v": 147.0,
+     "g": 17
+    },
+    {
+     "n": "Pat Freiermuth",
+     "pos": "TE",
+     "v": 98.0,
+     "g": 15
+    },
+    {
+     "n": "George Pickens",
+     "pos": "WR",
+     "v": 84.0,
+     "g": 17
+    },
+    {
+     "n": "Najee Harris",
+     "pos": "RB",
+     "v": 53.0,
+     "g": 17
+    },
+    {
+     "n": "Chase Claypool",
+     "pos": "WR",
+     "v": 50.0,
+     "g": 8
+    }
+   ],
+   "rush": [
+    {
+     "n": "Alex Highsmith",
+     "pos": "LB",
+     "v": 14.5,
+     "g": 17
+    },
+    {
+     "n": "Cameron Heyward",
+     "pos": "DE",
+     "v": 10.5,
+     "g": 17
+    },
+    {
+     "n": "T.J. Watt",
+     "pos": "OLB",
+     "v": 5.5,
+     "g": 10
+    },
+    {
+     "n": "Arthur Maulet",
+     "pos": "CB",
+     "v": 2.0,
+     "g": 16
+    }
+   ],
+   "cover": [
+    {
+     "n": "Minkah Fitzpatrick",
+     "pos": "FS"
+    },
+    {
+     "n": "Levi Wallace",
+     "pos": "DB"
+    },
+    {
+     "n": "Cameron Sutton",
+     "pos": "CB"
+    },
+    {
+     "n": "T.J. Watt",
+     "pos": "OLB"
+    }
+   ]
+  },
+  "SEA": {
+   "qb": [
+    {
+     "n": "Geno Smith",
+     "pos": "QB",
+     "v": 572.0,
+     "g": 17
+    }
+   ],
+   "rb": [
+    {
+     "n": "Kenneth Walker III",
+     "pos": "RB",
+     "v": 228.0,
+     "g": 15
+    },
+    {
+     "n": "Rashaad Penny",
+     "pos": "RB",
+     "v": 57.0,
+     "g": 5
+    },
+    {
+     "n": "DeeJay Dallas",
+     "pos": "RB",
+     "v": 35.0,
+     "g": 15
+    }
+   ],
+   "rec": [
+    {
+     "n": "DK Metcalf",
+     "pos": "WR",
+     "v": 141.0,
+     "g": 17
+    },
+    {
+     "n": "Tyler Lockett",
+     "pos": "WR",
+     "v": 117.0,
+     "g": 16
+    },
+    {
+     "n": "Noah Fant",
+     "pos": "TE",
+     "v": 63.0,
+     "g": 17
+    },
+    {
+     "n": "Marquise Goodwin",
+     "pos": "WR",
+     "v": 42.0,
+     "g": 13
+    },
+    {
+     "n": "Will Dissly",
+     "pos": "TE",
+     "v": 38.0,
+     "g": 15
+    }
+   ],
+   "rush": [
+    {
+     "n": "Darrell Taylor",
+     "pos": "DE",
+     "v": 9.5,
+     "g": 14
+    },
+    {
+     "n": "Uchenna Nwosu",
+     "pos": "LB",
+     "v": 9.5,
+     "g": 17
+    },
+    {
+     "n": "Quinton Jefferson",
+     "pos": "DE",
+     "v": 5.5,
+     "g": 16
+    },
+    {
+     "n": "Bruce Irvin",
+     "pos": "LB",
+     "v": 3.5,
+     "g": 11
+    }
+   ],
+   "cover": [
+    {
+     "n": "Riq Woolen",
+     "pos": "CB"
+    },
+    {
+     "n": "Quandre Diggs",
+     "pos": "S"
+    },
+    {
+     "n": "Mike Jackson",
+     "pos": "CB"
+    },
+    {
+     "n": "Cody Barton",
+     "pos": "LB"
+    }
+   ]
+  },
+  "SF": {
+   "qb": [
+    {
+     "n": "Jimmy Garoppolo",
+     "pos": "QB",
+     "v": 308.0,
+     "g": 11
+    },
+    {
+     "n": "Brock Purdy",
+     "pos": "QB",
+     "v": 170.0,
+     "g": 9
+    }
+   ],
+   "rb": [
+    {
+     "n": "Christian McCaffrey",
+     "pos": "RB",
+     "v": 159.0,
+     "g": 11
+    },
+    {
+     "n": "Jeff Wilson",
+     "pos": "RB",
+     "v": 92.0,
+     "g": 8
+    },
+    {
+     "n": "Elijah Mitchell",
+     "pos": "RB",
+     "v": 45.0,
+     "g": 5
+    }
+   ],
+   "rec": [
+    {
+     "n": "Brandon Aiyuk",
+     "pos": "WR",
+     "v": 114.0,
+     "g": 17
+    },
+    {
+     "n": "Deebo Samuel Sr.",
+     "pos": "WR",
+     "v": 94.0,
+     "g": 13
+    },
+    {
+     "n": "George Kittle",
+     "pos": "TE",
+     "v": 86.0,
+     "g": 15
+    },
+    {
+     "n": "Christian McCaffrey",
+     "pos": "RB",
+     "v": 65.0,
+     "g": 11
+    },
+    {
+     "n": "Jauan Jennings",
+     "pos": "WR",
+     "v": 56.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Nick Bosa",
+     "pos": "DE",
+     "v": 18.5,
+     "g": 16
+    },
+    {
+     "n": "Samson Ebukam",
+     "pos": "DE",
+     "v": 5.0,
+     "g": 14
+    },
+    {
+     "n": "Charles Omenihu",
+     "pos": "DE",
+     "v": 4.5,
+     "g": 13
+    },
+    {
+     "n": "Drake Jackson",
+     "pos": "LB",
+     "v": 3.0,
+     "g": 14
+    }
+   ],
+   "cover": [
+    {
+     "n": "Tashaun Gipson",
+     "pos": "FS"
+    },
+    {
+     "n": "Talanoa Hufanga",
+     "pos": "SAF"
+    },
+    {
+     "n": "Charvarius Ward",
+     "pos": "CB"
+    },
+    {
+     "n": "Jimmie Ward",
+     "pos": "SAF"
+    }
+   ]
+  },
+  "TB": {
+   "qb": [
+    {
+     "n": "Tom Brady",
+     "pos": "QB",
+     "v": 733.0,
+     "g": 17
+    },
+    {
+     "n": "Kyle Trask",
+     "pos": "QB",
+     "v": 9.0,
+     "g": 1
+    }
+   ],
+   "rb": [
+    {
+     "n": "Leonard Fournette",
+     "pos": "RB",
+     "v": 189.0,
+     "g": 16
+    },
+    {
+     "n": "Rachaad White",
+     "pos": "RB",
+     "v": 129.0,
+     "g": 17
+    },
+    {
+     "n": "Ke'Shawn Vaughn",
+     "pos": "RB",
+     "v": 17.0,
+     "g": 6
+    }
+   ],
+   "rec": [
+    {
+     "n": "Chris Godwin Jr.",
+     "pos": "WR",
+     "v": 142.0,
+     "g": 15
+    },
+    {
+     "n": "Mike Evans",
+     "pos": "WR",
+     "v": 127.0,
+     "g": 15
+    },
+    {
+     "n": "Leonard Fournette",
+     "pos": "RB",
+     "v": 83.0,
+     "g": 16
+    },
+    {
+     "n": "Russell Gage",
+     "pos": "WR",
+     "v": 70.0,
+     "g": 13
+    },
+    {
+     "n": "Cade Otton",
+     "pos": "TE",
+     "v": 65.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Vita Vea",
+     "pos": "DT",
+     "v": 6.5,
+     "g": 12
+    },
+    {
+     "n": "Anthony Nelson",
+     "pos": "LB",
+     "v": 5.5,
+     "g": 17
+    },
+    {
+     "n": "Devin White",
+     "pos": "LB",
+     "v": 5.5,
+     "g": 17
+    },
+    {
+     "n": "Joe Tryon-Shoyinka",
+     "pos": "DE",
+     "v": 4.0,
+     "g": 16
+    }
+   ],
+   "cover": [
+    {
+     "n": "Carlton Davis III",
+     "pos": "CB"
+    },
+    {
+     "n": "Jamel Dean",
+     "pos": "CB"
+    },
+    {
+     "n": "Sean Murphy-Bunting",
+     "pos": "CB"
+    },
+    {
+     "n": "Mike Edwards",
+     "pos": "SAF"
+    }
+   ]
+  },
+  "TEN": {
+   "qb": [
+    {
+     "n": "Ryan Tannehill",
+     "pos": "QB",
+     "v": 325.0,
+     "g": 12
+    },
+    {
+     "n": "Joshua Dobbs",
+     "pos": "QB",
+     "v": 68.0,
+     "g": 2
+    }
+   ],
+   "rb": [
+    {
+     "n": "Derrick Henry",
+     "pos": "RB",
+     "v": 349.0,
+     "g": 16
+    },
+    {
+     "n": "Hassan Haskins",
+     "pos": "RB",
+     "v": 25.0,
+     "g": 14
+    },
+    {
+     "n": "Dontrell Hilliard",
+     "pos": "RB",
+     "v": 22.0,
+     "g": 12
+    }
+   ],
+   "rec": [
+    {
+     "n": "Robert Woods",
+     "pos": "WR",
+     "v": 91.0,
+     "g": 17
+    },
+    {
+     "n": "Austin Hooper",
+     "pos": "TE",
+     "v": 60.0,
+     "g": 17
+    },
+    {
+     "n": "Treylon Burks",
+     "pos": "WR",
+     "v": 54.0,
+     "g": 11
+    },
+    {
+     "n": "Nick Westbrook-Ikhine",
+     "pos": "WR",
+     "v": 50.0,
+     "g": 16
+    },
+    {
+     "n": "Chig Okonkwo",
+     "pos": "TE",
+     "v": 46.0,
+     "g": 16
+    }
+   ],
+   "rush": [
+    {
+     "n": "Denico Autry",
+     "pos": "DT",
+     "v": 8.0,
+     "g": 11
+    },
+    {
+     "n": "Jeffery Simmons",
+     "pos": "DT",
+     "v": 7.5,
+     "g": 15
+    },
+    {
+     "n": "DeMarcus Walker",
+     "pos": "DE",
+     "v": 7.0,
+     "g": 15
+    },
+    {
+     "n": "Rashad Weaver",
+     "pos": "LB",
+     "v": 5.5,
+     "g": 14
+    }
+   ],
+   "cover": [
+    {
+     "n": "Kevin Byard",
+     "pos": "FS"
+    },
+    {
+     "n": "David Long Jr.",
+     "pos": "ILB"
+    },
+    {
+     "n": "Roger McCreary",
+     "pos": "CB"
+    },
+    {
+     "n": "Teair Tart",
+     "pos": "DT"
+    }
+   ]
+  },
+  "WAS": {
+   "qb": [
+    {
+     "n": "Carson Wentz",
+     "pos": "QB",
+     "v": 276.0,
+     "g": 8
+    },
+    {
+     "n": "Taylor Heinicke",
+     "pos": "QB",
+     "v": 259.0,
+     "g": 9
+    }
+   ],
+   "rb": [
+    {
+     "n": "Brian Robinson",
+     "pos": "RB",
+     "v": 205.0,
+     "g": 12
+    },
+    {
+     "n": "Antonio Gibson",
+     "pos": "RB",
+     "v": 149.0,
+     "g": 15
+    },
+    {
+     "n": "Jonathan Williams",
+     "pos": "RB",
+     "v": 37.0,
+     "g": 9
+    }
+   ],
+   "rec": [
+    {
+     "n": "Terry McLaurin",
+     "pos": "WR",
+     "v": 120.0,
+     "g": 17
+    },
+    {
+     "n": "Curtis Samuel",
+     "pos": "WR",
+     "v": 92.0,
+     "g": 17
+    },
+    {
+     "n": "Jahan Dotson",
+     "pos": "WR",
+     "v": 61.0,
+     "g": 12
+    },
+    {
+     "n": "Logan Thomas",
+     "pos": "TE",
+     "v": 61.0,
+     "g": 13
+    },
+    {
+     "n": "Antonio Gibson",
+     "pos": "RB",
+     "v": 58.0,
+     "g": 15
+    }
+   ],
+   "rush": [
+    {
+     "n": "Daron Payne",
+     "pos": "NT",
+     "v": 11.5,
+     "g": 17
+    },
+    {
+     "n": "Montez Sweat",
+     "pos": "DE",
+     "v": 8.0,
+     "g": 16
+    },
+    {
+     "n": "Jonathan Allen",
+     "pos": "DT",
+     "v": 7.5,
+     "g": 14
+    },
+    {
+     "n": "Efe Obada",
+     "pos": "DE",
+     "v": 4.0,
+     "g": 15
+    }
+   ],
+   "cover": [
+    {
+     "n": "Kendall Fuller",
+     "pos": "CB"
+    },
+    {
+     "n": "Darrick Forrest",
+     "pos": "SAF"
+    },
+    {
+     "n": "Danny Johnson",
+     "pos": "DB"
+    },
+    {
+     "n": "Benjamin St-Juste",
+     "pos": "CB"
+    }
+   ]
+  }
+ },
+ "games": [
+  [
+   1,
+   "NYJ",
+   "BAL",
+   9,
+   24
+  ],
+  [
+   1,
+   "LA",
+   "BUF",
+   10,
+   31
+  ],
+  [
+   1,
+   "CAR",
+   "CLE",
+   24,
+   26
+  ],
+  [
+   1,
+   "SEA",
+   "DEN",
+   17,
+   16
+  ],
+  [
+   1,
+   "MIN",
+   "GB",
+   23,
+   7
+  ],
+  [
+   1,
+   "HOU",
+   "IND",
+   20,
+   20
+  ],
+  [
+   1,
+   "WAS",
+   "JAX",
+   28,
+   22
+  ],
+  [
+   1,
+   "ARI",
+   "KC",
+   21,
+   44
+  ],
+  [
+   1,
+   "LAC",
+   "LV",
+   24,
+   19
+  ],
+  [
+   1,
+   "MIA",
+   "NE",
+   20,
+   7
+  ],
+  [
+   1,
+   "ATL",
+   "NO",
+   26,
+   27
+  ],
+  [
+   1,
+   "TEN",
+   "NYG",
+   20,
+   21
+  ],
+  [
+   1,
+   "DET",
+   "PHI",
+   35,
+   38
+  ],
+  [
+   1,
+   "CIN",
+   "PIT",
+   20,
+   23
+  ],
+  [
+   1,
+   "CHI",
+   "SF",
+   19,
+   10
+  ],
+  [
+   1,
+   "DAL",
+   "TB",
+   3,
+   19
+  ],
+  [
+   2,
+   "LV",
+   "ARI",
+   23,
+   29
+  ],
+  [
+   2,
+   "LA",
+   "ATL",
+   31,
+   27
+  ],
+  [
+   2,
+   "NYG",
+   "CAR",
+   19,
+   16
+  ],
+  [
+   2,
+   "GB",
+   "CHI",
+   27,
+   10
+  ],
+  [
+   2,
+   "DAL",
+   "CIN",
+   20,
+   17
+  ],
+  [
+   2,
+   "DEN",
+   "HOU",
+   16,
+   9
+  ],
+  [
+   2,
+   "JAX",
+   "IND",
+   24,
+   0
+  ],
+  [
+   2,
+   "KC",
+   "LAC",
+   27,
+   24
+  ],
+  [
+   2,
+   "BAL",
+   "MIA",
+   38,
+   42
+  ],
+  [
+   2,
+   "PHI",
+   "MIN",
+   24,
+   7
+  ],
+  [
+   2,
+   "PIT",
+   "NE",
+   14,
+   17
+  ],
+  [
+   2,
+   "CLE",
+   "NYJ",
+   30,
+   31
+  ],
+  [
+   2,
+   "SF",
+   "SEA",
+   27,
+   7
+  ],
+  [
+   2,
+   "NO",
+   "TB",
+   10,
+   20
+  ],
+  [
+   2,
+   "BUF",
+   "TEN",
+   41,
+   7
+  ],
+  [
+   2,
+   "DET",
+   "WAS",
+   36,
+   27
+  ],
+  [
+   3,
+   "SEA",
+   "ATL",
+   23,
+   27
+  ],
+  [
+   3,
+   "NE",
+   "BAL",
+   26,
+   37
+  ],
+  [
+   3,
+   "MIA",
+   "BUF",
+   21,
+   19
+  ],
+  [
+   3,
+   "NYJ",
+   "CIN",
+   12,
+   27
+  ],
+  [
+   3,
+   "NYG",
+   "DAL",
+   16,
+   23
+  ],
+  [
+   3,
+   "MIN",
+   "DET",
+   28,
+   24
+  ],
+  [
+   3,
+   "TB",
+   "GB",
+   12,
+   14
+  ],
+  [
+   3,
+   "CHI",
+   "HOU",
+   23,
+   20
+  ],
+  [
+   3,
+   "LAC",
+   "JAX",
+   10,
+   38
+  ],
+  [
+   3,
+   "IND",
+   "KC",
+   20,
+   17
+  ],
+  [
+   3,
+   "ARI",
+   "LA",
+   12,
+   20
+  ],
+  [
+   3,
+   "TEN",
+   "LV",
+   24,
+   22
+  ],
+  [
+   3,
+   "CAR",
+   "NO",
+   22,
+   14
+  ],
+  [
+   3,
+   "WAS",
+   "PHI",
+   8,
+   24
+  ],
+  [
+   3,
+   "CLE",
+   "PIT",
+   29,
+   17
+  ],
+  [
+   3,
+   "DEN",
+   "SF",
+   11,
+   10
+  ],
+  [
+   4,
+   "CAR",
+   "ARI",
+   16,
+   26
+  ],
+  [
+   4,
+   "BAL",
+   "BUF",
+   20,
+   23
+  ],
+  [
+   4,
+   "NYG",
+   "CHI",
+   20,
+   12
+  ],
+  [
+   4,
+   "ATL",
+   "CLE",
+   23,
+   20
+  ],
+  [
+   4,
+   "LV",
+   "DEN",
+   32,
+   23
+  ],
+  [
+   4,
+   "PHI",
+   "JAX",
+   29,
+   21
+  ],
+  [
+   4,
+   "TB",
+   "KC",
+   31,
+   41
+  ],
+  [
+   4,
+   "HOU",
+   "LAC",
+   24,
+   34
+  ],
+  [
+   4,
+   "SF",
+   "LA",
+   24,
+   9
+  ],
+  [
+   4,
+   "CIN",
+   "MIA",
+   27,
+   15
+  ],
+  [
+   4,
+   "NO",
+   "MIN",
+   25,
+   28
+  ],
+  [
+   4,
+   "GB",
+   "NE",
+   27,
+   24
+  ],
+  [
+   4,
+   "PIT",
+   "NYJ",
+   20,
+   24
+  ],
+  [
+   4,
+   "DET",
+   "SEA",
+   45,
+   48
+  ],
+  [
+   4,
+   "IND",
+   "TEN",
+   17,
+   24
+  ],
+  [
+   4,
+   "DAL",
+   "WAS",
+   25,
+   10
+  ],
+  [
+   5,
+   "TB",
+   "ATL",
+   21,
+   15
+  ],
+  [
+   5,
+   "MIN",
+   "CHI",
+   29,
+   22
+  ],
+  [
+   5,
+   "BAL",
+   "CIN",
+   19,
+   17
+  ],
+  [
+   5,
+   "LA",
+   "DAL",
+   10,
+   22
+  ],
+  [
+   5,
+   "NE",
+   "DET",
+   29,
+   0
+  ],
+  [
+   5,
+   "JAX",
+   "HOU",
+   6,
+   13
+  ],
+  [
+   5,
+   "DEN",
+   "IND",
+   9,
+   12
+  ],
+  [
+   5,
+   "CLE",
+   "LAC",
+   28,
+   30
+  ],
+  [
+   5,
+   "KC",
+   "LV",
+   30,
+   29
+  ],
+  [
+   5,
+   "NYJ",
+   "MIA",
+   40,
+   17
+  ],
+  [
+   5,
+   "GB",
+   "NYG",
+   22,
+   27
+  ],
+  [
+   5,
+   "ARI",
+   "PHI",
+   17,
+   20
+  ],
+  [
+   5,
+   "BUF",
+   "PIT",
+   38,
+   3
+  ],
+  [
+   5,
+   "NO",
+   "SEA",
+   39,
+   32
+  ],
+  [
+   5,
+   "CAR",
+   "SF",
+   15,
+   37
+  ],
+  [
+   5,
+   "WAS",
+   "TEN",
+   17,
+   21
+  ],
+  [
+   6,
+   "SEA",
+   "ARI",
+   19,
+   9
+  ],
+  [
+   6,
+   "NYG",
+   "BAL",
+   24,
+   20
+  ],
+  [
+   6,
+   "KC",
+   "BUF",
+   20,
+   24
+  ],
+  [
+   6,
+   "LA",
+   "CAR",
+   24,
+   10
+  ],
+  [
+   6,
+   "NO",
+   "CIN",
+   26,
+   30
+  ],
+  [
+   6,
+   "PHI",
+   "DAL",
+   26,
+   17
+  ],
+  [
+   6,
+   "LAC",
+   "DEN",
+   19,
+   16
+  ],
+  [
+   6,
+   "IND",
+   "JAX",
+   34,
+   27
+  ],
+  [
+   6,
+   "MIA",
+   "MIN",
+   16,
+   24
+  ],
+  [
+   6,
+   "CLE",
+   "NE",
+   15,
+   38
+  ],
+  [
+   6,
+   "GB",
+   "NYJ",
+   10,
+   27
+  ],
+  [
+   6,
+   "ATL",
+   "SF",
+   28,
+   14
+  ],
+  [
+   6,
+   "PIT",
+   "TB",
+   20,
+   18
+  ],
+  [
+   6,
+   "CHI",
+   "WAS",
+   7,
+   12
+  ],
+  [
+   7,
+   "CIN",
+   "ATL",
+   35,
+   17
+  ],
+  [
+   7,
+   "NE",
+   "CHI",
+   14,
+   33
+  ],
+  [
+   7,
+   "BAL",
+   "CLE",
+   23,
+   20
+  ],
+  [
+   7,
+   "DAL",
+   "DET",
+   24,
+   6
+  ],
+  [
+   7,
+   "WAS",
+   "GB",
+   23,
+   21
+  ],
+  [
+   7,
+   "LV",
+   "HOU",
+   38,
+   20
+  ],
+  [
+   7,
+   "TEN",
+   "IND",
+   19,
+   10
+  ],
+  [
+   7,
+   "SF",
+   "KC",
+   23,
+   44
+  ],
+  [
+   7,
+   "ARI",
+   "NO",
+   42,
+   34
+  ],
+  [
+   7,
+   "JAX",
+   "NYG",
+   17,
+   23
+  ],
+  [
+   7,
+   "DEN",
+   "NYJ",
+   9,
+   16
+  ],
+  [
+   7,
+   "MIA",
+   "PIT",
+   16,
+   10
+  ],
+  [
+   7,
+   "LAC",
+   "SEA",
+   23,
+   37
+  ],
+  [
+   7,
+   "CAR",
+   "TB",
+   21,
+   3
+  ],
+  [
+   8,
+   "MIN",
+   "ARI",
+   34,
+   26
+  ],
+  [
+   8,
+   "TB",
+   "BAL",
+   22,
+   27
+  ],
+  [
+   8,
+   "ATL",
+   "CAR",
+   37,
+   34
+  ],
+  [
+   8,
+   "DAL",
+   "CHI",
+   49,
+   29
+  ],
+  [
+   8,
+   "CLE",
+   "CIN",
+   32,
+   13
+  ],
+  [
+   8,
+   "JAX",
+   "DEN",
+   17,
+   21
+  ],
+  [
+   8,
+   "BUF",
+   "GB",
+   27,
+   17
+  ],
+  [
+   8,
+   "NO",
+   "LV",
+   24,
+   0
+  ],
+  [
+   8,
+   "DET",
+   "MIA",
+   27,
+   31
+  ],
+  [
+   8,
+   "NYJ",
+   "NE",
+   17,
+   22
+  ],
+  [
+   8,
+   "SEA",
+   "NYG",
+   27,
+   13
+  ],
+  [
+   8,
+   "PHI",
+   "PIT",
+   35,
+   13
+  ],
+  [
+   8,
+   "LA",
+   "SF",
+   14,
+   31
+  ],
+  [
+   8,
+   "HOU",
+   "TEN",
+   10,
+   17
+  ],
+  [
+   8,
+   "IND",
+   "WAS",
+   16,
+   17
+  ],
+  [
+   9,
+   "NO",
+   "BAL",
+   13,
+   27
+  ],
+  [
+   9,
+   "NYJ",
+   "BUF",
+   20,
+   17
+  ],
+  [
+   9,
+   "CIN",
+   "CAR",
+   42,
+   21
+  ],
+  [
+   9,
+   "DET",
+   "GB",
+   15,
+   9
+  ],
+  [
+   9,
+   "NE",
+   "IND",
+   26,
+   3
+  ],
+  [
+   9,
+   "ATL",
+   "LAC",
+   17,
+   20
+  ],
+  [
+   9,
+   "TB",
+   "LA",
+   16,
+   13
+  ],
+  [
+   9,
+   "JAX",
+   "LV",
+   27,
+   20
+  ],
+  [
+   9,
+   "CHI",
+   "MIA",
+   32,
+   35
+  ],
+  [
+   9,
+   "WAS",
+   "MIN",
+   17,
+   20
+  ],
+  [
+   9,
+   "HOU",
+   "PHI",
+   17,
+   29
+  ],
+  [
+   9,
+   "ARI",
+   "SEA",
+   21,
+   31
+  ],
+  [
+   9,
+   "KC",
+   "TEN",
+   20,
+   17
+  ],
+  [
+   10,
+   "LA",
+   "ARI",
+   17,
+   27
+  ],
+  [
+   10,
+   "CAR",
+   "ATL",
+   25,
+   15
+  ],
+  [
+   10,
+   "MIA",
+   "CLE",
+   39,
+   17
+  ],
+  [
+   10,
+   "GB",
+   "DAL",
+   31,
+   28
+  ],
+  [
+   10,
+   "TEN",
+   "DEN",
+   17,
+   10
+  ],
+  [
+   10,
+   "CHI",
+   "DET",
+   30,
+   31
+  ],
+  [
+   10,
+   "NYG",
+   "HOU",
+   24,
+   16
+  ],
+  [
+   10,
+   "LV",
+   "IND",
+   20,
+   25
+  ],
+  [
+   10,
+   "KC",
+   "JAX",
+   27,
+   17
+  ],
+  [
+   10,
+   "SF",
+   "LAC",
+   22,
+   16
+  ],
+  [
+   10,
+   "BUF",
+   "MIN",
+   30,
+   33
+  ],
+  [
+   10,
+   "PIT",
+   "NO",
+   20,
+   10
+  ],
+  [
+   10,
+   "TB",
+   "SEA",
+   21,
+   16
+  ],
+  [
+   10,
+   "PHI",
+   "WAS",
+   21,
+   32
+  ],
+  [
+   11,
+   "BAL",
+   "CAR",
+   13,
+   3
+  ],
+  [
+   11,
+   "ATL",
+   "CHI",
+   27,
+   24
+  ],
+  [
+   11,
+   "PIT",
+   "CIN",
+   30,
+   37
+  ],
+  [
+   11,
+   "BUF",
+   "CLE",
+   31,
+   23
+  ],
+  [
+   11,
+   "MIN",
+   "DAL",
+   3,
+   40
+  ],
+  [
+   11,
+   "NYG",
+   "DET",
+   18,
+   31
+  ],
+  [
+   11,
+   "LAC",
+   "KC",
+   27,
+   30
+  ],
+  [
+   11,
+   "NO",
+   "LA",
+   27,
+   20
+  ],
+  [
+   11,
+   "DEN",
+   "LV",
+   16,
+   22
+  ],
+  [
+   11,
+   "NE",
+   "NYJ",
+   10,
+   3
+  ],
+  [
+   11,
+   "IND",
+   "PHI",
+   16,
+   17
+  ],
+  [
+   11,
+   "ARI",
+   "SF",
+   10,
+   38
+  ],
+  [
+   11,
+   "GB",
+   "TEN",
+   17,
+   27
+  ],
+  [
+   11,
+   "HOU",
+   "WAS",
+   10,
+   23
+  ],
+  [
+   12,
+   "WAS",
+   "ATL",
+   19,
+   13
+  ],
+  [
+   12,
+   "JAX",
+   "BAL",
+   28,
+   27
+  ],
+  [
+   12,
+   "DET",
+   "BUF",
+   25,
+   28
+  ],
+  [
+   12,
+   "NYJ",
+   "CHI",
+   31,
+   10
+  ],
+  [
+   12,
+   "TEN",
+   "CIN",
+   16,
+   20
+  ],
+  [
+   12,
+   "CAR",
+   "DEN",
+   23,
+   10
+  ],
+  [
+   12,
+   "PHI",
+   "GB",
+   40,
+   33
+  ],
+  [
+   12,
+   "MIA",
+   "HOU",
+   30,
+   15
+  ],
+  [
+   12,
+   "ARI",
+   "LAC",
+   24,
+   25
+  ],
+  [
+   12,
+   "KC",
+   "LA",
+   26,
+   10
+  ],
+  [
+   12,
+   "SEA",
+   "LV",
+   34,
+   40
+  ],
+  [
+   12,
+   "MIN",
+   "NE",
+   33,
+   26
+  ],
+  [
+   12,
+   "SF",
+   "NO",
+   13,
+   0
+  ],
+  [
+   12,
+   "DAL",
+   "NYG",
+   28,
+   20
+  ],
+  [
+   12,
+   "IND",
+   "PIT",
+   17,
+   24
+  ],
+  [
+   12,
+   "CLE",
+   "TB",
+   23,
+   17
+  ],
+  [
+   13,
+   "NE",
+   "BUF",
+   10,
+   24
+  ],
+  [
+   13,
+   "HOU",
+   "CLE",
+   14,
+   27
+  ],
+  [
+   13,
+   "BAL",
+   "DEN",
+   10,
+   9
+  ],
+  [
+   13,
+   "CHI",
+   "GB",
+   19,
+   28
+  ],
+  [
+   13,
+   "DAL",
+   "IND",
+   54,
+   19
+  ],
+  [
+   13,
+   "DET",
+   "JAX",
+   40,
+   14
+  ],
+  [
+   13,
+   "CIN",
+   "KC",
+   27,
+   24
+  ],
+  [
+   13,
+   "LV",
+   "LAC",
+   27,
+   20
+  ],
+  [
+   13,
+   "SF",
+   "MIA",
+   33,
+   17
+  ],
+  [
+   13,
+   "TB",
+   "NO",
+   17,
+   16
+  ],
+  [
+   13,
+   "MIN",
+   "NYJ",
+   27,
+   22
+  ],
+  [
+   13,
+   "ATL",
+   "PIT",
+   16,
+   19
+  ],
+  [
+   13,
+   "LA",
+   "SEA",
+   23,
+   27
+  ],
+  [
+   13,
+   "PHI",
+   "TEN",
+   35,
+   10
+  ],
+  [
+   13,
+   "NYG",
+   "WAS",
+   20,
+   20
+  ],
+  [
+   14,
+   "PIT",
+   "BAL",
+   14,
+   16
+  ],
+  [
+   14,
+   "SEA",
+   "CAR",
+   24,
+   30
+  ],
+  [
+   14,
+   "CIN",
+   "CLE",
+   23,
+   10
+  ],
+  [
+   14,
+   "DAL",
+   "HOU",
+   27,
+   23
+  ],
+  [
+   14,
+   "TEN",
+   "JAX",
+   22,
+   36
+  ],
+  [
+   14,
+   "DEN",
+   "KC",
+   28,
+   34
+  ],
+  [
+   14,
+   "LA",
+   "LV",
+   17,
+   16
+  ],
+  [
+   14,
+   "LAC",
+   "MIA",
+   23,
+   17
+  ],
+  [
+   14,
+   "DET",
+   "MIN",
+   34,
+   23
+  ],
+  [
+   14,
+   "ARI",
+   "NE",
+   13,
+   27
+  ],
+  [
+   14,
+   "BUF",
+   "NYJ",
+   20,
+   12
+  ],
+  [
+   14,
+   "NYG",
+   "PHI",
+   22,
+   48
+  ],
+  [
+   14,
+   "SF",
+   "TB",
+   35,
+   7
+  ],
+  [
+   15,
+   "DEN",
+   "ARI",
+   24,
+   15
+  ],
+  [
+   15,
+   "NO",
+   "ATL",
+   21,
+   18
+  ],
+  [
+   15,
+   "CLE",
+   "BAL",
+   13,
+   3
+  ],
+  [
+   15,
+   "TB",
+   "CIN",
+   23,
+   34
+  ],
+  [
+   15,
+   "JAX",
+   "DAL",
+   40,
+   34
+  ],
+  [
+   15,
+   "NYJ",
+   "DET",
+   17,
+   20
+  ],
+  [
+   15,
+   "MIN",
+   "IND",
+   39,
+   36
+  ],
+  [
+   15,
+   "HOU",
+   "KC",
+   24,
+   30
+  ],
+  [
+   15,
+   "GB",
+   "LA",
+   24,
+   12
+  ],
+  [
+   15,
+   "BUF",
+   "MIA",
+   32,
+   29
+  ],
+  [
+   15,
+   "LV",
+   "NE",
+   30,
+   24
+  ],
+  [
+   15,
+   "WAS",
+   "NYG",
+   12,
+   20
+  ],
+  [
+   15,
+   "CHI",
+   "PHI",
+   20,
+   25
+  ],
+  [
+   15,
+   "CAR",
+   "PIT",
+   16,
+   24
+  ],
+  [
+   15,
+   "SEA",
+   "SF",
+   13,
+   21
+  ],
+  [
+   15,
+   "LAC",
+   "TEN",
+   17,
+   14
+  ],
+  [
+   16,
+   "BAL",
+   "ATL",
+   17,
+   9
+  ],
+  [
+   16,
+   "CHI",
+   "BUF",
+   13,
+   35
+  ],
+  [
+   16,
+   "NE",
+   "CIN",
+   18,
+   22
+  ],
+  [
+   16,
+   "LA",
+   "DEN",
+   51,
+   14
+  ],
+  [
+   16,
+   "CAR",
+   "DET",
+   37,
+   23
+  ],
+  [
+   16,
+   "MIA",
+   "GB",
+   20,
+   26
+  ],
+  [
+   16,
+   "TEN",
+   "HOU",
+   14,
+   19
+  ],
+  [
+   16,
+   "NYJ",
+   "JAX",
+   3,
+   19
+  ],
+  [
+   16,
+   "IND",
+   "LAC",
+   3,
+   20
+  ],
+  [
+   16,
+   "PIT",
+   "LV",
+   13,
+   10
+  ],
+  [
+   16,
+   "CLE",
+   "NO",
+   10,
+   17
+  ],
+  [
+   16,
+   "MIN",
+   "NYG",
+   27,
+   24
+  ],
+  [
+   16,
+   "DAL",
+   "PHI",
+   40,
+   34
+  ],
+  [
+   16,
+   "KC",
+   "SEA",
+   24,
+   10
+  ],
+  [
+   16,
+   "ARI",
+   "TB",
+   16,
+   19
+  ],
+  [
+   16,
+   "SF",
+   "WAS",
+   37,
+   20
+  ],
+  [
+   17,
+   "ATL",
+   "ARI",
+   20,
+   19
+  ],
+  [
+   17,
+   "TB",
+   "CAR",
+   30,
+   24
+  ],
+  [
+   17,
+   "DET",
+   "CHI",
+   41,
+   10
+  ],
+  [
+   17,
+   "WAS",
+   "CLE",
+   10,
+   24
+  ],
+  [
+   17,
+   "TEN",
+   "DAL",
+   13,
+   27
+  ],
+  [
+   17,
+   "KC",
+   "DEN",
+   27,
+   24
+  ],
+  [
+   17,
+   "NYG",
+   "IND",
+   38,
+   10
+  ],
+  [
+   17,
+   "HOU",
+   "JAX",
+   3,
+   31
+  ],
+  [
+   17,
+   "LAC",
+   "LA",
+   31,
+   10
+  ],
+  [
+   17,
+   "NE",
+   "MIA",
+   23,
+   21
+  ],
+  [
+   17,
+   "GB",
+   "MIN",
+   41,
+   17
+  ],
+  [
+   17,
+   "PHI",
+   "NO",
+   10,
+   20
+  ],
+  [
+   17,
+   "SEA",
+   "NYJ",
+   23,
+   6
+  ],
+  [
+   17,
+   "BAL",
+   "PIT",
+   13,
+   16
+  ],
+  [
+   17,
+   "LV",
+   "SF",
+   34,
+   37
+  ],
+  [
+   18,
+   "SF",
+   "ARI",
+   38,
+   13
+  ],
+  [
+   18,
+   "CIN",
+   "BAL",
+   27,
+   16
+  ],
+  [
+   18,
+   "NO",
+   "CAR",
+   7,
+   10
+  ],
+  [
+   18,
+   "PIT",
+   "CLE",
+   28,
+   14
+  ],
+  [
+   18,
+   "WAS",
+   "DAL",
+   26,
+   6
+  ],
+  [
+   18,
+   "GB",
+   "DET",
+   16,
+   20
+  ],
+  [
+   18,
+   "IND",
+   "HOU",
+   31,
+   32
+  ],
+  [
+   18,
+   "LV",
+   "KC",
+   13,
+   31
+  ],
+  [
+   18,
+   "DEN",
+   "LAC",
+   31,
+   28
+  ],
+  [
+   18,
+   "SEA",
+   "LA",
+   19,
+   16
+  ],
+  [
+   18,
+   "CHI",
+   "MIN",
+   13,
+   29
+  ],
+  [
+   18,
+   "BUF",
+   "NE",
+   35,
+   23
+  ],
+  [
+   18,
+   "PHI",
+   "NYG",
+   22,
+   16
+  ],
+  [
+   18,
+   "MIA",
+   "NYJ",
+   11,
+   6
+  ],
+  [
+   18,
+   "ATL",
+   "TB",
+   30,
+   17
+  ],
+  [
+   18,
+   "JAX",
+   "TEN",
+   20,
+   16
+  ]
+ ],
+ "deadline": {
+  "cmc": {
+   "name": "Christian McCaffrey",
+   "y2021": {
+    "g": 7,
+    "car": 99,
+    "ruyds": 442,
+    "rutd": 1,
+    "tgt": 41,
+    "rec": 37,
+    "reyds": 343,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 6,
+    "car": 85,
+    "ruyds": 393,
+    "rutd": 2,
+    "tgt": 43,
+    "rec": 33,
+    "reyds": 277,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.018,
+    "re_epa": -0.082,
+    "teams": [
+     "CAR"
+    ]
+   },
+   "second": {
+    "g": 9,
+    "car": 133,
+    "ruyds": 614,
+    "rutd": 5,
+    "tgt": 54,
+    "rec": 42,
+    "reyds": 385,
+    "retd": 3,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.047,
+    "re_epa": 0.267,
+    "teams": [
+     "SF"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "hock": {
+   "name": "T.J. Hockenson",
+   "y2021": {
+    "g": 12,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 84,
+    "rec": 61,
+    "reyds": 583,
+    "retd": 4,
+    "sk": 0.0,
+    "tkl": 2,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 7,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 43,
+    "rec": 26,
+    "reyds": 395,
+    "retd": 3,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": -0.002,
+    "teams": [
+     "DET"
+    ]
+   },
+   "second": {
+    "g": 9,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 77,
+    "rec": 51,
+    "reyds": 449,
+    "retd": 3,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": 0.016,
+    "teams": [
+     "MIN"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "roquan": {
+   "name": "Roquan Smith",
+   "y2021": {
+    "g": 17,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 3.0,
+    "tkl": 153,
+    "int": 1,
+    "qbh": 4
+   },
+   "first": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 2.5,
+    "tkl": 75,
+    "int": 2,
+    "pd": 3,
+    "qbh": 3,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "CHI"
+    ]
+   },
+   "second": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 2.0,
+    "tkl": 70,
+    "int": 1,
+    "pd": 3,
+    "qbh": 1,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "BAL"
+    ]
+   },
+   "weeks2nd": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "claypool": {
+   "name": "Chase Claypool",
+   "y2021": {
+    "g": 15,
+    "car": 14,
+    "ruyds": 96,
+    "rutd": 0,
+    "tgt": 105,
+    "rec": 59,
+    "reyds": 860,
+    "retd": 2,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 8,
+    "car": 8,
+    "ruyds": 55,
+    "rutd": 0,
+    "tgt": 50,
+    "rec": 32,
+    "reyds": 311,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 2,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.201,
+    "re_epa": 0.079,
+    "teams": [
+     "PIT"
+    ]
+   },
+   "second": {
+    "g": 6,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 23,
+    "rec": 12,
+    "reyds": 127,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": -0.366,
+    "teams": [
+     "CHI"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    13,
+    17,
+    18
+   ]
+  },
+  "quinn": {
+   "name": "Robert Quinn",
+   "y2021": {
+    "g": 16,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 18.5,
+    "tkl": 43,
+    "int": 0,
+    "qbh": 22
+   },
+   "first": {
+    "g": 7,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 1.0,
+    "tkl": 8,
+    "int": 0,
+    "pd": 0,
+    "qbh": 3,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "CHI"
+    ]
+   },
+   "second": {
+    "g": 2,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 1,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "PHI"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    12
+   ]
+  },
+  "toney": {
+   "name": "Kadarius Toney",
+   "y2021": {
+    "g": 9,
+    "car": 3,
+    "ruyds": 6,
+    "rutd": 0,
+    "tgt": 57,
+    "rec": 39,
+    "reyds": 420,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 2,
+    "car": 2,
+    "ruyds": 23,
+    "rutd": 0,
+    "tgt": 3,
+    "rec": 2,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.449,
+    "re_epa": -0.513,
+    "teams": [
+     "NYG"
+    ]
+   },
+   "second": {
+    "g": 6,
+    "car": 5,
+    "ruyds": 59,
+    "rutd": 1,
+    "tgt": 15,
+    "rec": 12,
+    "reyds": 159,
+    "retd": 2,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.971,
+    "re_epa": 0.464,
+    "teams": [
+     "KC"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "cooks": {
+   "name": "Brandin Cooks",
+   "y2021": {
+    "g": 16,
+    "car": 2,
+    "ruyds": 21,
+    "rutd": 0,
+    "tgt": 134,
+    "rec": 90,
+    "reyds": 1037,
+    "retd": 6,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 7,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 53,
+    "rec": 32,
+    "reyds": 354,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": -0.068,
+    "teams": [
+     "HOU"
+    ]
+   },
+   "second": {
+    "g": 6,
+    "car": 2,
+    "ruyds": 7,
+    "rutd": 0,
+    "tgt": 40,
+    "rec": 25,
+    "reyds": 345,
+    "retd": 2,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.111,
+    "re_epa": 0.194,
+    "teams": [
+     "HOU"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    16,
+    17,
+    18
+   ]
+  },
+  "chubb": {
+   "name": "Bradley Chubb",
+   "y2021": {
+    "g": 6,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 21,
+    "int": 1,
+    "qbh": 4
+   },
+   "first": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 5.5,
+    "tkl": 23,
+    "int": 0,
+    "pd": 1,
+    "qbh": 8,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "DEN"
+    ]
+   },
+   "second": {
+    "g": 7,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 2.5,
+    "tkl": 10,
+    "int": 0,
+    "pd": 0,
+    "qbh": 12,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "MIA"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18
+   ]
+  }
+ },
+ "den_base": {
+  "rb_ru_epa": -0.104,
+  "rb_re_epa": -0.092,
+  "te_re_epa": 0.037,
+  "wr3_re_epa": -0.083,
+  "team_car_g": 26.1,
+  "team_tgt_g": 31.8
  }
 }
