@@ -33,6 +33,10 @@ for r in games[(games.game_type == 'REG')].itertuples():
         if pd.isna(f): continue
         x = prev_rec.setdefault((int(r.season), t), {'w': 0, 'l': 0, 't': 0, 'pf': 0, 'pa': 0}); x['pf'] += int(f); x['pa'] += int(a)
         x['w' if f > a else 'l' if f < a else 't'] += 1
+COACH = {}
+for r in games.sort_values(['season', 'week']).itertuples():
+    for t, c in ((FIX.get(r.home_team, r.home_team), r.home_coach), (FIX.get(r.away_team, r.away_team), r.away_coach)):
+        COACH.setdefault((int(r.season), t), c)
 games = games[games.season.isin([y for y in YEARS])].copy()
 for c in ('home_team', 'away_team'):
     games[c] = games[c].replace(FIX)
@@ -271,7 +275,11 @@ for y in YEARS:
         r = L.loc[pid] if pid in L.index else None
         pr = P1.loc[pid] if pid in P1.index else None
         grp = (r.grp if r is not None else pr.grp)
-        c = {'id': pid, 'name': (r['name'] if r is not None else pr['name']), 'grp': grp, 'pos': (r.pos if r is not None else pr.pos),
+        prev_team = pr.team_last if pr is not None else None
+        c = {'prev_coach': COACH.get((y - 1, prev_team)) if prev_team else None, 'prev_pos': pr.pos if pr is not None else None,
+             'ypa': round(float(pr.pyds / pr.att), 2) if pr is not None and pr.att >= 100 else None,
+             'rush_g': round(float(pr.ruyds / pr.g), 1) if pr is not None and pr.g else None,
+             'id': pid, 'name': (r['name'] if r is not None else pr['name']), 'grp': grp, 'pos': (r.pos if r is not None else pr.pos),
              'age': age_at(rost, pid, y), 'hist': hist(pid, grp, y), 'paper': paper_val(pid), 'real': val_real.get(pid),
              'yline': line(r), 'yteam': r.team if r is not None else None}
         if extra: c.update(extra)
@@ -371,7 +379,7 @@ for y in YEARS:
         ranked = sorted(dsel, key=lambda x: -x[1]); rnd_of = {x[0]: [1, 1, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6][i] if i < 12 else 6 for i, x in enumerate(ranked)}
         for pid, tot, k in dsel:
             fr = first_half.loc[pid]; sr = second_half.loc[pid] if pid in second_half.index else None
-            c = cand(pid, 'dl', {'kind': k, 'from': before[pid], 'went': after[pid] if pid in after.index else None, 'round': rnd_of[pid],
+            c = cand(pid, 'dl', {'cur_coach': COACH.get((y, before[pid])), 'kind': k, 'from': before[pid], 'went': after[pid] if pid in after.index else None, 'round': rnd_of[pid],
                                  'first': line(fr), 'second': line(sr), 'paper_dl': value(fr), 'real_dl': value(sr) if sr is not None else None, 'second_g': int(sr.g) if sr is not None else 0})
             dl_out.append(c)
         # players this team really traded away at the deadline: you can keep them
@@ -407,7 +415,10 @@ for y in YEARS:
             for pid, r in sub.head(n).iterrows():
                 keys.append({'id': pid, 'name': r['name'], 'grp': grp, 'g': int(r.g), 'real': val_real.get(pid)})
         # head-line context
-        team_out = {'team': T, 'year': y, 'coach': coach, 'prev': prev_rec.get((y - 1, T)), 'schedule': sched, 'record': rec.get(T), 'slots': slots, 'draft': dslot,
+        rushers = P1[(P1.team_last == T) & (P1.dsk >= 2)]
+        olb = int(rushers.pos.isin(['OLB', 'LB']).sum()); de = int(rushers.pos.isin(['DE']).sum())
+        front = '3-4' if olb > de else '4-3' if de > olb else None
+        team_out = {'front': front, 'team': T, 'year': y, 'coach': coach, 'prev': prev_rec.get((y - 1, T)), 'schedule': sched, 'record': rec.get(T), 'slots': slots, 'draft': dslot,
                     'deadline': dl_out, 'keeps': keeps, 'acquired': acquired, 'needs_pre': needs_pre, 'needs_mid': needs_mid, 'keys': keys,
                     'units': {'car_g': units[T]['car_g'], 'tgt_g': units[T]['tgt_g']}}
         json.dump(team_out, open(f'{OUT}/{y}/{T}.json', 'w'), separators=(',', ':'), default=lambda o: o.item() if hasattr(o, 'item') else str(o))

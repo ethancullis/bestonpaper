@@ -385,6 +385,7 @@ function teamFor(i, kind, ch, inj, dlDone){
   // rookie QB takes over after the deadline (your call)
   const rq = ch.dl.startRookie && after ? S.team.draft && S.team.draft.cands.find(x=>x.id===ch.draft) : null;
   if(rq && rq.grp==='QB'){ const vet=currentQBVal(kind), rv = real ? (rq.real||ZERO) : {...ZERO, pass:0.04*Math.max(.4,1-(rq.pick-1)/40)}; addV(t, vet, -1); if(!out(rq.id)) addV(t, rv, 1); t.rookieQB=rq; }
+  if(!real) here.forEach(c=>{ const f=fitFor(c, c.first?'mid':'pre')[0], b=FITV[f]; if(['DL','LB','DB'].includes(c.grp)) t.defPass-=b; else t.offPass+=b; });
   // everyone starts healthy: add back what real injuries cost the rest of the roster, then take out today's injuries
   if(real){ S.team.keys.forEach(k=>{ if(managed.has(k.id)||gone.has(k.id)) return; const m=Math.max(0,1-k.g/ng); addV(t, k.real, m); if(out(k.id)) addV(t, k.real, -1); }); }
   // names
@@ -447,6 +448,36 @@ function needsBoard(kind, compact){
 }
 const needOf = (grp, kind) => { const n=(kind==='mid'?S.team.needs_mid:S.team.needs_pre||[]).find(x=>x.grp===grp); return n?n.level:null; };
 
+// ---- team fit (built from data: coach history, front, offense style, role) ----
+function fitFor(c, ctx){
+  ctx=ctx||'pre'; const tm=S.team, coach=tm.coach, rate=S.sea.teams[S.T].pass_rate, need=needOf(c.grp, ctx), why=[]; let sc=0;
+  const pc = ctx==='mid' ? c.cur_coach : c.prev_coach;
+  if(pc && coach && pc===coach){ sc+=2; why.push(`Already plays for ${coach}`); }
+  if(c.grp==='QB' && !c.pick){
+    if(rate>=.62 && c.ypa>=7.4){ sc+=1; why.push('Big-play passer for a pass-first offense'); }
+    if(rate<=.57 && c.rush_g>=15){ sc+=1; why.push('Mobile QB for a run-first offense'); }
+    if(rate>=.62 && c.ypa && c.ypa<6.6){ sc-=1; why.push('Short-area passer in a pass-heavy offense'); }
+    if(c.age>=36){ sc-=1; why.push(`Age ${c.age}`); }
+  }
+  const pos=c.prev_pos||c.pos;
+  const lastSk=((c.hist||[]).filter(h=>!h.dnp).slice(-1)[0]||{}).sk||0, rusher = lastSk>=3 || (c.first&&c.first.sk>=2) || (c.pick && ['DE','OLB','EDGE'].includes(c.pos));
+  if(['DL','LB'].includes(c.grp) && tm.front && rusher && ['DE','OLB','LB','EDGE'].includes(pos)){
+    if(tm.front==='3-4' && pos==='DE'){ sc-=1; why.push('Would move from hand-down end to stand-up linebacker in a 3-4'); }
+    else if(tm.front==='4-3' && ['OLB','LB'].includes(pos)){ sc-=1; why.push('Would move from stand-up linebacker to hand-down end in a 4-3'); }
+    else if(tm.front==='3-4' && ['OLB','LB'].includes(pos) && c.grp==='LB'){ sc+=1; why.push('Already plays in a 3-4 front'); }
+    else if(tm.front==='4-3' && pos==='DE'){ sc+=1; why.push('Already plays in a 4-3 front'); }
+  }
+  if(c.grp!=='QB' || !c.pick){
+    if(need==='Critical'||need==='High'){ sc+=1; why.push(c.pick?'Fills a big need right away':'Steps straight into a starting role'); }
+    if(need==='Low'){ sc-=1; why.push('Crowded position, smaller role'); }
+  }
+  if(c.grp==='QB' && c.pick) why.push('Sits behind the starter unless you make a change at the deadline');
+  const g = sc>=2?'Strong':sc>=0?'OK':'Mixed';
+  return [g, why.slice(0,2).join('. ') || 'Nothing stands out either way'];
+}
+const FITV = {Strong:0.008, OK:0, Mixed:-0.008};
+const fitLine = f => `<div class="fit"><span class="badge b-${f[0]}">${f[0]} fit</span> ${esc(f[1])}</div>`;
+
 // ---- offseason screens ----
 function render(){
   const app=$('#app');
@@ -498,7 +529,7 @@ function slotStep(app, k, steps){
   app.innerHTML=`<h1>${GRPNAME[s.grp]} ${nl?`<span class="need n-${nl}" style="vertical-align:middle">Need: ${nl}</span>`:''}</h1><p class="muted">One of these is the move the ${city(S.T,S.year)} front office really made. The others also changed teams this offseason. Pick one, or pass.</p>
    <div class="cards">${order.map(x=>{ const over=(x.cost||0)>capLeft+1e-9; return `<div class="card ${sel===x.id?'sel':''} ${over?'off':''}" data-id="${esc(x.id)}" tabindex="0" role="button">
      <div class="top"><span class="tag">${x.tag}</span><span class="cost">~$${(x.cost||0).toFixed(1)}M est.</span></div>
-     <div class="who">${x.age?'Age '+x.age+' · ':''}${esc(x.pos)}</div><div class="stats">${histTable(histRows(x))}</div>${over?'<div class="warn">Not enough cap room</div>':''}</div>`; }).join('')}
+     <div class="who">${x.age?'Age '+x.age+' · ':''}${esc(x.pos)}</div><div class="stats">${histTable(histRows(x))}</div>${fitLine(fitFor(x,'pre'))}${over?'<div class="warn">Not enough cap room</div>':''}</div>`; }).join('')}
      <div class="card ${sel==='none'?'sel':''}" data-id="none" tabindex="0" role="button"><div class="top"><span class="tag">PASS</span></div><div class="who">Keep the cap space and go with who you have</div></div></div>
    ${navBar(!!sel)}`;
   bindCards(app, id=>{ S.choice.slots[k]=id; const y=window.scrollY; render(); window.scrollTo(0,y); }); bindNav();
@@ -510,7 +541,7 @@ function draftStep(app, steps){
   app.innerHTML=`<h1>You're on the clock at #${d.pick}</h1><p class="muted">Real prospects from the ${S.year} draft, all taken within a few picks of this spot. One is the player the team actually drafted.</p>${needsBoard('pre', true)}
    <div class="cards">${order.map(x=>{ const cb=x.combine||{}; const meas=[cb.ht?String(cb.ht).replace('-',"'")+'"':'', cb.wt?cb.wt+' lb':'', cb.forty?'40: '+cb.forty:'', cb.vertical?'Vert: '+cb.vertical+'"':''].filter(Boolean).join(' · ');
      return `<div class="card ${sel===x.id?'sel':''}" data-id="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span class="tag">${S.tags[x.id]}</span><span class="cost">Rookie deal</span></div>
-     <div class="who">${esc(x.pos)}${needOf(x.grp,'pre')?` <span class="need n-${needOf(x.grp,'pre')}">Need: ${needOf(x.grp,'pre')}</span>`:''}</div><div class="note">${meas||'Did not test at the combine'}</div>${x.grp==='QB'?'<div class="note muted">Rookie QBs start the year on the bench. At the trade deadline you can decide whether to start him.</div>':''}</div>`; }).join('')}</div>
+     <div class="who">${esc(x.pos)}${needOf(x.grp,'pre')?` <span class="need n-${needOf(x.grp,'pre')}">Need: ${needOf(x.grp,'pre')}</span>`:''}</div><div class="note">${meas||'Did not test at the combine'}</div>${fitLine(fitFor(x,'pre'))}</div>`; }).join('')}</div>
    ${navBar(!!sel)}`;
   bindCards(app, id=>{ S.choice.draft=id; const y=window.scrollY; render(); window.scrollTo(0,y); }); bindNav();
 }
@@ -666,7 +697,7 @@ function deadline(app){
   const tag=(c,i)=>`${c.grp}-T${i+1}`; const line=l=>!l?'—':l.att!=null?`${l.cmp}/${l.att}, ${f1(l.yds)} yds, ${l.td} TD, ${l.int} INT`:l.car!=null?`${l.car} car, ${f1(l.ruyds)} yds · ${l.rec} rec, ${f1(l.reyds)} yds`:`${l.tkl} tkl, ${l.sk} sk, ${l.int} INT`;
   const card=(c,i)=>`<div class="card ${sel===c.id?'sel':''} ${!canAfford(c.round)?'off':''}" data-id="${esc(c.id)}" tabindex="0" role="button"><div class="top"><span class="tag">${tag(c,i)}</span><span class="cost">${['','1st','2nd','3rd','4th','5th','6th','7th'][c.round]}-round pick${c.kind==='shopped'?' (est.)':''}</span></div>
     <div class="who">${c.age?'Age '+c.age+' · ':''}${esc(c.pos)} · ${c.kind==='real'?'traded at the real deadline':'on a losing team, could be had'}</div>
-    <div class="stats">${histTable([['Season','','',''],...(c.hist||[]).slice(-1).map(h=>[h.yr, h.dnp?'Did not play':h.g+' G', '', '']),[`${y} so far`, c.first?c.first.g+' G':'', line(c.first), '']])}</div>${!canAfford(c.round)?'<div class="warn">You don\'t have the picks for this</div>':''}</div>`;
+    <div class="stats">${histTable([['Season','','',''],...(c.hist||[]).slice(-1).map(h=>[h.yr, h.dnp?'Did not play':h.g+' G', '', '']),[`${y} so far`, c.first?c.first.g+' G':'', line(c.first), '']])}</div>${(()=>{ const n=needOf(c.grp,'mid'); return n?`<div class="note">Need: <span class="need n-${n}">${n}</span></div>`:''; })()}${fitLine(fitFor(c,'mid'))}${!canAfford(c.round)?'<div class="warn">You don\'t have the picks for this</div>':''}</div>`;
   const list=tm.deadline.map((c,i)=>({c,i})).filter(o=>filt==='All'||posOf(o.c)===filt||o.c.id===sel);
   app.innerHTML=`<div class="step">Trade deadline · after Week ${S.sea.deadline_week}</div><h1>Deadline day. You're ${recStr(s.games)}.</h1>
    ${injuryReport()}
