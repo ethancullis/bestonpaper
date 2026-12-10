@@ -97,14 +97,19 @@ function teamFor(i, kind, ch, inj, dlDone){
   const t={abbr:T, offPass:base.off_pass, offRun:base.off_run, defPass:base.def_pass, defRun:base.def_run, passRate:base.pass_rate, sackOff:base.sack_off, sackDef:base.sack_def};
   if(S.calib){ t.offPass+=S.calib.off; t.defPass+=S.calib.def; t.defRun+=S.calib.def; }
   const gone=new Set(), here=[], managed=new Set(), out=id=>!!(inj&&inj[id]&&inj[id].back>i), val=c=>V(c,kind);
+  const rs = S.team.draft && ch.draft ? S.team.draft.cands.find(x=>x.id===ch.draft) : null, rookieStarter = rs && rookieStarted(rs) ? rs : null;
+  const rookieShare = rookieStarter ? Math.min(1,((rookieStarter.yline&&rookieStarter.yline.g)||ng)/ng) : 0;
+  t.rookieStarterNow = rookieStarter && i >= ng - Math.round(rookieShare*ng) ? rookieStarter : null;
   // offseason slots: take out what the real move actually added, put in your pick at full health
   S.team.slots.forEach((s,k)=>{ const r=s.cands.find(c=>c.id===s.real), id=ch.slots[k], c=id==='none'?null:s.cands.find(x=>x.id===id);
     managed.add(r.id); addV(t, r.real, -(((r.yline&&r.yline.g)||0)/ng)); if(id!==s.real) gone.add(r.id);
-    if(c){ here.push(c); if(!out(c.id)) addV(t, val(c), 1); } });
+    if(c){ here.push(c); if(!out(c.id)) addV(t, val(c), rookieStarter && c.grp==='QB' && real ? Math.min(1-rookieShare+0.0001, ((c.yline&&c.yline.g)||ng)/ng) : 1); } });
   // draft
   if(S.team.draft && ch.draft){ const r=draftReal(), c=S.team.draft.cands.find(x=>x.id===ch.draft);
-    if(r){ managed.add(r.id); addV(t, rookieReal(r), -(r.yline?Math.min(1,r.yline.g/ng):1)); if(c&&c.id!==r.id) gone.add(r.id); }
-    if(c){ here.push({...c, rookie:true}); if(!out(c.id)) addV(t, real?rookieReal(c):rookiePaper(c), 1); } }
+    if(r){ managed.add(r.id); addV(t, r.grp==='QB' ? (r.real||ZERO) : rookieReal(r), -(r.yline?Math.min(1,r.yline.g/ng):1)); if(c&&c.id!==r.id) gone.add(r.id); }
+    if(c){ const starter = c.grp==='QB' && rookieStarted(c);
+      here.push({...c, rookie:!starter});
+      if(!out(c.id)) addV(t, c.grp==='QB' ? (starter ? (real ? (c.real||ZERO) : {...ZERO, pass:0.03}) : ZERO) : (real?rookieReal(c):rookiePaper(c)), starter && real ? rookieShare : 1); } }
   // deadline: real acquisitions (you can call them off), players really traded away (you can keep them), one more you add
   const after = dlDone && wk>D, nAfter=Math.max(1, ng-S.team.schedule.filter(g=>g.week<=D).length);
   S.team.acquired.forEach(c=>{ managed.add(c.id); if(wk>D) addV(t, c.real_dl, -Math.min(1,(c.second_g||0)/nAfter));
@@ -119,8 +124,8 @@ function teamFor(i, kind, ch, inj, dlDone){
   if(real){ S.team.keys.forEach(k=>{ if(managed.has(k.id)||gone.has(k.id)) return; const m=Math.max(0,1-k.g/ng); addV(t, k.real, m); if(out(k.id)) addV(t, k.real, -1); }); }
   // names
   const nm=S.sea.names[T], ok=x=>!gone.has(x.id)&&!out(x.id), mine=new Set(here.map(c=>c.id));
-  const qbHere = t.rookieQB && !out(t.rookieQB.id) ? t.rookieQB : here.find(c=>c.grp==='QB' && !c.rookie && !out(c.id));
-  const qbs = nm.qb.filter(ok);
+  const qbHere = t.rookieQB && !out(t.rookieQB.id) ? t.rookieQB : t.rookieStarterNow && !out(t.rookieStarterNow.id) ? t.rookieStarterNow : here.find(c=>c.grp==='QB' && !c.rookie && !out(c.id) && !(rookieStarter && c.id===rookieStarter.id));
+  const qbs = nm.qb.filter(ok).filter(q=>!(rookieStarter && !t.rookieStarterNow && q.id===rookieStarter.id));
   t.names = {qb: qbHere ? qbHere.name : (qbs[0] ? qbs[0].n : T+' QB'),
     rb: nm.rb.filter(ok).map(x=>({tag:x.n,w:x.v})), tg: nm.rec.filter(ok).map(x=>({tag:x.n,w:x.v})),
     rush: nm.rush.filter(ok).map(x=>({tag:x.n,w:Math.max(.5,x.v)})), cover: nm.cover.filter(ok).map(x=>({tag:x.n}))};
@@ -200,7 +205,7 @@ function fitFor(c, ctx){
     if(need==='Critical'||need==='High'){ sc+=1; why.push(c.pick?'Fills a big need right away':'Steps straight into a starting role'); }
     if(need==='Low'){ sc-=1; why.push('Crowded position, smaller role'); }
   }
-  if(c.grp==='QB' && c.pick) why.push('Sits behind the starter unless you make a change at the deadline');
+  if(c.grp==='QB' && c.pick) why.push('Rookie QB: he starts only if he really did for this team, or if you hand him the job at the deadline');
   const g = sc>=2?'Strong':sc>=0?'OK':'Mixed';
   return [g, why.slice(0,2).join('. ') || 'Nothing stands out either way'];
 }
@@ -431,7 +436,7 @@ function deadline(app){
   app.innerHTML=`<div class="step">Trade deadline · after Week ${S.sea.deadline_week}</div><h1>Deadline day. You're ${recStr(s.games)}.</h1>
    ${injuryReport()}
    ${needsBoard('mid', true)}
-   ${draftPick()&&draftPick().grp==='QB'?`<div class="box"><b>Your rookie quarterback</b><p class="note" style="margin:6px 0 8px">${esc(draftPick().name)} has been on the bench. Hand him the job for the rest of the season?</p>
+   ${draftPick()&&draftPick().grp==='QB'&&!rookieStarted(draftPick())&&draftPick().name!==currentQBName()?`<div class="box"><b>Your rookie quarterback</b><p class="note" style="margin:6px 0 8px">${esc(draftPick().name)} has been on the bench. Hand him the job for the rest of the season?</p>
      <label class="chk"><input type="radio" name="rqb" value="vet" ${!s.startRookie?'checked':''}> Stick with ${esc(currentQBName())}</label>
      <label class="chk" style="margin-top:6px"><input type="radio" name="rqb" value="rookie" ${s.startRookie?'checked':''}> Start ${esc(draftPick().name)}</label></div>`:''}
    ${tm.acquired.length?`<div class="box"><b>Deals your front office really made</b>${tm.acquired.map(c=>`<label class="chk" style="margin-top:8px"><input type="checkbox" data-acq="${esc(c.id)}" ${s.acqSel.includes(c.id)?'checked':''}> Acquire ${esc(c.name)} (${c.pos}) from ${city(c.from,y)}</label>`).join('')}<div class="muted note">Uncheck to call it off.</div></div>`:''}
@@ -447,8 +452,11 @@ function deadline(app){
   bindCards(app, id=>{ s.dlSel=s.dlSel===id?null:id; const yy=window.scrollY; render(); window.scrollTo(0,yy); });
   $('#pat').onclick=()=>{ if(s.dlSel){ s.dlSel=null; render(); } else finishDeadline(); }; $('#go').onclick=finishDeadline;
 }
-function currentQBName(){ const qs=S.team.slots.map((sl,k)=>sl.grp==='QB'?slotPick(k):null).filter(Boolean); if(qs[0]) return qs[0].name; const k=S.team.keys.find(k=>k.grp==='QB'); return k?k.name:'your starter'; }
-function currentQBVal(kind){ const ks=S.team.slots.map((sl,k)=>sl.grp==='QB'?k:-1).filter(k=>k>=0); for(const k of ks){ const c=slotPick(k); if(c) return V(c,kind); } const k=S.team.keys.find(k=>k.grp==='QB'); return k?k.real:ZERO; }
+// a drafted rookie QB who really started for this team plays like he really did; any other rookie QB sits until you decide at the deadline
+function rookieStarted(c){ if(!c || c.grp!=='QB' || !S.team.draft || c.id!==S.team.draft.real) return false; const k=S.team.keys.find(k=>k.grp==='QB'); return !!(k && k.id===c.id); }
+function realQBKey(){ const k=S.team.keys.find(k=>k.grp==='QB'); if(!k) return null; const rp=S.team.draft&&S.team.draft.real; if(k.id===rp && S.choice.draft!==rp) return null; return k; }
+function currentQBName(){ const qs=S.team.slots.map((sl,k)=>sl.grp==='QB'?slotPick(k):null).filter(Boolean); if(qs[0]) return qs[0].name; const k=realQBKey(); if(k) return k.name; const nm=S.sea.names[S.T].qb.find(q=>!S.team.draft||q.id!==S.team.draft.real); return nm?nm.n:'your starter'; }
+function currentQBVal(kind){ const ks=S.team.slots.map((sl,k)=>sl.grp==='QB'?k:-1).filter(k=>k>=0); for(const k of ks){ const c=slotPick(k); if(c) return V(c,kind); } const k=realQBKey(); return k?k.real:ZERO; }
 function finishDeadline(){ const s=S.season, tm=S.team, y=S.year, c=s.dlSel?tm.deadline.find(x=>x.id===s.dlSel):null;
   s.dl={done:true, acq:s.acqSel, keep:s.keepSel, buy:s.dlSel||null, startRookie:!!s.startRookie}; if(c){ for(let k=c.round;k>=1;k--) if(s.picks[k]>0){ s.picks[k]--; break; } }
   const bits=[]; if(c) bits.push(`You acquired <b>${esc(c.name)}</b> (${c.pos}) from ${city(c.from,y)} for a ${['','1st','2nd','3rd','4th','5th','6th','7th'][c.round]}-round pick.`);
