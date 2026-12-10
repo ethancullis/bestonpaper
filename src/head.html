@@ -26,10 +26,11 @@
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 var(--display)}
 
 /* masthead */
-header.site{background:var(--navy);border-bottom:6px solid var(--gold);box-shadow:0 6px 0 var(--red);margin-bottom:34px}
+header.site{position:relative;z-index:6;background:var(--navy);border-bottom:6px solid var(--gold);box-shadow:0 6px 0 var(--red);margin-bottom:34px}
 .hin{max-width:960px;margin:0 auto;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .logo{text-decoration:none;display:inline-block}
-.logo span{display:inline-block;background:var(--gold);color:var(--navy);font:400 32px/1 Yellowtail,cursive;padding:4px 16px 8px;transform:rotate(-3deg);border:3px solid var(--cream)}
+.logo img{display:block;width:84px;height:84px;margin:-6px 0 -22px;transform:rotate(-4deg);border-radius:50%;box-shadow:3px 4px 0 rgba(0,0,0,.3)}
+@media(max-width:520px){.logo img{width:60px;height:60px;margin:0}.hin{flex-wrap:nowrap;padding:10px 12px}.topnav{flex-wrap:nowrap}.topnav a{font-size:12px;letter-spacing:.5px;padding:10px 8px}}
 .topnav{display:flex;gap:4px;flex-wrap:wrap}
 .topnav a{font:700 14px var(--display);letter-spacing:1.5px;text-transform:uppercase;color:var(--cream);text-decoration:none;padding:12px 12px;border-radius:3px;white-space:nowrap}
 .topnav a:hover{color:var(--gold)}
@@ -158,7 +159,7 @@ tr.me td{font-weight:800;color:var(--red)}
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f8c72479f3549e7ba604a283511115c"}'></script>
 </head>
 <body>
-<header class="site"><div class="hin"><a class="logo" href="/" aria-label="Best on Paper home"><span>Best on Paper</span></a><nav class="topnav" aria-label="Main"><a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a></nav></div></header>
+<header class="site"><div class="hin"><a class="logo" href="/" aria-label="Best on Paper home"><img src="/brand/logo-128.png" srcset="/brand/logo-128.png 1x, /brand/logo-256.png 2x" width="84" height="84" alt="Best on Paper"></a><nav class="topnav" aria-label="Main"><a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a></nav></div></header>
 <div class="wrap">
   <div class="step" id="stepLbl" style="margin:-8px 0 12px;min-height:1em"></div>
   <main id="app"></main>

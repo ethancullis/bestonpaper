@@ -200,7 +200,7 @@ function divOf(t){ for(const c in DIVS) for(const d in DIVS[c]) if(DIVS[c][d].in
 
 // ---- state ----
 const S = {injOn:true, step:0, qb:null, edge:null, pick:null, mode:null, speed:'key', baseline:null, sea:null};
-try{ S.speed = localStorage.getItem('bop_speed') || 'key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; if(S.speed==='final') S.speed='key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
 const $ = s => document.querySelector(s);
 const capUsed = () => (S.qb?by(QBS,S.qb).cap:0) + (S.edge?by(EDGES,S.edge).cap:0);
 const hasPick = () => S.qb ? by(QBS,S.qb).picks : true;
@@ -501,7 +501,7 @@ function watch(app){
     }
     line(`<b>Final: DEN ${sc(items[items.length-1])}</b>`,'mk'); timer=setTimeout(finish, 1200);
   }
-  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{localStorage.setItem('bop_speed',S.speed);}catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{ if(S.speed!=='final') localStorage.setItem('bop_speed',S.speed); }catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
   $('#skip').onclick=finish;
   step();
 }

@@ -20,7 +20,7 @@ const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
 const S = {injOn:true, view:'home', year:2025, idx:null, sea:null, team:null, T:null, choice:{}, step:0, mode:null, speed:'key', season:null, baseline:null};
-try{ S.speed = localStorage.getItem('bop_speed') || 'key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; if(S.speed==='final') S.speed='key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
 async function getJSON(p){ const r = await fetch(ROOT+p); if(!r.ok) throw new Error('Could not load '+p); return r.json(); }
 
 // ---- values ----
@@ -379,7 +379,7 @@ function watch(app){
       if(dv&&!dv.shown){ dv.shown=1; const [h,c]=dline(dv); line(h,c); }
       $('#prog').textContent=`${Math.round(k/items.length*100)}%`; if(showIt||dv){ timer=setTimeout(step,SPEEDS[sp].ms); return; } }
     line(`<b>Final: ${ab(T)} ${sc(items[items.length-1])}</b>`,'mk'); timer=setTimeout(finish,1200); }
-  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{localStorage.setItem('bop_speed',S.speed);}catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{ if(S.speed!=='final') localStorage.setItem('bop_speed',S.speed); }catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
   $('#skip').onclick=finish; step();
 }
 

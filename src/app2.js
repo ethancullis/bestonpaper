@@ -113,7 +113,7 @@ function playWeek(i, kind, ch){
 
 // ---- state & needs ----
 const S = {step:0, qb:null, edge:null, pick:null, games:null, mode:null, week:0, speed:'key', baseline:null};
-try{ S.speed = localStorage.getItem('bop_speed') || 'key'; }catch(e){}
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; if(S.speed==='final') S.speed='key'; }catch(e){}
 const $ = s => document.querySelector(s);
 const capUsed = () => (S.qb?by(QBS,S.qb).cap:0) + (S.edge?by(EDGES,S.edge).cap:0);
 const hasPick = () => S.qb ? by(QBS,S.qb).picks : true;
@@ -304,7 +304,7 @@ function watch(app){
     }
     line(`<b>Final: DEN ${sc(items[items.length-1].p)}</b>`,'mk'); timer=setTimeout(finish, 1200);
   }
-  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{localStorage.setItem('bop_speed',S.speed);}catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{ if(S.speed!=='final') localStorage.setItem('bop_speed',S.speed); }catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
   $('#skip').onclick=finish;
   step();
 }
