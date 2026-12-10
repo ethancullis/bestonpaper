@@ -273,7 +273,7 @@ const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
-const S = {view:'home', year:2022, idx:null, sea:null, team:null, T:null, choice:{}, step:0, mode:null, speed:'key', season:null, baseline:null};
+const S = {view:'home', year:2025, idx:null, sea:null, team:null, T:null, choice:{}, step:0, mode:null, speed:'key', season:null, baseline:null};
 try{ S.speed = localStorage.getItem('bop_speed') || 'key'; }catch(e){}
 async function getJSON(p){ const r = await fetch(ROOT+p); if(!r.ok) throw new Error('Could not load '+p); return r.json(); }
 
@@ -440,10 +440,11 @@ function intro(app){
 }
 const TAGL = 'ABCDEFG';
 function histRows(c){
-  const g=c.grp, hdr = g==='QB'?['Year','','Pass','','','Rtg']:['RB','WR','TE'].includes(g)?['Year','','Rush','Rec','','TD']:['Year','','Tkl','Sacks','INT',''];
+  const g=c.grp, hdr = g==='QB'?['Year','','Pass','','','Rtg']:g==='RB'?['Year','','Rush','Rec','','TD']:['WR','TE'].includes(g)?['Year','','Rec','Yds','','TD']:['Year','','Tkl','Sacks','INT',''];
   const rows=(c.hist||[]).map(h=>{ if(h.dnp) return [h.yr,'—','Did not play','','',''];
     if(g==='QB') return [h.yr,h.g+' G',f1(h.yds)+' yds',h.td+' TD',h.int+' INT',h.rtg??''];
-    if(['RB','WR','TE'].includes(g)) return [h.yr,h.g+' G',`${h.car} car, ${f1(h.ruyds)}`,`${h.rec} rec, ${f1(h.reyds)}`,'',h.td];
+    if(g==='RB') return [h.yr,h.g+' G',`${h.car} car, ${f1(h.ruyds)}`,`${h.rec} rec, ${f1(h.reyds)}`,'',h.td];
+    if(['WR','TE'].includes(g)) return [h.yr,h.g+' G',h.rec,f1(h.reyds),'',h.td];
     return [h.yr,h.g+' G',h.tkl,h.sk,h.int,'']; });
   return [hdr].concat(rows);
 }
