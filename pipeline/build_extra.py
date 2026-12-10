@@ -54,6 +54,9 @@ def split(name, before_team=None):
 d['deadline'] = {
     'cmc': split('Christian McCaffrey', 'CAR'), 'hock': split('T.J. Hockenson'), 'roquan': split('Roquan Smith'), 'claypool': split('Chase Claypool'),
     'quinn': split('Robert Quinn', 'CHI'), 'toney': split('Kadarius Toney'), 'cooks': split('Brandin Cooks'), 'chubb': split('Bradley Chubb'),
+    # available or shopped at the 2022 deadline but not traded (plus two smaller real deals)
+    'burns': split('Brian Burns'), 'djmoore': split('DJ Moore'), 'hunt': split('Kareem Hunt'), 'gesicki': split('Mike Gesicki'),
+    'emoore': split('Elijah Moore'), 'jwilson': split('Jeff Wilson', 'SF'), 'hines': split('Nyheim Hines', 'IND'),
 }
 # Denver baselines the newcomers would replace (whole 2022 season)
 den = w[w.team == 'DEN']

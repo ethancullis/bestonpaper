@@ -45,13 +45,20 @@ const DRAFT = [
 ];
 // trade deadline (after Week 8). Costs are the real prices paid (or reported asking price for Cooks).
 const TARGETS = [
- {id:'cmc', tag:'RB-T', pos:'RB', who:'Age 26 · all-purpose back on a rebuilding team', cost:'2023 2nd, 3rd and 4th + a 2024 5th', need:[2,3,4], fit:['Strong','Ideal outside-zone runner and a true receiving threat out of the backfield.'], kind:'rb', after:'Traded to San Francisco (Oct. 20).'},
- {id:'hock', tag:'TE-T', pos:'TE', who:'Age 25 · former top-10 pick, playmaking tight end', cost:'2023 2nd + 2024 3rd (late picks come back)', need:[2,3], fit:['OK','Reliable target who wins over the middle. Average blocker for a zone scheme.'], kind:'te', after:'Traded to Minnesota on deadline day.'},
- {id:'roquan', tag:'LB-T', pos:'LB', who:'Age 25 · tackling machine in a contract year', cost:'2023 2nd + 5th + a backup linebacker', need:[2,5], fit:['Strong','Sideline-to-sideline inside linebacker. Fits any front.'], kind:'lb', after:'Traded to Baltimore, then signed a 5-yr extension.'},
- {id:'claypool', tag:'WR-T1', pos:'WR', who:'Age 24 · big-bodied outside receiver', cost:'Early 2023 2nd', need:[2], fit:['OK','Contested-catch receiver. Not much separation, but a red-zone target.'], kind:'wr', after:'Traded to Chicago for an early 2nd-round pick.'},
+ {id:'cmc', tag:'RB-T1', pos:'RB', who:'Age 26 · all-purpose back on a rebuilding team', cost:'2023 2nd, 3rd and 4th + a 2024 5th', need:[2,3,4], fit:['Strong','Ideal outside-zone runner and a true receiving threat out of the backfield.'], kind:'rb', after:'Traded to San Francisco (Oct. 20).'},
+ {id:'hunt', tag:'RB-T2', pos:'RB', who:'Age 27 · veteran back who asked for a trade', cost:'2023 4th (estimated)', need:[4], fit:['OK','Tough inside runner and a capable receiver. Not much burst left.'], kind:'rb', after:'Cleveland kept him through the deadline.'},
+ {id:'jwilson', tag:'RB-T3', pos:'RB', who:'Age 26 · productive fill-in starter on a contender', cost:'2023 5th', need:[5], fit:['Strong','Grew up in this exact outside-zone system.'], kind:'rb', after:'Traded to Miami for a 5th.'},
+ {id:'hines', tag:'RB-T4', pos:'RB', who:'Age 25 · third-down back and return man', cost:'2023 6th + a backup RB', need:[6], fit:['OK','Pass-catching specialist. Not an early-down runner.'], kind:'rb', after:'Traded to Buffalo for RB Zack Moss and a 6th.'},
+ {id:'djmoore', tag:'WR-T1', pos:'WR', who:'Age 25 · No. 1 receiver on a rebuilding team', cost:'A 1st-round pick (reported asking price)', need:[1], fit:['Strong','Yards-after-catch monster who wins at every level.'], kind:'wr', after:'Carolina kept him through the deadline.'},
  {id:'cooks', tag:'WR-T2', pos:'WR', who:'Age 29 · veteran route runner on a losing team', cost:'2023 2nd (reported asking price)', need:[2], fit:['Strong','Precise route runner with speed. Thrives off play-action.'], kind:'wr', after:'Houston kept him through the deadline.'},
- {id:'toney', tag:'WR-T3', pos:'WR', who:'Age 23 · gadget playmaker, injury-prone', cost:'2023 3rd + 6th', need:[3,6], fit:['OK','Motion and screen weapon. Has barely stayed on the field.'], kind:'wr', after:'Traded to Kansas City and won the Super Bowl there.'},
- {id:'quinn', tag:'EDGE-T', pos:'EDGE', who:'Age 32 · veteran pass rusher, last year\'s sack leader on his team', cost:'2023 4th', need:[4], fit:['OK','Has played stand-up edge before. Mostly a hand-down end lately.'], kind:'edge', after:'Traded to Philadelphia for a 4th.'},
+ {id:'claypool', tag:'WR-T3', pos:'WR', who:'Age 24 · big-bodied outside receiver', cost:'Early 2023 2nd', need:[2], fit:['OK','Contested-catch receiver. Not much separation, but a red-zone target.'], kind:'wr', after:'Traded to Chicago for an early 2nd-round pick.'},
+ {id:'emoore', tag:'WR-T4', pos:'WR', who:'Age 22 · second-year receiver who asked out', cost:'2023 3rd (estimated)', need:[3], fit:['OK','Quick slot receiver. Unhappy with his role.'], kind:'wr', after:'The Jets kept him through the deadline.'},
+ {id:'toney', tag:'WR-T5', pos:'WR', who:'Age 23 · gadget playmaker, injury-prone', cost:'2023 3rd + 6th', need:[3,6], fit:['OK','Motion and screen weapon. Has barely stayed on the field.'], kind:'wr', after:'Traded to Kansas City and won the Super Bowl there.'},
+ {id:'hock', tag:'TE-T1', pos:'TE', who:'Age 25 · former top-10 pick, playmaking tight end', cost:'2023 2nd + 2024 3rd (late picks come back)', need:[2,3], fit:['OK','Reliable target who wins over the middle. Average blocker for a zone scheme.'], kind:'te', after:'Traded to Minnesota on deadline day.'},
+ {id:'gesicki', tag:'TE-T2', pos:'TE', who:'Age 27 · receiving tight end playing on the franchise tag', cost:'2023 4th (estimated)', need:[4], fit:['Mixed','Big slot receiver. Rarely blocks, which hurts in a zone-run offense.'], kind:'te', after:'Miami kept him through the deadline.'},
+ {id:'roquan', tag:'LB-T1', pos:'LB', who:'Age 25 · tackling machine in a contract year', cost:'2023 2nd + 5th + a backup linebacker', need:[2,5], fit:['Strong','Sideline-to-sideline inside linebacker. Fits any front.'], kind:'lb', after:'Traded to Baltimore, then signed a 5-yr extension.'},
+ {id:'burns', tag:'EDGE-T1', pos:'EDGE', who:'Age 24 · Pro Bowl pass rusher on a rookie contract', cost:'Two 1st-round picks (reported offers)', need:[1,1], fit:['Strong','Explosive edge who can rush standing up.'], kind:'edge', after:'Carolina turned down the offers and kept him.'},
+ {id:'quinn', tag:'EDGE-T2', pos:'EDGE', who:'Age 32 · veteran pass rusher, last year\'s sack leader on his team', cost:'2023 4th', need:[4], fit:['OK','Has played stand-up edge before. Mostly a hand-down end lately.'], kind:'edge', after:'Traded to Philadelphia for a 4th.'},
 ];
 const by = (arr,id) => arr.find(x=>x.id===id);
 const seasons = id => (P[id].seasons||[]);
@@ -75,9 +82,7 @@ const CHUBB_FIRST = DL.chubb.first.sk/DL.chubb.first.g;
 // labels used in-game for players you chose (names stay hidden until the reveal)
 function labels(ch, dl){
   const d=ch.pick?by(DRAFT,ch.pick):null, t=dl&&dl.buy?by(TARGETS,dl.buy):null;
-  const L={qb:'QB', edge: ch.edge!=='none'?'EDGE':null, rook: d?d.lab:null, trade:null};
-  if(t){ let l=t.pos; if(l===L.rook||l==='EDGE') l+=' (trade)'; L.trade=l; }
-  return L;
+  return {qb:P[ch.qb].name, edge: ch.edge!=='none'?P[ch.edge].name:null, rook: d?P[d.id].name:null, trade: t?DL[t.id].name:null};
 }
 // Denver key players who can get hurt. effect is applied while out.
 function denKeys(ch, dl){
@@ -88,7 +93,7 @@ function denKeys(ch, dl){
     {k:'Bradley Chubb', pos:'EDGE', rate:.035}, {k:"Dre'Mont Jones", pos:'DL', rate:.03}, {k:'Pat Surtain II', pos:'CB', rate:.03}, {k:'Justin Simmons', pos:'S', rate:.025}];
   if(L.edge) k.push({k:'EDGE', name:L.edge, pos:'EDGE', rate:.035});
   if(L.rook) k.push({k:'ROOK', name:L.rook, pos:L.rook, rate:.035});
-  if(L.trade) k.push({k:'TRADE', name:L.trade, pos:by(TARGETS,dl.buy).pos, rate: dl.buy==='toney'?.07:.035});
+  if(L.trade) k.push({k:'TRADE', name:L.trade, pos:by(TARGETS,dl.buy).pos, rate: ['toney','hines'].includes(dl.buy)?.06:.035});
   return k;
 }
 const HURT = {QB:['shoulder','ankle','concussion','thumb','knee'],RB:['hamstring','ankle','knee','shoulder'],WR:['hamstring','ankle','knee','concussion'],TE:['ankle','knee','concussion'],OL:['knee','ankle','back'],EDGE:['knee','hamstring','shoulder','pectoral'],DL:['knee','ankle','shoulder'],CB:['hamstring','groin','ankle'],S:['hamstring','concussion','shoulder'],LB:['hamstring','knee','ankle'],RT:['knee','ankle','back'],DT:['knee','ankle']};
@@ -291,11 +296,27 @@ function review(app){
    <tr><td>Kept your TE and DL starters</td><td class="r">${q.keepVets?'Yes':'No'}</td></tr>
    <tr><td>Cap left</td><td class="r">$${(CAP-capUsed()).toFixed(1)}M</td></tr>
   </table></div>
-  <p class="muted">From here on, your picks are just "QB", "EDGE" and so on. Everyone else plays under his real name. Everyone starts the season healthy.</p>
-  <div class="bar"><button class="ghost" id="back">Back</button><button class="ghost" id="full">Sim full season</button><button id="wk">Play week by week</button></div>`;
+  <p class="muted">Once you lock it in, there's no going back. You'll find out who you got.</p>
+  <div class="bar"><button class="ghost" id="back">Back</button><button id="lock">Lock it in</button></div>`;
   $('#back').onclick=()=>{S.step--;render();};
-  $('#full').onclick=()=>{ newSeason(); S.step=5; S.sea.auto=true; advance(); };
-  $('#wk').onclick=()=>{ newSeason(); S.step=5; S.mode='weekly'; render(); };
+  $('#lock').onclick=()=>{ newSeason(); S.step=5; S.mode='signed'; render(); };
+}
+
+function signed(app){
+  const q=by(QBS,S.qb), e=by(EDGES,S.edge), d=S.pick?by(DRAFT,S.pick):null, last=id=>seasons(id).filter(s=>s.yr<=2021).slice(-1)[0];
+  const ql=last(S.qb)||seasons(S.qb).filter(s=>s.yr<=2020).slice(-1)[0], el=e.id!=='none'?seasons(e.id).filter(s=>s.yr<=2021&&s.g>0).slice(-1)[0]:null, c=d?P[d.id].combine||{}:null;
+  const row=(lab,tag,name,line,how)=>`<div class="card"><div class="top"><span class="tag">${lab}</span><span class="cost">${tag}</span></div><div class="name big2">${name}</div><div class="note">${line}</div><div class="note muted">${how}</div></div>`;
+  app.innerHTML=`<div class="step">Denver · 2022 offseason</div><h1>Here's who you got.</h1>
+  <p class="muted">Your moves are final. From here on everyone plays under his real name.</p>
+  <div class="cards reveal">
+   ${row('Quarterback', q.tag, P[S.qb].name, ql?`${ql.yr}: ${f1(ql.yds)} yds, ${ql.td} TD, ${ql.int} INT, ${ql.rtg} rtg`:'', q.cost)}
+   ${e.id!=='none'?row('Pass rusher', e.tag, P[S.edge].name, el?`${el.yr}: ${el.sk} sacks, ${el.qbh} QB hits in ${el.g} games`:'', 'Signed: '+e.cost):`<div class="card"><div class="top"><span class="tag">Pass rusher</span></div><div class="note">No signing. $${(CAP-capUsed()).toFixed(1)}M of cap room left.</div></div>`}
+   ${d?row('Pick #9', d.tag, P[d.id].name, `${d.pos} · ${c.school||''}${c.forty?' · 40: '+c.forty:''}`, 'Drafted 9th overall'):''}
+  </div>
+  ${q.keepVets?'<p class="note">You also kept Drew Lock, Noah Fant and Shelby Harris, who went to Seattle in the real trade.</p>':'<p class="note">Drew Lock, Noah Fant and Shelby Harris went to Seattle in the trade.</p>'}
+  <div class="bar"><button class="ghost" id="full">Sim full season</button><button id="wk">Play week by week</button></div>`;
+  $('#full').onclick=()=>{ S.sea.auto=true; advance(); };
+  $('#wk').onclick=()=>{ S.mode='weekly'; render(); };
 }
 
 // ---------- SEASON ENGINE ----------
@@ -440,11 +461,12 @@ function injuryReport(){ const s=S.sea, cur=Object.values(s.inj).filter(j=>j.bac
 // ---------- LIVE PLAY-BY-PLAY ----------
 const SPEEDS = {key:{label:'Key plays',ms:350}, all:{label:'Every play',ms:110}, final:{label:'Final',ms:0}};
 let timer=null;
+const BALL_SVG = id => `<svg id="${id}" class="poss" viewBox="0 0 24 16" aria-label="has the ball"><ellipse cx="12" cy="8" rx="11" ry="7" fill="#8a4b22"/><path d="M5 8h14" stroke="#fff" stroke-width="1.2"/><path d="M9 6v4M11 6v4M13 6v4M15 6v4" stroke="#fff" stroke-width="1"/></svg>`;
 function watch(app){
   const W=S.watch, g=W.game, denHome=g.home==='DEN', opp=denHome?g.away:g.home;
   const items=g.plays;
   app.innerHTML=`<div class="board">
-    <div class="sb"><div class="tm"><span>DEN</span><b id="sD">0</b></div><div class="mid"><div id="clk" class="mono">Q1 15:00</div><div id="dd" class="mono muted">Kickoff</div></div><div class="tm"><b id="sO">0</b><span>${opp}</span></div></div>
+    <div class="sb"><div class="tm"><span>DEN</span>${BALL_SVG('icD')}<b id="sD">0</b></div><div class="mid"><div id="clk" class="mono">Q1 15:00</div><div id="dd" class="mono muted">Kickoff</div></div><div class="tm"><b id="sO">0</b>${BALL_SVG('icO')}<span>${opp}</span></div></div>
     <div class="field"><div id="ball" class="fb" style="left:50%"></div></div>
     <div class="spd">${Object.entries(SPEEDS).map(([k,v])=>`<button class="seg ${S.speed===k?'on':''}" data-s="${k}">${v.label}</button>`).join('')}</div>
   </div>
@@ -454,7 +476,8 @@ function watch(app){
   const feed=$('#feed'); let k=0;
   const show=p=>{ $('#sD').textContent=p.score[denHome?0:1]; $('#sO').textContent=p.score[denHome?1:0];
     $('#clk').textContent=p.clock; $('#dd').textContent=p.marker?'':`${p.pos} ball · ${['','1st','2nd','3rd','4th'][p.down]||''} & ${p.togo}`;
-    const ballX = p.pos==='DEN' ? (100-p.ball) : p.ball; $('#ball').style.left=Math.max(2,Math.min(98,ballX))+'%'; };
+    const ballX = p.pos==='DEN' ? (100-p.ball) : p.ball; $('#ball').style.left=Math.max(2,Math.min(98,ballX))+'%';
+    $('#icD').classList.toggle('on', !p.marker && p.pos==='DEN'); $('#icO').classList.toggle('on', !p.marker && p.pos!=='DEN'); };
   const line=(html,cls)=>{ const el=document.createElement('div'); el.className='pl '+(cls||''); el.innerHTML=html; feed.prepend(el); };
   const sc=p=>`${p.score[denHome?0:1]}–${p.score[denHome?1:0]}`;
   const fmt=p=>[`<span class="mono muted">${p.clock}</span> ${p.text}${p.td||p.fg?` <b class="mono">DEN ${sc(p)}</b>`:''}`, (p.td?'td ':'')+(p.to||p.inj?'to ':'')+(p.marker?'mk ':'')+(p.pos==='DEN'?'us':'them')];
@@ -482,6 +505,7 @@ function watch(app){
 // ---------- SEASON SCREENS ----------
 function season(app){
   if(S.mode==='watch') return watch(app);
+  if(S.mode==='signed') return signed(app);
   if(S.mode==='deadline') return deadline(app);
   if(S.mode==='playoffs') return playoffScreen(app);
   if(S.mode==='done') return summary(app);
@@ -491,35 +515,63 @@ function weekly(app){
   const s=S.sea, n=s.games.length, x=s.games[n-1], nextG=DATA.schedule[s.i];
   app.innerHTML=`<div class="step">Denver · 2022 season</div><h1>${n?`Week ${DATA.schedule[x.i].week}: ${recStr(s.games)}`:'Kickoff'}</h1>
    ${n?gameCard(x,true):'<p class="muted">Seventeen games, simulated snap by snap against each real 2022 opponent. Everyone starts healthy; injuries happen as you go. The trade deadline hits at the Week 9 bye. Use Key plays for a quick watch, Every play for the full log, or Final to jump to the score.</p>'}
+   ${s.dealNote?`<div class="box deal"><b>Deadline deal.</b> ${s.dealNote}</div>`:''}
    ${injuryReport()}
    ${s.i<17?`<div class="box note"><b>Next up:</b> Wk ${nextG.week} ${nextG.home?'vs':'@'} ${CITY[nextG.opp]}. ${SCOUT[nextG.opp]}.${s.oppOut[s.i]?` <b>Their starting QB is out this week.</b>`:''}</div>`:''}
    ${n>1?`<h2>Earlier</h2>${s.games.slice(0,n-1).reverse().map(g=>gameCard(g,false)).join('')}`:''}
-   <div class="bar"><button class="ghost" id="rest">Sim the rest</button><button id="nx">${s.i<17?(s.i===8&&!s.dl.done?'Go to trade deadline':(n?'Play next game':'Play week 1')):'See the final standings'}</button></div>`;
+   <div class="bar">${s.i<17?`<div class="skip"><select id="skipTo" aria-label="Skip ahead">${skipOptions()}</select><button class="ghost" id="skipGo">Skip</button></div>`:''}<button id="nx">${s.i<17?(s.i===8&&!s.dl.done?'Go to trade deadline':(n?'Play next game':'Play week 1')):'See the final standings'}</button></div>`;
   $('#nx').onclick=()=>{
     if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); }
     if(s.i<17){ const x=playOne(); S.watch={game:x.game, title:gameTitle(x), done:()=>{ S.mode='weekly'; render(); }}; S.mode='watch'; return render(); }
     if(!s.po) startPlayoffs(); S.mode='playoffs'; render();
   };
-  $('#rest').onclick=()=>{ s.auto=true; advance(); };
+  if(s.i<17) $('#skipGo').onclick=()=>skipTo($('#skipTo').value);
+}
+function skipOptions(){
+  const s=S.sea, o=[];
+  if(s.i<8 && !s.dl.done) o.push(['deadline','Trade deadline (Week 9 bye)']);
+  for(let j=s.i+1;j<17;j++){ const g=DATA.schedule[j]; o.push([String(j),`Week ${g.week} · ${g.home?'vs':'@'} ${CITY[g.opp]}`]); }
+  o.push(['end','End of regular season'],['all','Through the playoffs']);
+  return o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+}
+function skipTo(v){
+  const s=S.sea;
+  if(v==='all'){ s.auto=true; return advance(); }
+  const target = v==='deadline'?8 : v==='end'?17 : +v;
+  s.pendingSkip = target;
+  while(s.i<target){ if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); } playOne(); }
+  s.pendingSkip = null;
+  if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); }
+  if(s.i>=17){ if(!s.po) startPlayoffs(); S.mode='playoffs'; return render(); }
+  S.mode='weekly'; render();
 }
 function canAfford(t){ const p={...S.sea.picks}; if(S.sea.sellSel) p[1]=(p[1]||0)+1;
   for(const r of [...t.need].sort((a,b)=>a-b)){ let got=false; for(let k=r;k>=1;k--){ if(p[k]>0){ p[k]--; got=true; break; } } if(!got) return false; } return true; }
 function deadline(app){
   const s=S.sea, rec=recStr(s.games);
   app.innerHTML=`<div class="step">Week 9 bye · trade deadline</div><h1>Deadline day. You're ${rec}.</h1>
-  <p class="muted">Real players who were available at the 2022 deadline, at the prices teams actually paid. Names stay hidden. Pick one, or stand pat. New arrivals play from Week 10.</p>
+  <p class="muted">Real players who were traded or on the block at the 2022 deadline, at the prices paid or reported. Names stay hidden until the deal is done. Pick one, or stand pat. New arrivals play from Week 10.</p>
   ${injuryReport()}
   <div class="box"><b>Sell?</b><p class="note" style="margin:6px 0 8px">Miami is offering a 2023 1st-round pick, a 2024 4th and RB Chase Edmonds for <b>Bradley Chubb</b> (5.5 sacks in 8 games). That 1st can fund a trade below.</p>
    <label class="chk"><input type="checkbox" id="sell" ${s.sellSel?'checked':''}> Trade Bradley Chubb to Miami</label></div>
   <div class="box note" style="margin-bottom:0"><b>Your 2023 picks:</b> ${Object.entries(s.picks).filter(([r,v])=>v>0).map(([r])=>({1:'1st',2:'2nd',3:'3rd'}[r]||r+'th')).join(', ')}${s.sellSel?' + Miami\'s 1st':''}${S.qb==='wilson'?' (your 1st and 2nd went to Seattle)':S.qb==='watson'?' (your 1st and 4th went in the QB trade)':''}</div>
-  ${cardsHTML(TARGETS, s.dlSel, {trade:true, over:o=>!canAfford(o), overMsg:'You don\'t have the picks for this'})}
+  <div class="spd filt" style="margin-top:12px">${['All','RB','WR','TE','LB','EDGE'].map(p=>`<button class="seg ${(s.filt||'All')===p?'on':''}" data-f="${p}">${p}</button>`).join('')}</div>
+  ${cardsHTML(TARGETS.filter(t=>!s.filt||s.filt==='All'||t.pos===s.filt||t.id===s.dlSel), s.dlSel, {trade:true, over:o=>!canAfford(o), overMsg:'You don\'t have the picks for this'})}
   <div class="bar"><button class="ghost" id="pat">${s.dlSel?'Clear pick':'Stand pat'}</button><button id="go">${s.dlSel||s.sellSel?'Make the deal':'Stand pat'}</button></div>`;
   $('#sell').onchange=ev=>{ s.sellSel=ev.target.checked; if(s.dlSel && !canAfford(by(TARGETS,s.dlSel))) s.dlSel=null; const y=window.scrollY; render(); window.scrollTo(0,y); };
   bindCards(app, id=>{ s.dlSel = s.dlSel===id?null:id; render(); });
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ s.filt=b.dataset.f; const y=window.scrollY; render(); window.scrollTo(0,y); });
   $('#pat').onclick=()=>{ if(s.dlSel){ s.dlSel=null; render(); } else { finishDeadline(); } };
   $('#go').onclick=finishDeadline;
 }
-function finishDeadline(){ const s=S.sea; s.dl={done:true, buy:s.dlSel, sell:s.sellSel}; S.dist=null; if(s.auto) return advance(); S.mode='weekly'; render(); }
+function finishDeadline(){ const s=S.sea; s.dl={done:true, buy:s.dlSel, sell:s.sellSel}; S.dist=null;
+  const t=s.dlSel?by(TARGETS,s.dlSel):null, bits=[];
+  if(t) bits.push(`You acquired <b>${DL[t.id].name}</b> (${t.tag}, ${t.pos}) for ${t.cost.replace(/ \((estimated|reported[^)]*)\)/,'')}. He plays from Week 10.`);
+  if(s.sellSel) bits.push('Bradley Chubb is headed to Miami.');
+  s.dealNote = bits.join(' ');
+  if(s.auto) return advance();
+  if(s.pendingSkip!=null){ const t2=s.pendingSkip; s.pendingSkip=null; return skipTo(t2===17?'end':String(t2)); }
+  S.mode='weekly'; render(); }
 function playoffScreen(app){
   const s=S.sea, po=s.po, r=s.rec, afc=po.afc, den=r.DEN, nm=denNextPlayoff();
   const tbl = afc.map((t,i)=>`<tr class="${t==='DEN'?'me':''}"><td>${i+1}. ${CITY[t]}</td><td class="r">${r[t].w}–${r[t].l}${r[t].t?'–'+r[t].t:''}</td></tr>`).join('');
@@ -566,7 +618,7 @@ function summary(app){
   const reveal = [q,e,d,tr].filter(Boolean).filter(o=>o.id!=='none').map(o=>{
     const nm = P[o.id]?P[o.id].name:DL[o.id].name; let after=o.after;
     if(tr && o===tr){ const sec=DL[o.id].second; after += sec ? ` Rest of 2022 there: ${tr.kind==='rb'?`${sec.car} car, ${f1(sec.ruyds)} yds, ${sec.rec} rec, ${sec.reyds} yds`:tr.kind==='lb'||tr.kind==='edge'?`${sec.tkl} tkl, ${sec.sk} sacks`:`${sec.rec} rec, ${sec.reyds} yds, ${sec.retd} TD`} in ${sec.g} games.` : ' Barely played the rest of 2022.'; }
-    return `<div class="card"><div class="top"><span class="tag">${o.tag}</span><span class="cost">in-game: ${o===q?'QB':o===e?L.edge:o===d?L.rook:L.trade}</span></div><div class="name">${nm}</div>${after?`<div class="note">${after}</div>`:''}${o.id==='lock'||o.id==='teddy'?'<div class="note muted">He barely played in 2022, so his "real" games blend that little 2022 sample with his recent seasons.</div>':''}</div>`; }).join('');
+    return `<div class="card"><div class="top"><span class="tag">${o.tag}</span><span class="cost">${o===q?'Quarterback':o===e?'Pass rusher':o===d?'Pick #9':'Deadline trade'}</span></div><div class="name">${nm}</div>${after?`<div class="note">${after}</div>`:''}${o.id==='lock'||o.id==='teddy'?'<div class="note muted">He barely played in 2022, so his "real" games blend that little 2022 sample with his recent seasons.</div>':''}</div>`; }).join('');
   app.innerHTML = `
   <div class="step">Denver · 2022 season</div>
   <h1>Your season: ${recStr(reg)}</h1>
@@ -578,7 +630,7 @@ function summary(app){
   </div>
   <h2 style="margin-top:16px">Season stats</h2>
   <div class="box"><table>
-   <tr><td>QB${S.qb==='watson'?' + backup':''}</td><td class="r">${t.c}/${t.a}, ${f1(t.y)} yds, ${t.td} TD, ${t.int} INT</td></tr>
+   <tr><td>${L.qb}${S.qb==='watson'?' + backup':''}</td><td class="r">${t.c}/${t.a}, ${f1(t.y)} yds, ${t.td} TD, ${t.int} INT</td></tr>
    <tr><td>Team rushing</td><td class="r">${f1(t.ry)} yds, ${t.rtd} TD</td></tr>
    <tr><td>Team sacks</td><td class="r">${t.tsk}</td></tr>
    ${L.edge?`<tr><td>${L.edge}</td><td class="r">${t.esk} sacks</td></tr>`:''}
@@ -588,7 +640,7 @@ function summary(app){
    <tr><td>Deadline</td><td class="r">${tr?tr.tag+' acquired':'Stood pat'}${s.dl.sell?' · sold Chubb':''}</td></tr>
   </table></div>
   <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
-  <h2>Who you actually picked</h2>
+  <h2>How your moves played out in real life</h2>
   <div class="cards reveal">${reveal}</div>
   <h2>Game by game</h2>
   ${reg.map(x=>gameCard(x,false)).join('')}

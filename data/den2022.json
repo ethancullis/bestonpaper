@@ -7841,6 +7841,474 @@
     16,
     18
    ]
+  },
+  "burns": {
+   "name": "Brian Burns",
+   "y2021": {
+    "g": 16,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 9.0,
+    "tkl": 46,
+    "int": 0,
+    "qbh": 18
+   },
+   "first": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 5.0,
+    "tkl": 33,
+    "int": 0,
+    "pd": 1,
+    "qbh": 9,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "CAR"
+    ]
+   },
+   "second": {
+    "g": 7,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 0,
+    "rec": 0,
+    "reyds": 0,
+    "retd": 0,
+    "sk": 6.5,
+    "tkl": 24,
+    "int": 0,
+    "pd": 2,
+    "qbh": 12,
+    "ru_epa": null,
+    "re_epa": null,
+    "teams": [
+     "CAR"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17
+   ]
+  },
+  "djmoore": {
+   "name": "DJ Moore",
+   "y2021": {
+    "g": 17,
+    "car": 8,
+    "ruyds": 48,
+    "rutd": 0,
+    "tgt": 163,
+    "rec": 93,
+    "reyds": 1157,
+    "retd": 4,
+    "sk": 0.0,
+    "tkl": 6,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 8,
+    "car": 7,
+    "ruyds": 39,
+    "rutd": 0,
+    "tgt": 65,
+    "rec": 33,
+    "reyds": 425,
+    "retd": 3,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.101,
+    "re_epa": -0.025,
+    "teams": [
+     "CAR"
+    ]
+   },
+   "second": {
+    "g": 8,
+    "car": 3,
+    "ruyds": 14,
+    "rutd": 0,
+    "tgt": 47,
+    "rec": 28,
+    "reyds": 439,
+    "retd": 4,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.372,
+    "re_epa": 0.353,
+    "teams": [
+     "CAR"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "hunt": {
+   "name": "Kareem Hunt",
+   "y2021": {
+    "g": 8,
+    "car": 78,
+    "ruyds": 386,
+    "rutd": 5,
+    "tgt": 27,
+    "rec": 22,
+    "reyds": 174,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 8,
+    "car": 77,
+    "ruyds": 305,
+    "rutd": 3,
+    "tgt": 23,
+    "rec": 19,
+    "reyds": 117,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.038,
+    "re_epa": 0.013,
+    "teams": [
+     "CLE"
+    ]
+   },
+   "second": {
+    "g": 9,
+    "car": 46,
+    "ruyds": 163,
+    "rutd": 0,
+    "tgt": 21,
+    "rec": 16,
+    "reyds": 93,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.131,
+    "re_epa": -0.104,
+    "teams": [
+     "CLE"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "gesicki": {
+   "name": "Mike Gesicki",
+   "y2021": {
+    "g": 17,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 112,
+    "rec": 73,
+    "reyds": 780,
+    "retd": 2,
+    "sk": 0.0,
+    "tkl": 2,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 30,
+    "rec": 21,
+    "reyds": 235,
+    "retd": 4,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": 0.294,
+    "teams": [
+     "MIA"
+    ]
+   },
+   "second": {
+    "g": 8,
+    "car": 0,
+    "ruyds": 0,
+    "rutd": 0,
+    "tgt": 20,
+    "rec": 10,
+    "reyds": 124,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": null,
+    "re_epa": -0.207,
+    "teams": [
+     "MIA"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "emoore": {
+   "name": "Elijah Moore",
+   "y2021": {
+    "g": 11,
+    "car": 5,
+    "ruyds": 54,
+    "rutd": 1,
+    "tgt": 77,
+    "rec": 43,
+    "reyds": 538,
+    "retd": 5,
+    "sk": 0.0,
+    "tkl": 5,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 6,
+    "car": 2,
+    "ruyds": -4,
+    "rutd": 0,
+    "tgt": 30,
+    "rec": 16,
+    "reyds": 203,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.827,
+    "re_epa": 0.083,
+    "teams": [
+     "NYJ"
+    ]
+   },
+   "second": {
+    "g": 8,
+    "car": 3,
+    "ruyds": 9,
+    "rutd": 0,
+    "tgt": 35,
+    "rec": 21,
+    "reyds": 243,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.217,
+    "re_epa": -0.059,
+    "teams": [
+     "NYJ"
+    ]
+   },
+   "weeks2nd": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+   ]
+  },
+  "jwilson": {
+   "name": "Jeff Wilson",
+   "y2021": {
+    "g": 8,
+    "car": 79,
+    "ruyds": 294,
+    "rutd": 2,
+    "tgt": 8,
+    "rec": 7,
+    "reyds": 31,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 8,
+    "car": 92,
+    "ruyds": 468,
+    "rutd": 2,
+    "tgt": 13,
+    "rec": 10,
+    "reyds": 91,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.019,
+    "re_epa": -0.258,
+    "teams": [
+     "SF"
+    ]
+   },
+   "second": {
+    "g": 7,
+    "car": 75,
+    "ruyds": 341,
+    "rutd": 3,
+    "tgt": 21,
+    "rec": 9,
+    "reyds": 73,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": 0.144,
+    "re_epa": -0.419,
+    "teams": [
+     "MIA"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18
+   ]
+  },
+  "hines": {
+   "name": "Nyheim Hines",
+   "y2021": {
+    "g": 17,
+    "car": 56,
+    "ruyds": 276,
+    "rutd": 2,
+    "tgt": 57,
+    "rec": 40,
+    "reyds": 310,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 0,
+    "int": 0,
+    "qbh": 0
+   },
+   "first": {
+    "g": 7,
+    "car": 18,
+    "ruyds": 36,
+    "rutd": 1,
+    "tgt": 28,
+    "rec": 25,
+    "reyds": 188,
+    "retd": 0,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.388,
+    "re_epa": 0.219,
+    "teams": [
+     "IND"
+    ]
+   },
+   "second": {
+    "g": 8,
+    "car": 6,
+    "ruyds": -3,
+    "rutd": 0,
+    "tgt": 8,
+    "rec": 5,
+    "reyds": 53,
+    "retd": 1,
+    "sk": 0.0,
+    "tkl": 1,
+    "int": 0,
+    "pd": 0,
+    "qbh": 0,
+    "ru_epa": -0.645,
+    "re_epa": 0.654,
+    "teams": [
+     "BUF"
+    ]
+   },
+   "weeks2nd": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18
+   ]
   }
  },
  "den_base": {
