@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Best on Paper</title>
+<meta name="claude:search" content="A football general manager what-if game prototype. The player picks a quarterback, a free-agent pass rusher and a first-round draft pick from anonymized real stat lines, then plays the season snap by snap with real player names, injuries, a mid-season trade deadline and playoffs, with a live scoreboard, box scores and season stat lines, or simulates it thousands of times, and sees how the roster did versus how it looked on paper. Paper-toned cards, stat blocks and a win-distribution histogram.">
+<style>
+:root{
+  --paper:#f4efe4; --paper2:#ebe4d4; --ink:#1d1b17; --muted:#6b6457; --line:#d3c9b4;
+  --accent:#c2410c; --good:#2f6b3a; --bad:#9b2c2c; --card:#fbf8f1;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme=light]){--paper:#1a1916;--paper2:#23211d;--ink:#efe9dc;--muted:#a59d8c;--line:#3a362f;--accent:#f97316;--good:#6fbf7d;--bad:#ef7b7b;--card:#24221e}
+}
+:root[data-theme=dark]{--paper:#1a1916;--paper2:#23211d;--ink:#efe9dc;--muted:#a59d8c;--line:#3a362f;--accent:#f97316;--good:#6fbf7d;--bad:#ef7b7b;--card:#24221e}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 80px}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:18px}
+.logo{font-family:Georgia,"Times New Roman",serif;font-size:24px;font-weight:700;letter-spacing:-.5px}
+.logo span{color:var(--accent)}
+.step{font:12px ui-monospace,Menlo,monospace;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+h1{font-family:Georgia,serif;font-size:30px;line-height:1.15;margin:6px 0 10px;letter-spacing:-.5px}
+h2{font-family:Georgia,serif;font-size:22px;margin:4px 0 6px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.mono{font-family:ui-monospace,Menlo,monospace}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.kv b{display:block;font:700 22px Georgia,serif}
+.kv small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.cards{display:grid;gap:10px;margin:12px 0}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .15s,transform .1s;position:relative}
+.card:active{transform:scale(.99)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 25%,transparent)}
+.card.off{opacity:.45;cursor:not-allowed}
+.card .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card .tag{font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.5px}
+.card .cost{font:12px ui-monospace,Menlo,monospace;color:var(--muted);text-align:right}
+.card .who{font-size:14px;color:var(--muted);margin:2px 0 8px}
+.stats{font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--paper2);border-radius:6px;padding:8px 10px;white-space:pre-wrap}
+.note{font-size:13px;margin-top:8px}
+.warn{color:var(--bad);font-size:13px;margin-top:6px}
+.bar{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:10px 0;margin-top:16px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cap{font:13px ui-monospace,Menlo,monospace}
+.cap b{font-size:15px}
+button{font:600 16px inherit;font-family:inherit;border:0;border-radius:8px;padding:12px 18px;background:var(--ink);color:var(--paper);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.hist{display:flex;align-items:flex-end;gap:3px;height:120px;margin:10px 0 4px}
+.hist div{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:1px;position:relative}
+.hist div.real{background:var(--ink)}
+.hlab{display:flex;gap:3px;font:10px ui-monospace,Menlo,monospace;color:var(--muted)}
+.hlab span{flex:1;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 4px;border-bottom:1px solid var(--line)}
+td.r{text-align:right;font-family:ui-monospace,Menlo,monospace}
+.W{color:var(--good);font-weight:700}.L{color:var(--bad);font-weight:700}
+.big{font:700 44px Georgia,serif;line-height:1}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vs .box{text-align:center;margin:0}
+.reveal .card{cursor:default}
+.reveal .name{font-weight:700}
+.footer{font-size:12px;color:var(--muted);margin-top:28px;border-top:1px solid var(--line);padding-top:10px}
+.need{font:600 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:4px;margin-left:6px;white-space:nowrap;border:1px solid var(--line)}
+.n-Critical{background:var(--bad);color:var(--paper);border-color:var(--bad)}.n-High{color:var(--bad);border-color:var(--bad)}.n-Medium{color:var(--accent);border-color:var(--accent)}.n-Low,.n-Filled{color:var(--muted)}
+.badge{font:600 11px ui-monospace,Menlo,monospace;padding:2px 6px;border-radius:4px;margin-right:4px;border:1px solid currentColor}
+.b-Strong{color:var(--good)}.b-OK{color:var(--muted)}.b-Mixed{color:var(--accent)}.b-Poor{color:var(--bad)}
+.fit{font-size:13px;margin-top:8px}
+.hist-t td{border:0;padding:1px 6px 1px 0;font-size:12.5px;white-space:nowrap}.stats{white-space:normal;overflow-x:auto}
+.sec{font:700 12px ui-monospace,Menlo,monospace;letter-spacing:.5px;margin:10px 0 2px;color:var(--muted)}.sec.good{color:var(--good)}.sec.bad{color:var(--bad)}
+ul{margin:2px 0 4px;padding-left:20px;font-size:14px}li{margin:2px 0}
+.hist-t tr.hh td{color:var(--muted);font-size:11px;padding-bottom:3px}
+.board{position:sticky;top:0;z-index:5;background:var(--paper);padding:8px 0 10px;border-bottom:1px solid var(--line)}
+.sb{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.tm{display:flex;align-items:baseline;gap:10px;font:700 15px ui-monospace,Menlo,monospace}.tm:first-child{justify-content:flex-start}.tm:last-child{justify-content:flex-end}
+.tm b{font:700 34px Georgia,serif}.mid{text-align:center;font-size:13px}
+.field{position:relative;height:14px;margin:10px 0 8px;border-radius:7px;background:linear-gradient(90deg,var(--paper2) 0 8%,color-mix(in srgb,var(--good) 18%,var(--paper2)) 8% 92%,var(--paper2) 92%)}
+.fb{position:absolute;top:2px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--accent);transition:left .25s}
+.spd{display:flex;gap:6px}.seg{flex:1;padding:9px 6px;font-size:14px;background:transparent;color:var(--ink);border:1px solid var(--line)}.seg.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.feed{display:flex;flex-direction:column;gap:4px;min-height:200px}
+.pl{font-size:14px;padding:6px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);animation:in .2s ease-out}
+.pl.us{border-left:3px solid var(--accent)}.pl.them{border-left:3px solid var(--line)}.pl.td{font-weight:600;background:color-mix(in srgb,var(--good) 12%,var(--card))}.pl.to{background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.pl.drv{font-size:13px;color:var(--muted);background:transparent;border-style:dashed}.pl.mk{text-align:center;font-weight:700;background:var(--paper2)}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pl{animation:none}.fb{transition:none}}
+.chk{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--accent)}
+tr.me td{font-weight:700;color:var(--accent)}
+.poss{width:20px;height:14px;opacity:0;transition:opacity .15s;flex:none;align-self:center}.poss.on{opacity:1}
+.skip{display:flex;gap:6px;flex:1;min-width:0}.skip select{flex:1;min-width:0;font:15px inherit;padding:10px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.deal{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.filt{flex-wrap:wrap}.filt .seg{flex:1 0 auto;min-width:56px}
+.big2{font:700 22px Georgia,serif;margin:2px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.conf .sec{margin:0 0 6px}.div{margin-bottom:10px}.dname{font-size:12px;margin:0 0 4px}
+.tbtn{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 5px;font:15px inherit;text-align:left;min-height:44px}
+.tbtn:hover{border-color:var(--accent)}.tbtn b{font-weight:600}
+.yrs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scroll-snap-type:x mandatory}.yrs .seg{flex:0 0 auto;min-width:64px;scroll-snap-align:center}
+.featured{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);border-color:var(--accent)}
+.logo a{color:inherit;text-decoration:none}
+</style>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f8c72479f3549e7ba604a283511115c"}'></script>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"><a href="/">Best on <span>Paper</span></a></div><div class="step" id="stepLbl"></div></header>
+  <main id="app"></main>
+  <div class="footer">Prototype. NFL stats, team strengths and the play model come from nflverse play-by-play data (a few sack totals differ slightly from official counts). College lines, cap figures and scheme-fit grades are hand-entered estimates. Player names stay hidden until the end. Moves not shown here (D.J. Jones, the Hackett hire, etc.) are held as they actually happened.</div>
+</div>
+<script>const DATA={"players":{"lock":{"name":"Drew Lock","kind":"qb","seasons":[{"yr":2019,"team":"DEN","g":5,"cmp":100,"att":156,"yds":1020,"td":7,"int":3,"sk":5,"rtg":89.7,"ruyds":72,"rutd":0,"epa_db":0.063},{"yr":2020,"team":"DEN","g":13,"cmp":254,"att":443,"yds":2933,"td":16,"int":15,"sk":19,"rtg":75.4,"ruyds":160,"rutd":3,"epa_db":-0.069},{"yr":2021,"team":"DEN","g":6,"cmp":67,"att":111,"yds":787,"td":2,"int":2,"sk":9,"rtg":80.4,"ruyds":53,"rutd":2,"epa_db":-0.067}],"weeks2022":[]},"teddy":{"name":"Teddy Bridgewater","kind":"qb","seasons":[{"yr":2018,"team":"NO","g":4,"cmp":14,"att":23,"yds":118,"td":1,"int":1,"sk":2,"rtg":70.6,"ruyds":5,"rutd":0,"epa_db":-0.205},{"yr":2019,"team":"NO","g":9,"cmp":133,"att":196,"yds":1384,"td":9,"int":2,"sk":12,"rtg":99.1,"ruyds":31,"rutd":0,"epa_db":0.11},{"yr":2020,"team":"CAR","g":15,"cmp":340,"att":492,"yds":3733,"td":15,"int":11,"sk":31,"rtg":92.1,"ruyds":279,"rutd":5,"epa_db":0.044},{"yr":2021,"team":"DEN","g":14,"cmp":285,"att":426,"yds":3052,"td":18,"int":7,"sk":31,"rtg":94.9,"ruyds":106,"rutd":2,"epa_db":0.108},{"yr":2022,"team":"MIA","g":5,"cmp":49,"att":79,"yds":683,"td":4,"int":4,"sk":7,"rtg":85.6,"ruyds":27,"rutd":0,"epa_db":-0.035}],"weeks2022":[3,4,5,6,17]},"baker":{"name":"Baker Mayfield","kind":"qb","seasons":[{"yr":2018,"team":"CLE","g":14,"cmp":310,"att":486,"yds":3725,"td":27,"int":14,"sk":25,"rtg":93.7,"ruyds":131,"rutd":0,"epa_db":0.058},{"yr":2019,"team":"CLE","g":16,"cmp":317,"att":534,"yds":3827,"td":22,"int":21,"sk":40,"rtg":78.8,"ruyds":141,"rutd":3,"epa_db":-0.03},{"yr":2020,"team":"CLE","g":16,"cmp":305,"att":486,"yds":3563,"td":26,"int":8,"sk":26,"rtg":95.9,"ruyds":165,"rutd":1,"epa_db":0.144},{"yr":2021,"team":"CLE","g":14,"cmp":253,"att":418,"yds":3010,"td":17,"int":13,"sk":43,"rtg":83.1,"ruyds":134,"rutd":1,"epa_db":-0.014},{"yr":2022,"team":"LA","g":12,"cmp":201,"att":335,"yds":2163,"td":10,"int":8,"sk":36,"rtg":79.0,"ruyds":89,"rutd":1,"epa_db":-0.116}],"weeks2022":[1,2,3,4,5,9,11,14,15,16,17,18]},"watson":{"name":"Deshaun Watson","kind":"qb","seasons":[{"yr":2018,"team":"HOU","g":16,"cmp":345,"att":505,"yds":4165,"td":26,"int":9,"sk":62,"rtg":103.1,"ruyds":551,"rutd":5,"epa_db":0.086},{"yr":2019,"team":"HOU","g":15,"cmp":333,"att":495,"yds":3852,"td":26,"int":12,"sk":44,"rtg":98.0,"ruyds":413,"rutd":7,"epa_db":0.123},{"yr":2020,"team":"HOU","g":16,"cmp":382,"att":544,"yds":4823,"td":33,"int":7,"sk":49,"rtg":112.4,"ruyds":444,"rutd":3,"epa_db":0.187},{"yr":2022,"team":"CLE","g":6,"cmp":99,"att":170,"yds":1102,"td":7,"int":5,"sk":20,"rtg":79.1,"ruyds":175,"rutd":1,"epa_db":-0.103}],"weeks2022":[13,14,15,16,17,18]},"wilson":{"name":"Russell Wilson","kind":"qb","seasons":[{"yr":2018,"team":"SEA","g":16,"cmp":280,"att":427,"yds":3448,"td":35,"int":7,"sk":51,"rtg":110.9,"ruyds":376,"rutd":0,"epa_db":0.125},{"yr":2019,"team":"SEA","g":16,"cmp":341,"att":516,"yds":4110,"td":31,"int":5,"sk":48,"rtg":106.3,"ruyds":342,"rutd":3,"epa_db":0.133},{"yr":2020,"team":"SEA","g":16,"cmp":384,"att":558,"yds":4212,"td":40,"int":13,"sk":47,"rtg":105.1,"ruyds":513,"rutd":2,"epa_db":0.125},{"yr":2021,"team":"SEA","g":14,"cmp":259,"att":400,"yds":3113,"td":25,"int":6,"sk":33,"rtg":103.1,"ruyds":183,"rutd":2,"epa_db":0.05},{"yr":2022,"team":"DEN","g":15,"cmp":292,"att":483,"yds":3524,"td":16,"int":11,"sk":55,"rtg":84.4,"ruyds":277,"rutd":3,"epa_db":-0.086}],"weeks2022":[1,2,3,4,5,6,8,10,11,12,13,14,16,17,18]},"gregory":{"name":"Randy Gregory","kind":"edge","seasons":[{"yr":2018,"team":"DAL","g":13,"sk":6.0,"qbh":15,"tfl":7,"tkl":21,"ff":2,"int":0,"pd":0},{"yr":2020,"team":"DAL","g":8,"sk":3.5,"qbh":12,"tfl":4,"tkl":21,"ff":3,"int":0,"pd":1},{"yr":2021,"team":"DAL","g":11,"sk":6.0,"qbh":17,"tfl":4,"tkl":19,"ff":3,"int":1,"pd":1},{"yr":2022,"team":"DEN","g":6,"sk":2.0,"qbh":7,"tfl":2,"tkl":10,"ff":2,"int":0,"pd":0}],"weeks2022":[1,2,3,4,15,16]},"reddick":{"name":"Haason Reddick","kind":"edge","seasons":[{"yr":2018,"team":"ARI","g":16,"sk":4.0,"qbh":6,"tfl":8,"tkl":76,"ff":1,"int":0,"pd":5},{"yr":2019,"team":"ARI","g":14,"sk":1.0,"qbh":4,"tfl":6,"tkl":73,"ff":0,"int":0,"pd":6},{"yr":2020,"team":"ARI","g":16,"sk":12.5,"qbh":16,"tfl":15,"tkl":61,"ff":6,"int":0,"pd":4},{"yr":2021,"team":"CAR","g":16,"sk":11.0,"qbh":18,"tfl":9,"tkl":62,"ff":2,"int":0,"pd":0},{"yr":2022,"team":"PHI","g":17,"sk":16.0,"qbh":26,"tfl":11,"tkl":48,"ff":5,"int":0,"pd":3}],"weeks2022":[1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,18]},"von":{"name":"Von Miller","kind":"edge","seasons":[{"yr":2018,"team":"DEN","g":16,"sk":14.5,"qbh":26,"tfl":13,"tkl":47,"ff":4,"int":1,"pd":3},{"yr":2019,"team":"DEN","g":14,"sk":8.0,"qbh":20,"tfl":10,"tkl":43,"ff":0,"int":0,"pd":2},{"yr":2021,"team":"LA","g":15,"sk":9.5,"qbh":17,"tfl":16,"tkl":44,"ff":1,"int":0,"pd":1},{"yr":2022,"team":"BUF","g":11,"sk":8.0,"qbh":12,"tfl":10,"tkl":20,"ff":1,"int":0,"pd":2}],"weeks2022":[1,2,3,4,5,6,8,9,10,11,12]},"zadarius":{"name":"Za'Darius Smith","kind":"edge","seasons":[{"yr":2018,"team":"BAL","g":16,"sk":8.5,"qbh":25,"tfl":10,"tkl":43,"ff":1,"int":0,"pd":2},{"yr":2019,"team":"GB","g":15,"sk":13.5,"qbh":37,"tfl":17,"tkl":55,"ff":1,"int":0,"pd":0},{"yr":2020,"team":"GB","g":16,"sk":12.5,"qbh":23,"tfl":11,"tkl":45,"ff":4,"int":0,"pd":2},{"yr":2021,"team":"GB","g":1,"sk":0.0,"qbh":0,"tfl":0,"tkl":1,"ff":0,"int":0,"pd":0},{"yr":2022,"team":"MIN","g":16,"sk":10.0,"qbh":24,"tfl":15,"tkl":38,"ff":1,"int":0,"pd":5}],"weeks2022":[1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17]},"chandler":{"name":"Chandler Jones","kind":"edge","seasons":[{"yr":2018,"team":"ARI","g":16,"sk":13.0,"qbh":18,"tfl":12,"tkl":47,"ff":3,"int":0,"pd":4},{"yr":2019,"team":"ARI","g":16,"sk":19.0,"qbh":26,"tfl":10,"tkl":48,"ff":8,"int":0,"pd":5},{"yr":2020,"team":"ARI","g":5,"sk":1.0,"qbh":7,"tfl":1,"tkl":10,"ff":0,"int":0,"pd":0},{"yr":2021,"team":"ARI","g":15,"sk":10.5,"qbh":26,"tfl":11,"tkl":38,"ff":6,"int":0,"pd":4},{"yr":2022,"team":"LV","g":15,"sk":4.5,"qbh":15,"tfl":3,"tkl":36,"ff":1,"int":0,"pd":3}],"weeks2022":[1,2,3,4,5,7,8,9,10,11,12,13,14,15,16]},"gw":{"name":"Garrett Wilson","kind":"rookie","weeks2022":[1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18],"combine":{"pos":"WR","school":"Ohio St.","ht":"6-0","wt":183.0,"forty":4.38,"bench":null,"vertical":36.0},"pick":10,"drafted_by":"NYJ","nfl2022":{"yr":2022,"team":"NYJ","g":17,"tgt":147,"rec":83,"yds":1103,"td":4,"epa_t":0.18,"sk":0.0,"qbh":0,"tfl":0,"tkl":1,"ff":0,"int":0,"pd":0}},"olave":{"name":"Chris Olave","kind":"rookie","weeks2022":[1,2,3,4,5,7,8,9,10,11,12,13,15,17,18],"combine":{"pos":"WR","school":"Ohio St.","ht":"6-0","wt":187.0,"forty":4.39,"bench":null,"vertical":32.0},"pick":11,"drafted_by":"NOR","nfl2022":{"yr":2022,"team":"NO","g":15,"tgt":119,"rec":72,"yds":1042,"td":4,"epa_t":0.173,"sk":0.0,"qbh":0,"tfl":0,"tkl":3,"ff":1,"int":0,"pd":0}},"jw":{"name":"Jameson Williams","kind":"rookie","weeks2022":[13,14,15,16,17,18],"combine":{"pos":"WR","school":"Alabama","ht":"6-2","wt":179.0,"forty":null,"bench":null,"vertical":null},"pick":12,"drafted_by":"DET","nfl2022":{"yr":2022,"team":"DET","g":6,"tgt":9,"rec":1,"yds":41,"td":1,"epa_t":-0.098,"sk":0.0,"qbh":0,"tfl":0,"tkl":0,"ff":0,"int":0,"pd":0}},"cross":{"name":"Charles Cross","kind":"rookie","weeks2022":[1,4,5,6,9,13,18],"combine":{"pos":"OT","school":"Mississippi St.","ht":"6-5","wt":307.0,"forty":4.95,"bench":null,"vertical":26.0},"pick":9,"drafted_by":"SEA","nfl2022":{"yr":2022,"team":"SEA","g":7,"tgt":0,"rec":0,"yds":0,"td":0,"epa_t":null,"sk":0.0,"qbh":0,"tfl":0,"tkl":0,"ff":0,"int":0,"pd":0}},"lloyd":{"name":"Devin Lloyd","kind":"rookie","weeks2022":[1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18],"combine":{"pos":"LB","school":"Utah","ht":"6-3","wt":237.0,"forty":4.66,"bench":25.0,"vertical":35.0},"pick":27,"drafted_by":"JAX","nfl2022":{"yr":2022,"team":"JAX","g":17,"tgt":0,"rec":0,"yds":0,"td":0,"epa_t":null,"sk":0.0,"qbh":2,"tfl":0,"tkl":108,"ff":0,"int":3,"pd":8}},"ham":{"name":"Kyle Hamilton","kind":"rookie","weeks2022":[1,2,3,5,6,7,8,9,11,13,14,15,16,17,18],"combine":{"pos":"S","school":"Notre Dame","ht":"6-4","wt":220.0,"forty":4.59,"bench":null,"vertical":38.0},"pick":14,"drafted_by":"BAL","nfl2022":{"yr":2022,"team":"BAL","g":15,"tgt":0,"rec":0,"yds":0,"td":0,"epa_t":null,"sk":2.0,"qbh":5,"tfl":3,"tkl":57,"ff":1,"int":0,"pd":5}},"davis":{"name":"Jordan Davis","kind":"rookie","weeks2022":[1,3,4,5,6,8,16,17],"combine":{"pos":"DT","school":"Georgia","ht":"6-6","wt":341.0,"forty":4.78,"bench":null,"vertical":32.0},"pick":13,"drafted_by":"PHI","nfl2022":{"yr":2022,"team":"PHI","g":8,"tgt":0,"rec":0,"yds":0,"td":0,"epa_t":null,"sk":0.0,"qbh":0,"tfl":1,"tkl":18,"ff":0,"int":0,"pd":1}}},"teams":{"ARI":{"g":17,"pf":340,"pa":449,"off_pass":-0.102,"off_run":0.007,"def_pass":0.037,"def_run":0.023,"pass_rate":0.624,"sack_rate_off":0.065,"sack_rate_def":0.057},"ATL":{"g":17,"pf":365,"pa":386,"off_pass":-0.034,"off_run":0.052,"def_pass":0.108,"def_run":0.029,"pass_rate":0.45,"sack_rate_off":0.082,"sack_rate_def":0.036},"BAL":{"g":17,"pf":350,"pa":315,"off_pass":-0.059,"off_run":0.072,"def_pass":0.009,"def_run":-0.033,"pass_rate":0.507,"sack_rate_off":0.073,"sack_rate_def":0.075},"BUF":{"g":16,"pf":455,"pa":286,"off_pass":0.118,"off_run":0.094,"def_pass":-0.044,"def_run":-0.044,"pass_rate":0.596,"sack_rate_off":0.054,"sack_rate_def":0.065},"CAR":{"g":17,"pf":347,"pa":374,"off_pass":-0.093,"off_run":0.043,"def_pass":0.039,"def_run":-0.027,"pass_rate":0.506,"sack_rate_off":0.073,"sack_rate_def":0.057},"CHI":{"g":17,"pf":326,"pa":463,"off_pass":-0.194,"off_run":0.096,"def_pass":0.132,"def_run":0.085,"pass_rate":0.446,"sack_rate_off":0.132,"sack_rate_def":0.04},"CIN":{"g":16,"pf":418,"pa":322,"off_pass":0.108,"off_run":0.015,"def_pass":-0.058,"def_run":-0.001,"pass_rate":0.636,"sack_rate_off":0.067,"sack_rate_def":0.051},"CLE":{"g":17,"pf":361,"pa":381,"off_pass":-0.034,"off_run":0.067,"def_pass":-0.027,"def_run":0.075,"pass_rate":0.528,"sack_rate_off":0.076,"sack_rate_def":0.061},"DAL":{"g":17,"pf":467,"pa":342,"off_pass":0.026,"off_run":0.016,"def_pass":-0.095,"def_run":-0.046,"pass_rate":0.53,"sack_rate_off":0.046,"sack_rate_def":0.09},"DEN":{"g":17,"pf":287,"pa":359,"off_pass":-0.113,"off_run":-0.043,"def_pass":-0.057,"def_run":-0.007,"pass_rate":0.593,"sack_rate_off":0.099,"sack_rate_def":0.056},"DET":{"g":17,"pf":453,"pa":427,"off_pass":0.132,"off_run":0.003,"def_pass":0.043,"def_run":0.118,"pass_rate":0.567,"sack_rate_off":0.039,"sack_rate_def":0.065},"GB":{"g":17,"pf":370,"pa":371,"off_pass":-0.015,"off_run":0.052,"def_pass":-0.009,"def_run":0.094,"pass_rate":0.574,"sack_rate_off":0.054,"sack_rate_def":0.066},"HOU":{"g":17,"pf":289,"pa":420,"off_pass":-0.159,"off_run":-0.135,"def_pass":-0.003,"def_run":0.035,"pass_rate":0.613,"sack_rate_off":0.061,"sack_rate_def":0.07},"IND":{"g":17,"pf":289,"pa":427,"off_pass":-0.157,"off_run":-0.103,"def_pass":0.006,"def_run":-0.026,"pass_rate":0.606,"sack_rate_off":0.09,"sack_rate_def":0.075},"JAX":{"g":17,"pf":404,"pa":350,"off_pass":0.085,"off_run":-0.015,"def_pass":-0.006,"def_run":-0.02,"pass_rate":0.589,"sack_rate_off":0.045,"sack_rate_def":0.055},"KC":{"g":17,"pf":496,"pa":369,"off_pass":0.208,"off_run":0.086,"def_pass":-0.015,"def_run":0.001,"pass_rate":0.627,"sack_rate_off":0.038,"sack_rate_def":0.081},"LA":{"g":17,"pf":307,"pa":384,"off_pass":-0.091,"off_run":-0.002,"def_pass":0.047,"def_run":0.005,"pass_rate":0.596,"sack_rate_off":0.1,"sack_rate_def":0.064},"LAC":{"g":17,"pf":391,"pa":384,"off_pass":0.022,"off_run":0.034,"def_pass":-0.041,"def_run":0.086,"pass_rate":0.66,"sack_rate_off":0.052,"sack_rate_def":0.073},"LV":{"g":17,"pf":395,"pa":418,"off_pass":0.006,"off_run":0.033,"def_pass":0.092,"def_run":0.039,"pass_rate":0.596,"sack_rate_off":0.056,"sack_rate_def":0.044},"MIA":{"g":17,"pf":397,"pa":399,"off_pass":0.069,"off_run":0.016,"def_pass":0.026,"def_run":0.01,"pass_rate":0.623,"sack_rate_off":0.056,"sack_rate_def":0.06},"MIN":{"g":17,"pf":424,"pa":427,"off_pass":0.042,"off_run":-0.047,"def_pass":0.027,"def_run":0.002,"pass_rate":0.646,"sack_rate_off":0.065,"sack_rate_def":0.058},"NE":{"g":17,"pf":364,"pa":347,"off_pass":-0.058,"off_run":-0.026,"def_pass":-0.094,"def_run":-0.03,"pass_rate":0.591,"sack_rate_off":0.07,"sack_rate_def":0.083},"NO":{"g":17,"pf":330,"pa":345,"off_pass":0.016,"off_run":-0.062,"def_pass":-0.065,"def_run":0.017,"pass_rate":0.547,"sack_rate_off":0.069,"sack_rate_def":0.082},"NYG":{"g":17,"pf":365,"pa":371,"off_pass":-0.014,"off_run":0.087,"def_pass":-0.007,"def_run":0.102,"pass_rate":0.529,"sack_rate_off":0.086,"sack_rate_def":0.068},"NYJ":{"g":17,"pf":296,"pa":316,"off_pass":-0.102,"off_run":-0.011,"def_pass":-0.087,"def_run":0.007,"pass_rate":0.629,"sack_rate_off":0.063,"sack_rate_def":0.075},"PHI":{"g":17,"pf":477,"pa":344,"off_pass":0.067,"off_run":0.13,"def_pass":-0.122,"def_run":0.078,"pass_rate":0.525,"sack_rate_off":0.076,"sack_rate_def":0.112},"PIT":{"g":17,"pf":308,"pa":346,"off_pass":-0.021,"off_run":0.047,"def_pass":0.055,"def_run":-0.021,"pass_rate":0.554,"sack_rate_off":0.062,"sack_rate_def":0.069},"SEA":{"g":17,"pf":407,"pa":401,"off_pass":-0.007,"off_run":0.015,"def_pass":0.012,"def_run":0.046,"pass_rate":0.6,"sack_rate_off":0.074,"sack_rate_def":0.076},"SF":{"g":17,"pf":450,"pa":277,"off_pass":0.135,"off_run":0.015,"def_pass":-0.107,"def_run":-0.075,"pass_rate":0.527,"sack_rate_off":0.057,"sack_rate_def":0.069},"TB":{"g":17,"pf":313,"pa":358,"off_pass":0.033,"off_run":-0.154,"def_pass":-0.005,"def_run":-0.022,"pass_rate":0.677,"sack_rate_off":0.028,"sack_rate_def":0.073},"TEN":{"g":17,"pf":298,"pa":359,"off_pass":-0.054,"off_run":-0.023,"def_pass":0.041,"def_run":-0.064,"pass_rate":0.516,"sack_rate_off":0.097,"sack_rate_def":0.055},"WAS":{"g":17,"pf":321,"pa":343,"off_pass":-0.093,"off_run":-0.03,"def_pass":-0.051,"def_run":-0.057,"pass_rate":0.535,"sack_rate_off":0.079,"sack_rate_def":0.077}},"schedule":[{"week":1,"opp":"SEA","home":0,"den":16,"opp_pts":17},{"week":2,"opp":"HOU","home":1,"den":16,"opp_pts":9},{"week":3,"opp":"SF","home":1,"den":11,"opp_pts":10},{"week":4,"opp":"LV","home":0,"den":23,"opp_pts":32},{"week":5,"opp":"IND","home":1,"den":9,"opp_pts":12},{"week":6,"opp":"LAC","home":0,"den":16,"opp_pts":19},{"week":7,"opp":"NYJ","home":1,"den":9,"opp_pts":16},{"week":8,"opp":"JAX","home":0,"den":21,"opp_pts":17},{"week":10,"opp":"TEN","home":0,"den":10,"opp_pts":17},{"week":11,"opp":"LV","home":1,"den":16,"opp_pts":22},{"week":12,"opp":"CAR","home":0,"den":10,"opp_pts":23},{"week":13,"opp":"BAL","home":0,"den":9,"opp_pts":10},{"week":14,"opp":"KC","home":1,"den":28,"opp_pts":34},{"week":15,"opp":"ARI","home":1,"den":24,"opp_pts":15},{"week":16,"opp":"LA","home":0,"den":14,"opp_pts":51},{"week":17,"opp":"KC","home":0,"den":24,"opp_pts":27},{"week":18,"opp":"LAC","home":1,"den":31,"opp_pts":28}],"league":{"sack_rate":0.0669,"scramble_rate":0.0,"cmp_rate":0.6413,"int_rate":0.0231,"cmp_yds_q":[1,2,4,6,7,9,10,13,16,22,30,41],"run_yds_q":[-2,0,1,2,2,3,4,5,7,10,14,22],"q":[5,10,20,30,40,50,60,70,80,90,95,98],"fumble_lost_run":0.0065,"fumble_lost_rec":0.0067,"sack_yds":6.6,"pass_rate":{"1L":0.46,"1M":0.311,"1S":0.227,"2L":0.66,"2M":0.472,"2S":0.331,"3L":0.898,"3M":0.851,"3S":0.354},"fg":{"20.0":0.99,"25.0":0.964,"30.0":0.951,"35.0":0.89,"40.0":0.837,"45.0":0.775,"50.0":0.731,"55.0":0.652,"60.0":0.417},"punt_net":42.9,"go4":{"0L":0.03,"0M":0.11,"0S":0.652,"10L":0.008,"10M":0.096,"10S":0.763,"20L":0.008,"20M":0.038,"20S":0.592,"30L":0.051,"30M":0.349,"30S":0.808,"40L":0.031,"40M":0.31,"40S":0.714,"50L":0.006,"50M":0.029,"50S":0.475,"60L":0.005,"60M":0.021,"60S":0.275,"70L":0.008,"70M":0.016,"70S":0.073,"80L":0.0,"80M":0.0,"80S":0.069,"90L":0.019,"90M":0.0},"plays_per_game":62.3,"pts_per_game":21.88,"league_epa":{"pass":-0.007,"run":0.014}},"names":{"ARI":{"qb":[{"n":"Kyler Murray","pos":"QB","v":390.0,"g":11},{"n":"Colt McCoy","pos":"QB","v":132.0,"g":4}],"rb":[{"n":"James Conner","pos":"RB","v":183.0,"g":13},{"n":"Eno Benjamin","pos":"RB","v":70.0,"g":10},{"n":"Keaontay Ingram","pos":"RB","v":27.0,"g":11}],"rec":[{"n":"Marquise Brown","pos":"WR","v":107.0,"g":12},{"n":"DeAndre Hopkins","pos":"WR","v":96.0,"g":9},{"n":"Zach Ertz","pos":"TE","v":69.0,"g":10},{"n":"Greg Dortch","pos":"WR","v":64.0,"g":16},{"n":"James Conner","pos":"RB","v":58.0,"g":13}],"rush":[{"n":"J.J. Watt","pos":"DE","v":12.5,"g":16},{"n":"Zach Allen","pos":"DE","v":5.5,"g":13},{"n":"Isaiah Simmons","pos":"SAF","v":4.0,"g":17},{"n":"Myjai Sanders","pos":"LB","v":3.0,"g":11}],"cover":[{"n":"Marco Wilson","pos":"CB"},{"n":"Isaiah Simmons","pos":"SAF"},{"n":"Budda Baker","pos":"S"},{"n":"Jalen Thompson","pos":"DB"}]},"ATL":{"qb":[{"n":"Marcus Mariota","pos":"QB","v":300.0,"g":13},{"n":"Desmond Ridder","pos":"QB","v":115.0,"g":4}],"rb":[{"n":"Tyler Allgeier","pos":"RB","v":210.0,"g":16},{"n":"Cordarrelle Patterson","pos":"RB","v":144.0,"g":13},{"n":"Caleb Huntley","pos":"RB","v":76.0,"g":12}],"rec":[{"n":"Drake London","pos":"WR","v":117.0,"g":17},{"n":"Olamide Zaccheaus","pos":"WR","v":61.0,"g":16},{"n":"Kyle Pitts","pos":"TE","v":59.0,"g":10},{"n":"Cordarrelle Patterson","pos":"RB","v":31.0,"g":13},{"n":"Damiere Byrd","pos":"WR","v":23.0,"g":12}],"rush":[{"n":"Grady Jarrett","pos":"DT","v":6.0,"g":17},{"n":"Lorenzo Carter","pos":"LB","v":4.0,"g":17},{"n":"Arnold Ebiketie","pos":"LB","v":2.5,"g":14},{"n":"Adetokunbo Ogundeji","pos":"LB","v":2.0,"g":15}],"cover":[{"n":"Richie Grant","pos":"SAF"},{"n":"Jaylinn Hawkins","pos":"SAF"},{"n":"Mykal Walker","pos":"LB"},{"n":"Isaiah Oliver","pos":"FS"}]},"BAL":{"qb":[{"n":"Lamar Jackson","pos":"QB","v":326.0,"g":12},{"n":"Tyler Huntley","pos":"QB","v":112.0,"g":5}],"rb":[{"n":"Kenyan Drake","pos":"RB","v":109.0,"g":12},{"n":"J.K. Dobbins","pos":"RB","v":92.0,"g":8},{"n":"Gus Edwards","pos":"RB","v":87.0,"g":9}],"rec":[{"n":"Mark Andrews","pos":"TE","v":113.0,"g":15},{"n":"Demarcus Robinson","pos":"WR","v":75.0,"g":16},{"n":"Isaiah Likely","pos":"TE","v":60.0,"g":14},{"n":"Devin Duvernay","pos":"WR","v":49.0,"g":14},{"n":"Rashod Bateman","pos":"WR","v":28.0,"g":6}],"rush":[{"n":"Justin Houston","pos":"OLB","v":9.5,"g":12},{"n":"Calais Campbell","pos":"DE","v":5.5,"g":13},{"n":"Nnamdi Madubuike","pos":"DT","v":5.5,"g":15},{"n":"Patrick Queen","pos":"LB","v":5.0,"g":17}],"cover":[{"n":"Marcus Williams","pos":"FS"},{"n":"Marlon Humphrey","pos":"CB"},{"n":"Patrick Queen","pos":"LB"},{"n":"Marcus Peters","pos":"CB"}]},"BUF":{"qb":[{"n":"Josh Allen","pos":"QB","v":567.0,"g":16},{"n":"Case Keenum","pos":"QB","v":7.0,"g":2}],"rb":[{"n":"Devin Singletary","pos":"RB","v":177.0,"g":16},{"n":"James Cook","pos":"RB","v":89.0,"g":16},{"n":"Zack Moss","pos":"RB","v":17.0,"g":5}],"rec":[{"n":"Stefon Diggs","pos":"WR","v":154.0,"g":16},{"n":"Gabe Davis","pos":"WR","v":93.0,"g":15},{"n":"Dawson Knox","pos":"TE","v":65.0,"g":15},{"n":"Isaiah McKenzie","pos":"WR","v":65.0,"g":15},{"n":"Devin Singletary","pos":"RB","v":52.0,"g":16}],"rush":[{"n":"Von Miller","pos":"OLB","v":8.0,"g":11},{"n":"Greg Rousseau","pos":"LB","v":8.0,"g":13},{"n":"A.J. Epenesa","pos":"LB","v":6.5,"g":10},{"n":"Shaq Lawson","pos":"DE","v":3.5,"g":14}],"cover":[{"n":"Matt Milano","pos":"OLB"},{"n":"Jordan Poyer","pos":"FS"},{"n":"Dane Jackson","pos":"CB"},{"n":"Taron Johnson","pos":"CB"}]},"CAR":{"qb":[{"n":"Baker Mayfield","pos":"QB","v":206.0,"g":7},{"n":"Sam Darnold","pos":"QB","v":140.0,"g":6}],"rb":[{"n":"D'Onta Foreman","pos":"RB","v":203.0,"g":16},{"n":"Chuba Hubbard","pos":"RB","v":95.0,"g":14},{"n":"Christian McCaffrey","pos":"RB","v":85.0,"g":6}],"rec":[{"n":"DJ Moore","pos":"WR","v":118.0,"g":17},{"n":"Terrace Marshall Jr.","pos":"WR","v":47.0,"g":13},{"n":"Christian McCaffrey","pos":"RB","v":43.0,"g":6},{"n":"Shi Smith","pos":"WR","v":41.0,"g":17},{"n":"Tommy Tremble","pos":"TE","v":32.0,"g":15}],"rush":[{"n":"Brian Burns","pos":"LB","v":12.5,"g":16},{"n":"Frankie Luvu","pos":"LB","v":7.0,"g":15},{"n":"Marquis Haynes","pos":"LB","v":5.0,"g":15},{"n":"Yetur Gross-Matos","pos":"DE","v":2.5,"g":17}],"cover":[{"n":"Jaycee Horn","pos":"CB"},{"n":"C.J. Henderson","pos":"CB"},{"n":"Derrick Brown","pos":"DT"},{"n":"Donte Jackson","pos":"CB"}]},"CHI":{"qb":[{"n":"Justin Fields","pos":"QB","v":318.0,"g":15},{"n":"Trevor Siemian","pos":"QB","v":26.0,"g":2}],"rb":[{"n":"David Montgomery","pos":"RB","v":201.0,"g":16},{"n":"Khalil Herbert","pos":"RB","v":129.0,"g":13},{"n":"Trestan Ebner","pos":"RB","v":24.0,"g":11}],"rec":[{"n":"Cole Kmet","pos":"TE","v":69.0,"g":17},{"n":"Darnell Mooney","pos":"WR","v":61.0,"g":11},{"n":"Dante Pettis","pos":"WR","v":41.0,"g":17},{"n":"David Montgomery","pos":"RB","v":40.0,"g":16},{"n":"Equanimeous St. Brown","pos":"WR","v":38.0,"g":16}],"rush":[{"n":"Jaquan Brisker","pos":"SAF","v":4.0,"g":15},{"n":"Justin Jones","pos":"DT","v":3.0,"g":17},{"n":"Trevis Gipson","pos":"LB","v":3.0,"g":15},{"n":"Roquan Smith","pos":"ILB","v":2.5,"g":8}],"cover":[{"n":"Eddie Jackson","pos":"FS"},{"n":"Kyler Gordon","pos":"CB"},{"n":"Roquan Smith","pos":"ILB"},{"n":"Kindle Vildor","pos":"CB"}]},"CIN":{"qb":[{"n":"Joe Burrow","pos":"QB","v":606.0,"g":16},{"n":"Brandon Allen","pos":"QB","v":3.0,"g":1}],"rb":[{"n":"Joe Mixon","pos":"RB","v":210.0,"g":14},{"n":"Samaje Perine","pos":"RB","v":95.0,"g":16},{"n":"Trayveon Williams","pos":"RB","v":6.0,"g":7}],"rec":[{"n":"Ja'Marr Chase","pos":"WR","v":134.0,"g":12},{"n":"Tee Higgins","pos":"WR","v":109.0,"g":14},{"n":"Tyler Boyd","pos":"WR","v":82.0,"g":16},{"n":"Joe Mixon","pos":"RB","v":75.0,"g":14},{"n":"Hayden Hurst","pos":"TE","v":68.0,"g":13}],"rush":[{"n":"Trey Hendrickson","pos":"LB","v":8.0,"g":15},{"n":"Sam Hubbard","pos":"DE","v":6.5,"g":15},{"n":"Joseph Ossai","pos":"DE","v":3.5,"g":13},{"n":"B.J. Hill","pos":"DT","v":3.0,"g":16}],"cover":[{"n":"Jessie Bates","pos":"FS"},{"n":"Vonn Bell","pos":"S"},{"n":"Germaine Pratt","pos":"LB"},{"n":"Mike Hilton","pos":"CB"}]},"CLE":{"qb":[{"n":"Jacoby Brissett","pos":"QB","v":369.0,"g":14},{"n":"Deshaun Watson","pos":"QB","v":170.0,"g":6}],"rb":[{"n":"Nick Chubb","pos":"RB","v":302.0,"g":17},{"n":"Kareem Hunt","pos":"RB","v":123.0,"g":17},{"n":"Jerome Ford","pos":"RB","v":8.0,"g":13}],"rec":[{"n":"Amari Cooper","pos":"WR","v":132.0,"g":17},{"n":"Donovan Peoples-Jones","pos":"WR","v":96.0,"g":17},{"n":"David Njoku","pos":"TE","v":80.0,"g":14},{"n":"Kareem Hunt","pos":"RB","v":44.0,"g":17},{"n":"Harrison Bryant","pos":"TE","v":42.0,"g":14}],"rush":[{"n":"Myles Garrett","pos":"LB","v":16.0,"g":16},{"n":"Taven Bryan","pos":"DT","v":3.0,"g":15},{"n":"Deion Jones","pos":"LB","v":2.5,"g":10},{"n":"Jordan Elliott","pos":"DT","v":2.0,"g":15}],"cover":[{"n":"Denzel Ward","pos":"CB"},{"n":"Grant Delpit","pos":"SAF"},{"n":"Martin Emerson","pos":"CB"},{"n":"John Johnson","pos":"DB"}]},"DAL":{"qb":[{"n":"Dak Prescott","pos":"QB","v":394.0,"g":12},{"n":"Cooper Rush","pos":"QB","v":162.0,"g":8}],"rb":[{"n":"Ezekiel Elliott","pos":"RB","v":231.0,"g":15},{"n":"Tony Pollard","pos":"RB","v":193.0,"g":16},{"n":"Malik Davis","pos":"RB","v":38.0,"g":6}],"rec":[{"n":"CeeDee Lamb","pos":"WR","v":156.0,"g":17},{"n":"Dalton Schultz","pos":"TE","v":89.0,"g":15},{"n":"Michael Gallup","pos":"WR","v":74.0,"g":14},{"n":"Noah Brown","pos":"WR","v":74.0,"g":16},{"n":"Tony Pollard","pos":"RB","v":55.0,"g":16}],"rush":[{"n":"Micah Parsons","pos":"LB","v":13.5,"g":17},{"n":"Dorance Armstrong","pos":"DE","v":8.5,"g":17},{"n":"Dante Fowler Jr.","pos":"LB","v":6.0,"g":13},{"n":"DeMarcus Lawrence","pos":"LB","v":6.0,"g":17}],"cover":[{"n":"Trevon Diggs","pos":"CB"},{"n":"DaRon Bland","pos":"CB"},{"n":"Malik Hooker","pos":"FS"},{"n":"Jayron Kearse","pos":"S"}]},"DEN":{"qb":[{"n":"Russell Wilson","pos":"QB","v":483.0,"g":15},{"n":"Brett Rypien","pos":"QB","v":88.0,"g":4}],"rb":[{"n":"Latavius Murray","pos":"RB","v":160.0,"g":12},{"n":"Melvin Gordon","pos":"RB","v":90.0,"g":10},{"n":"Javonte Williams","pos":"RB","v":47.0,"g":4}],"rec":[{"n":"Courtland Sutton","pos":"WR","v":109.0,"g":15},{"n":"Jerry Jeudy","pos":"WR","v":100.0,"g":15},{"n":"Greg Dulcich","pos":"TE","v":55.0,"g":10},{"n":"Latavius Murray","pos":"RB","v":34.0,"g":12},{"n":"Kendall Hinton","pos":"WR","v":33.0,"g":11}],"rush":[{"n":"Dre'Mont Jones","pos":"LB","v":6.5,"g":13},{"n":"Bradley Chubb","pos":"OLB","v":5.5,"g":8},{"n":"Baron Browning","pos":"LB","v":5.0,"g":11},{"n":"DeShawn Williams","pos":"DE","v":4.5,"g":15}],"cover":[{"n":"Justin Simmons","pos":"FS"},{"n":"Pat Surtain II","pos":"CB"},{"n":"K'Waun Williams","pos":"DB"},{"n":"Caden Sterns","pos":"SAF"}]},"DET":{"qb":[{"n":"Jared Goff","pos":"QB","v":587.0,"g":17}],"rb":[{"n":"Jamaal Williams","pos":"RB","v":262.0,"g":17},{"n":"D'Andre Swift","pos":"RB","v":99.0,"g":14},{"n":"Justin Jackson","pos":"RB","v":42.0,"g":15}],"rec":[{"n":"Amon-Ra St. Brown","pos":"WR","v":146.0,"g":16},{"n":"D'Andre Swift","pos":"RB","v":70.0,"g":14},{"n":"Kalif Raymond","pos":"WR","v":64.0,"g":17},{"n":"Josh Reynolds","pos":"WR","v":59.0,"g":12},{"n":"DJ Chark","pos":"WR","v":52.0,"g":11}],"rush":[{"n":"Aidan Hutchinson","pos":"DE","v":9.5,"g":16},{"n":"James Houston","pos":"LB","v":8.0,"g":7},{"n":"John Cominsky","pos":"DE","v":4.0,"g":12},{"n":"Julian Okwara","pos":"DE","v":2.0,"g":8}],"cover":[{"n":"Kerby Joseph","pos":"SAF"},{"n":"Aidan Hutchinson","pos":"DE"},{"n":"Jerry Jacobs","pos":"CB"},{"n":"Jeff Okudah","pos":"CB"}]},"GB":{"qb":[{"n":"Aaron Rodgers","pos":"QB","v":542.0,"g":17},{"n":"Jordan Love","pos":"QB","v":21.0,"g":4}],"rb":[{"n":"Aaron Jones","pos":"RB","v":213.0,"g":17},{"n":"AJ Dillon","pos":"RB","v":186.0,"g":17},{"n":"Patrick Taylor","pos":"RB","v":10.0,"g":6}],"rec":[{"n":"Allen Lazard","pos":"WR","v":100.0,"g":15},{"n":"Aaron Jones","pos":"RB","v":72.0,"g":17},{"n":"Romeo Doubs","pos":"WR","v":67.0,"g":13},{"n":"Robert Tonyan","pos":"TE","v":67.0,"g":17},{"n":"Christian Watson","pos":"WR","v":66.0,"g":14}],"rush":[{"n":"Preston Smith","pos":"DE","v":8.5,"g":16},{"n":"Rashan Gary","pos":"LB","v":6.0,"g":9},{"n":"Kenny Clark","pos":"NT","v":4.0,"g":17},{"n":"Kingsley Enagbare","pos":"LB","v":3.0,"g":14}],"cover":[{"n":"Jaire Alexander","pos":"CB"},{"n":"Rasul Douglas","pos":"CB"},{"n":"Rudy Ford","pos":"FS"},{"n":"De'Vondre Campbell","pos":"OLB"}]},"HOU":{"qb":[{"n":"Davis Mills","pos":"QB","v":479.0,"g":15},{"n":"Kyle Allen","pos":"QB","v":78.0,"g":2}],"rb":[{"n":"Dameon Pierce","pos":"RB","v":220.0,"g":13},{"n":"Dare Ogunbowale","pos":"RB","v":42.0,"g":15},{"n":"Royce Freeman","pos":"RB","v":41.0,"g":4}],"rec":[{"n":"Brandin Cooks","pos":"WR","v":93.0,"g":13},{"n":"Chris Moore","pos":"WR","v":74.0,"g":15},{"n":"Nico Collins","pos":"WR","v":66.0,"g":10},{"n":"Jordan Akins","pos":"TE","v":54.0,"g":15},{"n":"Rex Burkhead","pos":"RB","v":51.0,"g":15}],"rush":[{"n":"Jerry Hughes","pos":"DE","v":9.0,"g":16},{"n":"Ogbo Okoronkwo","pos":"DE","v":5.0,"g":17},{"n":"Rasheem Green","pos":"DE","v":3.5,"g":16},{"n":"Maliek Collins","pos":"DT","v":3.5,"g":15}],"cover":[{"n":"Jalen Pitre","pos":"SAF"},{"n":"Desmond King","pos":"DB"},{"n":"Christian Kirksey","pos":"OLB"},{"n":"Tremon Smith","pos":"CB"}]},"IND":{"qb":[{"n":"Matt Ryan","pos":"QB","v":461.0,"g":12},{"n":"Sam Ehlinger","pos":"QB","v":101.0,"g":4}],"rb":[{"n":"Jonathan Taylor","pos":"RB","v":192.0,"g":11},{"n":"Zack Moss","pos":"RB","v":76.0,"g":8},{"n":"Deon Jackson","pos":"RB","v":68.0,"g":12}],"rec":[{"n":"Michael Pittman","pos":"WR","v":141.0,"g":16},{"n":"Parris Campbell","pos":"WR","v":91.0,"g":17},{"n":"Alec Pierce","pos":"WR","v":78.0,"g":16},{"n":"Jelani Woods","pos":"TE","v":40.0,"g":12},{"n":"Jonathan Taylor","pos":"RB","v":40.0,"g":11}],"rush":[{"n":"Yannick Ngakoue","pos":"DE","v":9.5,"g":13},{"n":"DeForest Buckner","pos":"DT","v":8.0,"g":16},{"n":"Kwity Paye","pos":"DE","v":6.0,"g":11},{"n":"Dayo Odeyingbo","pos":"DE","v":5.0,"g":15}],"cover":[{"n":"Rodney Thomas","pos":"SAF"},{"n":"Stephon Gilmore","pos":"CB"},{"n":"Rodney McLeod Jr.","pos":"FS"},{"n":"Brandon Facyson","pos":"DB"}]},"JAX":{"qb":[{"n":"Trevor Lawrence","pos":"QB","v":584.0,"g":17},{"n":"C.J. Beathard","pos":"QB","v":11.0,"g":4}],"rb":[{"n":"Travis Etienne","pos":"RB","v":220.0,"g":17},{"n":"James Robinson","pos":"RB","v":81.0,"g":7},{"n":"JaMycal Hasty","pos":"RB","v":46.0,"g":14}],"rec":[{"n":"Christian Kirk","pos":"WR","v":133.0,"g":17},{"n":"Zay Jones","pos":"WR","v":121.0,"g":16},{"n":"Evan Engram","pos":"TE","v":98.0,"g":17},{"n":"Marvin Jones","pos":"WR","v":81.0,"g":16},{"n":"Travis Etienne","pos":"RB","v":45.0,"g":17}],"rush":[{"n":"Josh Hines-Allen","pos":"DE","v":7.0,"g":17},{"n":"Dawuane Smoot","pos":"DE","v":5.0,"g":13},{"n":"Arden Key","pos":"DE","v":4.5,"g":16},{"n":"Travon Walker","pos":"DE","v":3.5,"g":15}],"cover":[{"n":"Tyson Campbell","pos":"CB"},{"n":"Rayshawn Jenkins","pos":"DB"},{"n":"Andre Cisco","pos":"SAF"},{"n":"Devin Lloyd","pos":"LB"}]},"KC":{"qb":[{"n":"Patrick Mahomes","pos":"QB","v":648.0,"g":17},{"n":"Chad Henne","pos":"QB","v":2.0,"g":3}],"rb":[{"n":"Isiah Pacheco","pos":"RB","v":170.0,"g":17},{"n":"Jerick McKinnon","pos":"RB","v":72.0,"g":17},{"n":"Clyde Edwards-Helaire","pos":"RB","v":71.0,"g":10}],"rec":[{"n":"Travis Kelce","pos":"TE","v":152.0,"g":17},{"n":"JuJu Smith-Schuster","pos":"WR","v":101.0,"g":16},{"n":"Marquez Valdes-Scantling","pos":"WR","v":81.0,"g":17},{"n":"Jerick McKinnon","pos":"RB","v":71.0,"g":17},{"n":"Noah Gray","pos":"TE","v":34.0,"g":17}],"rush":[{"n":"Chris Jones","pos":"DE","v":15.5,"g":16},{"n":"George Karlaftis","pos":"DE","v":6.0,"g":17},{"n":"Frank Clark","pos":"LB","v":5.0,"g":15},{"n":"Michael Danna","pos":"LB","v":5.0,"g":11}],"cover":[{"n":"L'Jarius Sneed","pos":"CB"},{"n":"Juan Thornhill","pos":"SAF"},{"n":"Willie Gay Jr.","pos":"LB"},{"n":"Joshua Williams","pos":"CB"}]},"LA":{"qb":[{"n":"Matthew Stafford","pos":"QB","v":303.0,"g":9},{"n":"Baker Mayfield","pos":"QB","v":129.0,"g":5}],"rb":[{"n":"Cam Akers","pos":"RB","v":188.0,"g":15},{"n":"Darrell Henderson","pos":"RB","v":70.0,"g":10},{"n":"Kyren Williams","pos":"RB","v":35.0,"g":8}],"rec":[{"n":"Tyler Higbee","pos":"TE","v":108.0,"g":16},{"n":"Cooper Kupp","pos":"WR","v":98.0,"g":9},{"n":"Ben Skowronek","pos":"WR","v":61.0,"g":14},{"n":"Allen Robinson","pos":"WR","v":52.0,"g":10},{"n":"Van Jefferson","pos":"WR","v":44.0,"g":10}],"rush":[{"n":"Leonard Floyd","pos":"DE","v":9.0,"g":17},{"n":"Bobby Wagner","pos":"MLB","v":6.0,"g":17},{"n":"Aaron Donald","pos":"DE","v":5.0,"g":11},{"n":"Michael Hoecht","pos":"LB","v":4.5,"g":11}],"cover":[{"n":"Jalen Ramsey","pos":"CB"},{"n":"Cobie Durant","pos":"CB"},{"n":"Taylor Rapp","pos":"SAF"},{"n":"Bobby Wagner","pos":"MLB"}]},"LAC":{"qb":[{"n":"Justin Herbert","pos":"QB","v":699.0,"g":17},{"n":"Chase Daniel","pos":"QB","v":12.0,"g":3}],"rb":[{"n":"Austin Ekeler","pos":"RB","v":204.0,"g":17},{"n":"Joshua Kelley","pos":"RB","v":69.0,"g":12},{"n":"Sony Michel","pos":"RB","v":36.0,"g":10}],"rec":[{"n":"Austin Ekeler","pos":"RB","v":127.0,"g":17},{"n":"Josh Palmer","pos":"WR","v":107.0,"g":16},{"n":"Mike Williams","pos":"WR","v":93.0,"g":13},{"n":"Keenan Allen","pos":"WR","v":89.0,"g":10},{"n":"Gerald Everett","pos":"TE","v":87.0,"g":15}],"rush":[{"n":"Khalil Mack","pos":"OLB","v":8.0,"g":17},{"n":"Morgan Fox","pos":"DE","v":6.5,"g":16},{"n":"Kyle Van Noy","pos":"MLB","v":5.0,"g":16},{"n":"Drue Tranquill","pos":"LB","v":5.0,"g":17}],"cover":[{"n":"Michael Davis","pos":"CB"},{"n":"Asante Samuel Jr.","pos":"CB"},{"n":"Bryce Callahan","pos":"CB"},{"n":"Derwin James","pos":"FS"}]},"LV":{"qb":[{"n":"Derek Carr","pos":"QB","v":502.0,"g":15},{"n":"Jarrett Stidham","pos":"QB","v":83.0,"g":3}],"rb":[{"n":"Josh Jacobs","pos":"RB","v":340.0,"g":17},{"n":"Brandon Bolden","pos":"RB","v":17.0,"g":13},{"n":"Zamir White","pos":"RB","v":17.0,"g":11}],"rec":[{"n":"Davante Adams","pos":"WR","v":180.0,"g":17},{"n":"Mack Hollins","pos":"WR","v":94.0,"g":17},{"n":"Josh Jacobs","pos":"RB","v":64.0,"g":17},{"n":"Foster Moreau","pos":"TE","v":54.0,"g":14},{"n":"Hunter Renfrow","pos":"WR","v":50.0,"g":10}],"rush":[{"n":"Maxx Crosby","pos":"DE","v":12.5,"g":17},{"n":"Chandler Jones","pos":"DE","v":4.5,"g":15},{"n":"Clelin Ferrell","pos":"DE","v":2.0,"g":13},{"n":"Bilal Nichols","pos":"DT","v":1.5,"g":17}],"cover":[{"n":"Amik Robertson","pos":"CB"},{"n":"Duron Harmon","pos":"S"},{"n":"Denzel Perryman","pos":"MLB"},{"n":"Rock Ya-Sin","pos":"CB"}]},"MIA":{"qb":[{"n":"Tua Tagovailoa","pos":"QB","v":400.0,"g":13},{"n":"Skylar Thompson","pos":"QB","v":105.0,"g":7}],"rb":[{"n":"Raheem Mostert","pos":"RB","v":181.0,"g":16},{"n":"Jeff Wilson","pos":"RB","v":84.0,"g":8},{"n":"Chase Edmonds","pos":"RB","v":42.0,"g":8}],"rec":[{"n":"Tyreek Hill","pos":"WR","v":170.0,"g":17},{"n":"Jaylen Waddle","pos":"WR","v":117.0,"g":17},{"n":"Mike Gesicki","pos":"TE","v":52.0,"g":17},{"n":"Trent Sherfield","pos":"WR","v":51.0,"g":16},{"n":"Raheem Mostert","pos":"RB","v":42.0,"g":16}],"rush":[{"n":"Jaelan Phillips","pos":"LB","v":7.0,"g":17},{"n":"Melvin Ingram","pos":"LB","v":6.0,"g":14},{"n":"Elandon Roberts","pos":"OLB","v":4.5,"g":17},{"n":"Jerome Baker","pos":"OLB","v":4.0,"g":17}],"cover":[{"n":"Xavien Howard","pos":"CB"},{"n":"Jevon Holland","pos":"SAF"},{"n":"Kader Kohou","pos":"CB"},{"n":"Justin Bethel","pos":"CB"}]},"MIN":{"qb":[{"n":"Kirk Cousins","pos":"QB","v":643.0,"g":17},{"n":"Nick Mullens","pos":"QB","v":25.0,"g":4}],"rb":[{"n":"Dalvin Cook","pos":"RB","v":264.0,"g":17},{"n":"Alexander Mattison","pos":"RB","v":74.0,"g":17},{"n":"Kene Nwangwu","pos":"RB","v":9.0,"g":14}],"rec":[{"n":"Justin Jefferson","pos":"WR","v":184.0,"g":17},{"n":"Adam Thielen","pos":"WR","v":107.0,"g":17},{"n":"K.J. Osborn","pos":"WR","v":90.0,"g":17},{"n":"T.J. Hockenson","pos":"TE","v":86.0,"g":10},{"n":"Dalvin Cook","pos":"RB","v":56.0,"g":17}],"rush":[{"n":"Danielle Hunter","pos":"DE","v":10.5,"g":17},{"n":"Za'Darius Smith","pos":"DE","v":10.0,"g":16},{"n":"Patrick Jones II","pos":"LB","v":4.0,"g":12},{"n":"DJ Wonnum","pos":"DE","v":4.0,"g":15}],"cover":[{"n":"Patrick Peterson","pos":"CB"},{"n":"Harrison Smith","pos":"FS"},{"n":"Jordan Hicks","pos":"MLB"},{"n":"Camryn Bynum","pos":"SAF"}]},"NE":{"qb":[{"n":"Mac Jones","pos":"QB","v":442.0,"g":14},{"n":"Bailey Zappe","pos":"QB","v":92.0,"g":4}],"rb":[{"n":"Rhamondre Stevenson","pos":"RB","v":210.0,"g":17},{"n":"Damien Harris","pos":"RB","v":106.0,"g":11},{"n":"Kevin Harris","pos":"RB","v":18.0,"g":5}],"rec":[{"n":"Jakobi Meyers","pos":"WR","v":96.0,"g":14},{"n":"Rhamondre Stevenson","pos":"RB","v":88.0,"g":17},{"n":"Hunter Henry","pos":"TE","v":59.0,"g":16},{"n":"Nelson Agholor","pos":"WR","v":53.0,"g":14},{"n":"Kendrick Bourne","pos":"WR","v":48.0,"g":16}],"rush":[{"n":"Matthew Judon","pos":"OLB","v":15.5,"g":16},{"n":"Joshua Uche","pos":"LB","v":11.5,"g":11},{"n":"Deatrich Wise","pos":"DE","v":7.5,"g":17},{"n":"Ja'Whaun Bentley","pos":"LB","v":3.0,"g":17}],"cover":[{"n":"Jonathan Jones","pos":"DB"},{"n":"Devin McCourty","pos":"FS"},{"n":"Kyle Dugger","pos":"SAF"},{"n":"Marcus Jones","pos":"CB"}]},"NO":{"qb":[{"n":"Andy Dalton","pos":"QB","v":378.0,"g":14},{"n":"Jameis Winston","pos":"QB","v":115.0,"g":3}],"rb":[{"n":"Alvin Kamara","pos":"RB","v":223.0,"g":15},{"n":"Mark Ingram","pos":"RB","v":62.0,"g":10},{"n":"David Johnson","pos":"RB","v":12.0,"g":4}],"rec":[{"n":"Chris Olave","pos":"WR","v":119.0,"g":15},{"n":"Alvin Kamara","pos":"RB","v":77.0,"g":15},{"n":"Juwan Johnson","pos":"TE","v":65.0,"g":16},{"n":"Jarvis Landry","pos":"WR","v":39.0,"g":9},{"n":"Rashid Shaheed","pos":"WR","v":34.0,"g":12}],"rush":[{"n":"Cameron Jordan","pos":"LB","v":8.5,"g":16},{"n":"Kaden Elliss","pos":"LB","v":7.0,"g":16},{"n":"Demario Davis","pos":"OLB","v":6.5,"g":17},{"n":"Carl Granderson","pos":"DE","v":5.5,"g":14}],"cover":[{"n":"Tyrann Mathieu","pos":"FS"},{"n":"Alontae Taylor","pos":"CB"},{"n":"Daniel Sorensen","pos":"DB"},{"n":"Demario Davis","pos":"OLB"}]},"NYG":{"qb":[{"n":"Daniel Jones","pos":"QB","v":472.0,"g":16},{"n":"Davis Webb","pos":"QB","v":40.0,"g":1}],"rb":[{"n":"Saquon Barkley","pos":"RB","v":295.0,"g":16},{"n":"Matt Breida","pos":"RB","v":54.0,"g":17},{"n":"Gary Brightwell","pos":"RB","v":31.0,"g":15}],"rec":[{"n":"Saquon Barkley","pos":"RB","v":76.0,"g":16},{"n":"Darius Slayton","pos":"WR","v":71.0,"g":13},{"n":"Richie James","pos":"WR","v":70.0,"g":16},{"n":"Isaiah Hodgins","pos":"WR","v":42.0,"g":8},{"n":"Daniel Bellinger","pos":"TE","v":35.0,"g":11}],"rush":[{"n":"Dexter Lawrence","pos":"DT","v":7.5,"g":16},{"n":"Azeez Ojulari","pos":"LB","v":5.5,"g":6},{"n":"Kayvon Thibodeaux","pos":"LB","v":4.0,"g":13},{"n":"Jihad Ward","pos":"LB","v":3.0,"g":15}],"cover":[{"n":"Julian Love","pos":"SAF"},{"n":"Fabian Moreau","pos":"CB"},{"n":"Dane Belton","pos":"SAF"},{"n":"Darnay Holmes","pos":"CB"}]},"NYJ":{"qb":[{"n":"Zach Wilson","pos":"QB","v":242.0,"g":9},{"n":"Joe Flacco","pos":"QB","v":191.0,"g":5}],"rb":[{"n":"Michael Carter","pos":"RB","v":114.0,"g":16},{"n":"Bam Knight","pos":"RB","v":85.0,"g":7},{"n":"Breece Hall","pos":"RB","v":80.0,"g":7}],"rec":[{"n":"Garrett Wilson","pos":"WR","v":147.0,"g":17},{"n":"Tyler Conklin","pos":"TE","v":87.0,"g":17},{"n":"Elijah Moore","pos":"WR","v":65.0,"g":14},{"n":"Corey Davis","pos":"WR","v":64.0,"g":13},{"n":"Michael Carter","pos":"RB","v":54.0,"g":16}],"rush":[{"n":"Quinnen Williams","pos":"DT","v":12.0,"g":16},{"n":"Carl Lawson","pos":"DE","v":7.0,"g":16},{"n":"John Franklin-Myers","pos":"DE","v":5.0,"g":17},{"n":"Bryce Huff","pos":"DE","v":3.5,"g":11}],"cover":[{"n":"Sauce Gardner","pos":"CB"},{"n":"D.J. Reed","pos":"CB"},{"n":"Lamarcus Joyner","pos":"S"},{"n":"Michael Carter II","pos":"CB"}]},"PHI":{"qb":[{"n":"Jalen Hurts","pos":"QB","v":460.0,"g":15},{"n":"Gardner Minshew","pos":"QB","v":76.0,"g":5}],"rb":[{"n":"Miles Sanders","pos":"RB","v":259.0,"g":17},{"n":"Boston Scott","pos":"RB","v":54.0,"g":15},{"n":"Kenny Gainwell","pos":"RB","v":53.0,"g":17}],"rec":[{"n":"A.J. Brown","pos":"WR","v":145.0,"g":17},{"n":"DeVonta Smith","pos":"WR","v":136.0,"g":17},{"n":"Dallas Goedert","pos":"TE","v":69.0,"g":12},{"n":"Quez Watkins","pos":"WR","v":51.0,"g":17},{"n":"Kenny Gainwell","pos":"RB","v":29.0,"g":17}],"rush":[{"n":"Haason Reddick","pos":"OLB","v":16.0,"g":17},{"n":"Brandon Graham","pos":"DE","v":11.0,"g":16},{"n":"Javon Hargrave","pos":"NT","v":11.0,"g":17},{"n":"Josh Sweat","pos":"LB","v":11.0,"g":16}],"cover":[{"n":"C.J. Gardner-Johnson","pos":"SAF"},{"n":"James Bradberry","pos":"CB"},{"n":"Darius Slay","pos":"CB"},{"n":"Josiah Scott","pos":"CB"}]},"PIT":{"qb":[{"n":"Kenny Pickett","pos":"QB","v":389.0,"g":13},{"n":"Mitchell Trubisky","pos":"QB","v":180.0,"g":7}],"rb":[{"n":"Najee Harris","pos":"RB","v":272.0,"g":17},{"n":"Jaylen Warren","pos":"RB","v":77.0,"g":16},{"n":"Benny Snell","pos":"RB","v":20.0,"g":9}],"rec":[{"n":"Diontae Johnson","pos":"WR","v":147.0,"g":17},{"n":"Pat Freiermuth","pos":"TE","v":98.0,"g":15},{"n":"George Pickens","pos":"WR","v":84.0,"g":17},{"n":"Najee Harris","pos":"RB","v":53.0,"g":17},{"n":"Chase Claypool","pos":"WR","v":50.0,"g":8}],"rush":[{"n":"Alex Highsmith","pos":"LB","v":14.5,"g":17},{"n":"Cameron Heyward","pos":"DE","v":10.5,"g":17},{"n":"T.J. Watt","pos":"OLB","v":5.5,"g":10},{"n":"Arthur Maulet","pos":"CB","v":2.0,"g":16}],"cover":[{"n":"Minkah Fitzpatrick","pos":"FS"},{"n":"Levi Wallace","pos":"DB"},{"n":"Cameron Sutton","pos":"CB"},{"n":"T.J. Watt","pos":"OLB"}]},"SEA":{"qb":[{"n":"Geno Smith","pos":"QB","v":572.0,"g":17}],"rb":[{"n":"Kenneth Walker III","pos":"RB","v":228.0,"g":15},{"n":"Rashaad Penny","pos":"RB","v":57.0,"g":5},{"n":"DeeJay Dallas","pos":"RB","v":35.0,"g":15}],"rec":[{"n":"DK Metcalf","pos":"WR","v":141.0,"g":17},{"n":"Tyler Lockett","pos":"WR","v":117.0,"g":16},{"n":"Noah Fant","pos":"TE","v":63.0,"g":17},{"n":"Marquise Goodwin","pos":"WR","v":42.0,"g":13},{"n":"Will Dissly","pos":"TE","v":38.0,"g":15}],"rush":[{"n":"Darrell Taylor","pos":"DE","v":9.5,"g":14},{"n":"Uchenna Nwosu","pos":"LB","v":9.5,"g":17},{"n":"Quinton Jefferson","pos":"DE","v":5.5,"g":16},{"n":"Bruce Irvin","pos":"LB","v":3.5,"g":11}],"cover":[{"n":"Riq Woolen","pos":"CB"},{"n":"Quandre Diggs","pos":"S"},{"n":"Mike Jackson","pos":"CB"},{"n":"Cody Barton","pos":"LB"}]},"SF":{"qb":[{"n":"Jimmy Garoppolo","pos":"QB","v":308.0,"g":11},{"n":"Brock Purdy","pos":"QB","v":170.0,"g":9}],"rb":[{"n":"Christian McCaffrey","pos":"RB","v":159.0,"g":11},{"n":"Jeff Wilson","pos":"RB","v":92.0,"g":8},{"n":"Elijah Mitchell","pos":"RB","v":45.0,"g":5}],"rec":[{"n":"Brandon Aiyuk","pos":"WR","v":114.0,"g":17},{"n":"Deebo Samuel Sr.","pos":"WR","v":94.0,"g":13},{"n":"George Kittle","pos":"TE","v":86.0,"g":15},{"n":"Christian McCaffrey","pos":"RB","v":65.0,"g":11},{"n":"Jauan Jennings","pos":"WR","v":56.0,"g":16}],"rush":[{"n":"Nick Bosa","pos":"DE","v":18.5,"g":16},{"n":"Samson Ebukam","pos":"DE","v":5.0,"g":14},{"n":"Charles Omenihu","pos":"DE","v":4.5,"g":13},{"n":"Drake Jackson","pos":"LB","v":3.0,"g":14}],"cover":[{"n":"Tashaun Gipson","pos":"FS"},{"n":"Talanoa Hufanga","pos":"SAF"},{"n":"Charvarius Ward","pos":"CB"},{"n":"Jimmie Ward","pos":"SAF"}]},"TB":{"qb":[{"n":"Tom Brady","pos":"QB","v":733.0,"g":17},{"n":"Kyle Trask","pos":"QB","v":9.0,"g":1}],"rb":[{"n":"Leonard Fournette","pos":"RB","v":189.0,"g":16},{"n":"Rachaad White","pos":"RB","v":129.0,"g":17},{"n":"Ke'Shawn Vaughn","pos":"RB","v":17.0,"g":6}],"rec":[{"n":"Chris Godwin Jr.","pos":"WR","v":142.0,"g":15},{"n":"Mike Evans","pos":"WR","v":127.0,"g":15},{"n":"Leonard Fournette","pos":"RB","v":83.0,"g":16},{"n":"Russell Gage","pos":"WR","v":70.0,"g":13},{"n":"Cade Otton","pos":"TE","v":65.0,"g":16}],"rush":[{"n":"Vita Vea","pos":"DT","v":6.5,"g":12},{"n":"Anthony Nelson","pos":"LB","v":5.5,"g":17},{"n":"Devin White","pos":"LB","v":5.5,"g":17},{"n":"Joe Tryon-Shoyinka","pos":"DE","v":4.0,"g":16}],"cover":[{"n":"Carlton Davis III","pos":"CB"},{"n":"Jamel Dean","pos":"CB"},{"n":"Sean Murphy-Bunting","pos":"CB"},{"n":"Mike Edwards","pos":"SAF"}]},"TEN":{"qb":[{"n":"Ryan Tannehill","pos":"QB","v":325.0,"g":12},{"n":"Joshua Dobbs","pos":"QB","v":68.0,"g":2}],"rb":[{"n":"Derrick Henry","pos":"RB","v":349.0,"g":16},{"n":"Hassan Haskins","pos":"RB","v":25.0,"g":14},{"n":"Dontrell Hilliard","pos":"RB","v":22.0,"g":12}],"rec":[{"n":"Robert Woods","pos":"WR","v":91.0,"g":17},{"n":"Austin Hooper","pos":"TE","v":60.0,"g":17},{"n":"Treylon Burks","pos":"WR","v":54.0,"g":11},{"n":"Nick Westbrook-Ikhine","pos":"WR","v":50.0,"g":16},{"n":"Chig Okonkwo","pos":"TE","v":46.0,"g":16}],"rush":[{"n":"Denico Autry","pos":"DT","v":8.0,"g":11},{"n":"Jeffery Simmons","pos":"DT","v":7.5,"g":15},{"n":"DeMarcus Walker","pos":"DE","v":7.0,"g":15},{"n":"Rashad Weaver","pos":"LB","v":5.5,"g":14}],"cover":[{"n":"Kevin Byard","pos":"FS"},{"n":"David Long Jr.","pos":"ILB"},{"n":"Roger McCreary","pos":"CB"},{"n":"Teair Tart","pos":"DT"}]},"WAS":{"qb":[{"n":"Carson Wentz","pos":"QB","v":276.0,"g":8},{"n":"Taylor Heinicke","pos":"QB","v":259.0,"g":9}],"rb":[{"n":"Brian Robinson","pos":"RB","v":205.0,"g":12},{"n":"Antonio Gibson","pos":"RB","v":149.0,"g":15},{"n":"Jonathan Williams","pos":"RB","v":37.0,"g":9}],"rec":[{"n":"Terry McLaurin","pos":"WR","v":120.0,"g":17},{"n":"Curtis Samuel","pos":"WR","v":92.0,"g":17},{"n":"Jahan Dotson","pos":"WR","v":61.0,"g":12},{"n":"Logan Thomas","pos":"TE","v":61.0,"g":13},{"n":"Antonio Gibson","pos":"RB","v":58.0,"g":15}],"rush":[{"n":"Daron Payne","pos":"NT","v":11.5,"g":17},{"n":"Montez Sweat","pos":"DE","v":8.0,"g":16},{"n":"Jonathan Allen","pos":"DT","v":7.5,"g":14},{"n":"Efe Obada","pos":"DE","v":4.0,"g":15}],"cover":[{"n":"Kendall Fuller","pos":"CB"},{"n":"Darrick Forrest","pos":"SAF"},{"n":"Danny Johnson","pos":"DB"},{"n":"Benjamin St-Juste","pos":"CB"}]}},"games":[[1,"NYJ","BAL",9,24],[1,"LA","BUF",10,31],[1,"CAR","CLE",24,26],[1,"SEA","DEN",17,16],[1,"MIN","GB",23,7],[1,"HOU","IND",20,20],[1,"WAS","JAX",28,22],[1,"ARI","KC",21,44],[1,"LAC","LV",24,19],[1,"MIA","NE",20,7],[1,"ATL","NO",26,27],[1,"TEN","NYG",20,21],[1,"DET","PHI",35,38],[1,"CIN","PIT",20,23],[1,"CHI","SF",19,10],[1,"DAL","TB",3,19],[2,"LV","ARI",23,29],[2,"LA","ATL",31,27],[2,"NYG","CAR",19,16],[2,"GB","CHI",27,10],[2,"DAL","CIN",20,17],[2,"DEN","HOU",16,9],[2,"JAX","IND",24,0],[2,"KC","LAC",27,24],[2,"BAL","MIA",38,42],[2,"PHI","MIN",24,7],[2,"PIT","NE",14,17],[2,"CLE","NYJ",30,31],[2,"SF","SEA",27,7],[2,"NO","TB",10,20],[2,"BUF","TEN",41,7],[2,"DET","WAS",36,27],[3,"SEA","ATL",23,27],[3,"NE","BAL",26,37],[3,"MIA","BUF",21,19],[3,"NYJ","CIN",12,27],[3,"NYG","DAL",16,23],[3,"MIN","DET",28,24],[3,"TB","GB",12,14],[3,"CHI","HOU",23,20],[3,"LAC","JAX",10,38],[3,"IND","KC",20,17],[3,"ARI","LA",12,20],[3,"TEN","LV",24,22],[3,"CAR","NO",22,14],[3,"WAS","PHI",8,24],[3,"CLE","PIT",29,17],[3,"DEN","SF",11,10],[4,"CAR","ARI",16,26],[4,"BAL","BUF",20,23],[4,"NYG","CHI",20,12],[4,"ATL","CLE",23,20],[4,"LV","DEN",32,23],[4,"PHI","JAX",29,21],[4,"TB","KC",31,41],[4,"HOU","LAC",24,34],[4,"SF","LA",24,9],[4,"CIN","MIA",27,15],[4,"NO","MIN",25,28],[4,"GB","NE",27,24],[4,"PIT","NYJ",20,24],[4,"DET","SEA",45,48],[4,"IND","TEN",17,24],[4,"DAL","WAS",25,10],[5,"TB","ATL",21,15],[5,"MIN","CHI",29,22],[5,"BAL","CIN",19,17],[5,"LA","DAL",10,22],[5,"NE","DET",29,0],[5,"JAX","HOU",6,13],[5,"DEN","IND",9,12],[5,"CLE","LAC",28,30],[5,"KC","LV",30,29],[5,"NYJ","MIA",40,17],[5,"GB","NYG",22,27],[5,"ARI","PHI",17,20],[5,"BUF","PIT",38,3],[5,"NO","SEA",39,32],[5,"CAR","SF",15,37],[5,"WAS","TEN",17,21],[6,"SEA","ARI",19,9],[6,"NYG","BAL",24,20],[6,"KC","BUF",20,24],[6,"LA","CAR",24,10],[6,"NO","CIN",26,30],[6,"PHI","DAL",26,17],[6,"LAC","DEN",19,16],[6,"IND","JAX",34,27],[6,"MIA","MIN",16,24],[6,"CLE","NE",15,38],[6,"GB","NYJ",10,27],[6,"ATL","SF",28,14],[6,"PIT","TB",20,18],[6,"CHI","WAS",7,12],[7,"CIN","ATL",35,17],[7,"NE","CHI",14,33],[7,"BAL","CLE",23,20],[7,"DAL","DET",24,6],[7,"WAS","GB",23,21],[7,"LV","HOU",38,20],[7,"TEN","IND",19,10],[7,"SF","KC",23,44],[7,"ARI","NO",42,34],[7,"JAX","NYG",17,23],[7,"DEN","NYJ",9,16],[7,"MIA","PIT",16,10],[7,"LAC","SEA",23,37],[7,"CAR","TB",21,3],[8,"MIN","ARI",34,26],[8,"TB","BAL",22,27],[8,"ATL","CAR",37,34],[8,"DAL","CHI",49,29],[8,"CLE","CIN",32,13],[8,"JAX","DEN",17,21],[8,"BUF","GB",27,17],[8,"NO","LV",24,0],[8,"DET","MIA",27,31],[8,"NYJ","NE",17,22],[8,"SEA","NYG",27,13],[8,"PHI","PIT",35,13],[8,"LA","SF",14,31],[8,"HOU","TEN",10,17],[8,"IND","WAS",16,17],[9,"NO","BAL",13,27],[9,"NYJ","BUF",20,17],[9,"CIN","CAR",42,21],[9,"DET","GB",15,9],[9,"NE","IND",26,3],[9,"ATL","LAC",17,20],[9,"TB","LA",16,13],[9,"JAX","LV",27,20],[9,"CHI","MIA",32,35],[9,"WAS","MIN",17,20],[9,"HOU","PHI",17,29],[9,"ARI","SEA",21,31],[9,"KC","TEN",20,17],[10,"LA","ARI",17,27],[10,"CAR","ATL",25,15],[10,"MIA","CLE",39,17],[10,"GB","DAL",31,28],[10,"TEN","DEN",17,10],[10,"CHI","DET",30,31],[10,"NYG","HOU",24,16],[10,"LV","IND",20,25],[10,"KC","JAX",27,17],[10,"SF","LAC",22,16],[10,"BUF","MIN",30,33],[10,"PIT","NO",20,10],[10,"TB","SEA",21,16],[10,"PHI","WAS",21,32],[11,"BAL","CAR",13,3],[11,"ATL","CHI",27,24],[11,"PIT","CIN",30,37],[11,"BUF","CLE",31,23],[11,"MIN","DAL",3,40],[11,"NYG","DET",18,31],[11,"LAC","KC",27,30],[11,"NO","LA",27,20],[11,"DEN","LV",16,22],[11,"NE","NYJ",10,3],[11,"IND","PHI",16,17],[11,"ARI","SF",10,38],[11,"GB","TEN",17,27],[11,"HOU","WAS",10,23],[12,"WAS","ATL",19,13],[12,"JAX","BAL",28,27],[12,"DET","BUF",25,28],[12,"NYJ","CHI",31,10],[12,"TEN","CIN",16,20],[12,"CAR","DEN",23,10],[12,"PHI","GB",40,33],[12,"MIA","HOU",30,15],[12,"ARI","LAC",24,25],[12,"KC","LA",26,10],[12,"SEA","LV",34,40],[12,"MIN","NE",33,26],[12,"SF","NO",13,0],[12,"DAL","NYG",28,20],[12,"IND","PIT",17,24],[12,"CLE","TB",23,17],[13,"NE","BUF",10,24],[13,"HOU","CLE",14,27],[13,"BAL","DEN",10,9],[13,"CHI","GB",19,28],[13,"DAL","IND",54,19],[13,"DET","JAX",40,14],[13,"CIN","KC",27,24],[13,"LV","LAC",27,20],[13,"SF","MIA",33,17],[13,"TB","NO",17,16],[13,"MIN","NYJ",27,22],[13,"ATL","PIT",16,19],[13,"LA","SEA",23,27],[13,"PHI","TEN",35,10],[13,"NYG","WAS",20,20],[14,"PIT","BAL",14,16],[14,"SEA","CAR",24,30],[14,"CIN","CLE",23,10],[14,"DAL","HOU",27,23],[14,"TEN","JAX",22,36],[14,"DEN","KC",28,34],[14,"LA","LV",17,16],[14,"LAC","MIA",23,17],[14,"DET","MIN",34,23],[14,"ARI","NE",13,27],[14,"BUF","NYJ",20,12],[14,"NYG","PHI",22,48],[14,"SF","TB",35,7],[15,"DEN","ARI",24,15],[15,"NO","ATL",21,18],[15,"CLE","BAL",13,3],[15,"TB","CIN",23,34],[15,"JAX","DAL",40,34],[15,"NYJ","DET",17,20],[15,"MIN","IND",39,36],[15,"HOU","KC",24,30],[15,"GB","LA",24,12],[15,"BUF","MIA",32,29],[15,"LV","NE",30,24],[15,"WAS","NYG",12,20],[15,"CHI","PHI",20,25],[15,"CAR","PIT",16,24],[15,"SEA","SF",13,21],[15,"LAC","TEN",17,14],[16,"BAL","ATL",17,9],[16,"CHI","BUF",13,35],[16,"NE","CIN",18,22],[16,"LA","DEN",51,14],[16,"CAR","DET",37,23],[16,"MIA","GB",20,26],[16,"TEN","HOU",14,19],[16,"NYJ","JAX",3,19],[16,"IND","LAC",3,20],[16,"PIT","LV",13,10],[16,"CLE","NO",10,17],[16,"MIN","NYG",27,24],[16,"DAL","PHI",40,34],[16,"KC","SEA",24,10],[16,"ARI","TB",16,19],[16,"SF","WAS",37,20],[17,"ATL","ARI",20,19],[17,"TB","CAR",30,24],[17,"DET","CHI",41,10],[17,"WAS","CLE",10,24],[17,"TEN","DAL",13,27],[17,"KC","DEN",27,24],[17,"NYG","IND",38,10],[17,"HOU","JAX",3,31],[17,"LAC","LA",31,10],[17,"NE","MIA",23,21],[17,"GB","MIN",41,17],[17,"PHI","NO",10,20],[17,"SEA","NYJ",23,6],[17,"BAL","PIT",13,16],[17,"LV","SF",34,37],[18,"SF","ARI",38,13],[18,"CIN","BAL",27,16],[18,"NO","CAR",7,10],[18,"PIT","CLE",28,14],[18,"WAS","DAL",26,6],[18,"GB","DET",16,20],[18,"IND","HOU",31,32],[18,"LV","KC",13,31],[18,"DEN","LAC",31,28],[18,"SEA","LA",19,16],[18,"CHI","MIN",13,29],[18,"BUF","NE",35,23],[18,"PHI","NYG",22,16],[18,"MIA","NYJ",11,6],[18,"ATL","TB",30,17],[18,"JAX","TEN",20,16]],"deadline":{"cmc":{"name":"Christian McCaffrey","y2021":{"g":7,"car":99,"ruyds":442,"rutd":1,"tgt":41,"rec":37,"reyds":343,"retd":1,"sk":0.0,"tkl":1,"int":0,"qbh":0},"first":{"g":6,"car":85,"ruyds":393,"rutd":2,"tgt":43,"rec":33,"reyds":277,"retd":1,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":0.018,"re_epa":-0.082,"teams":["CAR"]},"second":{"g":9,"car":133,"ruyds":614,"rutd":5,"tgt":54,"rec":42,"reyds":385,"retd":3,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":0.047,"re_epa":0.267,"teams":["SF"]},"weeks2nd":[10,11,12,13,14,15,16,17,18]},"hock":{"name":"T.J. Hockenson","y2021":{"g":12,"car":0,"ruyds":0,"rutd":0,"tgt":84,"rec":61,"reyds":583,"retd":4,"sk":0.0,"tkl":2,"int":0,"qbh":0},"first":{"g":7,"car":0,"ruyds":0,"rutd":0,"tgt":43,"rec":26,"reyds":395,"retd":3,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":-0.002,"teams":["DET"]},"second":{"g":9,"car":0,"ruyds":0,"rutd":0,"tgt":77,"rec":51,"reyds":449,"retd":3,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":0.016,"teams":["MIN"]},"weeks2nd":[10,11,12,13,14,15,16,17,18]},"roquan":{"name":"Roquan Smith","y2021":{"g":17,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":3.0,"tkl":153,"int":1,"qbh":4},"first":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":2.5,"tkl":75,"int":2,"pd":3,"qbh":3,"ru_epa":null,"re_epa":null,"teams":["CHI"]},"second":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":2.0,"tkl":70,"int":1,"pd":3,"qbh":1,"ru_epa":null,"re_epa":null,"teams":["BAL"]},"weeks2nd":[11,12,13,14,15,16,17,18]},"claypool":{"name":"Chase Claypool","y2021":{"g":15,"car":14,"ruyds":96,"rutd":0,"tgt":105,"rec":59,"reyds":860,"retd":2,"sk":0.0,"tkl":0,"int":0,"qbh":0},"first":{"g":8,"car":8,"ruyds":55,"rutd":0,"tgt":50,"rec":32,"reyds":311,"retd":1,"sk":0.0,"tkl":2,"int":0,"pd":0,"qbh":0,"ru_epa":0.201,"re_epa":0.079,"teams":["PIT"]},"second":{"g":6,"car":0,"ruyds":0,"rutd":0,"tgt":23,"rec":12,"reyds":127,"retd":0,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":-0.366,"teams":["CHI"]},"weeks2nd":[10,11,12,13,17,18]},"quinn":{"name":"Robert Quinn","y2021":{"g":16,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":18.5,"tkl":43,"int":0,"qbh":22},"first":{"g":7,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":1.0,"tkl":8,"int":0,"pd":0,"qbh":3,"ru_epa":null,"re_epa":null,"teams":["CHI"]},"second":{"g":2,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":1,"ru_epa":null,"re_epa":null,"teams":["PHI"]},"weeks2nd":[10,12]},"toney":{"name":"Kadarius Toney","y2021":{"g":9,"car":3,"ruyds":6,"rutd":0,"tgt":57,"rec":39,"reyds":420,"retd":0,"sk":0.0,"tkl":0,"int":0,"qbh":0},"first":{"g":2,"car":2,"ruyds":23,"rutd":0,"tgt":3,"rec":2,"reyds":0,"retd":0,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":0.449,"re_epa":-0.513,"teams":["NYG"]},"second":{"g":6,"car":5,"ruyds":59,"rutd":1,"tgt":15,"rec":12,"reyds":159,"retd":2,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":0.971,"re_epa":0.464,"teams":["KC"]},"weeks2nd":[10,11,15,16,17,18]},"cooks":{"name":"Brandin Cooks","y2021":{"g":16,"car":2,"ruyds":21,"rutd":0,"tgt":134,"rec":90,"reyds":1037,"retd":6,"sk":0.0,"tkl":1,"int":0,"qbh":0},"first":{"g":7,"car":0,"ruyds":0,"rutd":0,"tgt":53,"rec":32,"reyds":354,"retd":1,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":-0.068,"teams":["HOU"]},"second":{"g":6,"car":2,"ruyds":7,"rutd":0,"tgt":40,"rec":25,"reyds":345,"retd":2,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":-0.111,"re_epa":0.194,"teams":["HOU"]},"weeks2nd":[10,11,12,16,17,18]},"chubb":{"name":"Bradley Chubb","y2021":{"g":6,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":0.0,"tkl":21,"int":1,"qbh":4},"first":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":5.5,"tkl":23,"int":0,"pd":1,"qbh":8,"ru_epa":null,"re_epa":null,"teams":["DEN"]},"second":{"g":7,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":2.5,"tkl":10,"int":0,"pd":0,"qbh":12,"ru_epa":null,"re_epa":null,"teams":["MIA"]},"weeks2nd":[10,12,13,14,15,16,18]},"burns":{"name":"Brian Burns","y2021":{"g":16,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":9.0,"tkl":46,"int":0,"qbh":18},"first":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":5.0,"tkl":33,"int":0,"pd":1,"qbh":9,"ru_epa":null,"re_epa":null,"teams":["CAR"]},"second":{"g":7,"car":0,"ruyds":0,"rutd":0,"tgt":0,"rec":0,"reyds":0,"retd":0,"sk":6.5,"tkl":24,"int":0,"pd":2,"qbh":12,"ru_epa":null,"re_epa":null,"teams":["CAR"]},"weeks2nd":[10,11,12,14,15,16,17]},"djmoore":{"name":"DJ Moore","y2021":{"g":17,"car":8,"ruyds":48,"rutd":0,"tgt":163,"rec":93,"reyds":1157,"retd":4,"sk":0.0,"tkl":6,"int":0,"qbh":0},"first":{"g":8,"car":7,"ruyds":39,"rutd":0,"tgt":65,"rec":33,"reyds":425,"retd":3,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":0.101,"re_epa":-0.025,"teams":["CAR"]},"second":{"g":8,"car":3,"ruyds":14,"rutd":0,"tgt":47,"rec":28,"reyds":439,"retd":4,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":0.372,"re_epa":0.353,"teams":["CAR"]},"weeks2nd":[10,11,12,14,15,16,17,18]},"hunt":{"name":"Kareem Hunt","y2021":{"g":8,"car":78,"ruyds":386,"rutd":5,"tgt":27,"rec":22,"reyds":174,"retd":0,"sk":0.0,"tkl":0,"int":0,"qbh":0},"first":{"g":8,"car":77,"ruyds":305,"rutd":3,"tgt":23,"rec":19,"reyds":117,"retd":1,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":-0.038,"re_epa":0.013,"teams":["CLE"]},"second":{"g":9,"car":46,"ruyds":163,"rutd":0,"tgt":21,"rec":16,"reyds":93,"retd":0,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":-0.131,"re_epa":-0.104,"teams":["CLE"]},"weeks2nd":[10,11,12,13,14,15,16,17,18]},"gesicki":{"name":"Mike Gesicki","y2021":{"g":17,"car":0,"ruyds":0,"rutd":0,"tgt":112,"rec":73,"reyds":780,"retd":2,"sk":0.0,"tkl":2,"int":0,"qbh":0},"first":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":30,"rec":21,"reyds":235,"retd":4,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":0.294,"teams":["MIA"]},"second":{"g":8,"car":0,"ruyds":0,"rutd":0,"tgt":20,"rec":10,"reyds":124,"retd":1,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":null,"re_epa":-0.207,"teams":["MIA"]},"weeks2nd":[10,12,13,14,15,16,17,18]},"emoore":{"name":"Elijah Moore","y2021":{"g":11,"car":5,"ruyds":54,"rutd":1,"tgt":77,"rec":43,"reyds":538,"retd":5,"sk":0.0,"tkl":5,"int":0,"qbh":0},"first":{"g":6,"car":2,"ruyds":-4,"rutd":0,"tgt":30,"rec":16,"reyds":203,"retd":0,"sk":0.0,"tkl":0,"int":0,"pd":0,"qbh":0,"ru_epa":-0.827,"re_epa":0.083,"teams":["NYJ"]},"second":{"g":8,"car":3,"ruyds":9,"rutd":0,"tgt":35,"rec":21,"reyds":243,"retd":1,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":0.217,"re_epa":-0.059,"teams":["NYJ"]},"weeks2nd":[11,12,13,14,15,16,17,18]},"jwilson":{"name":"Jeff Wilson","y2021":{"g":8,"car":79,"ruyds":294,"rutd":2,"tgt":8,"rec":7,"reyds":31,"retd":0,"sk":0.0,"tkl":1,"int":0,"qbh":0},"first":{"g":8,"car":92,"ruyds":468,"rutd":2,"tgt":13,"rec":10,"reyds":91,"retd":0,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":-0.019,"re_epa":-0.258,"teams":["SF"]},"second":{"g":7,"car":75,"ruyds":341,"rutd":3,"tgt":21,"rec":9,"reyds":73,"retd":0,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":0.144,"re_epa":-0.419,"teams":["MIA"]},"weeks2nd":[10,12,13,14,16,17,18]},"hines":{"name":"Nyheim Hines","y2021":{"g":17,"car":56,"ruyds":276,"rutd":2,"tgt":57,"rec":40,"reyds":310,"retd":1,"sk":0.0,"tkl":0,"int":0,"qbh":0},"first":{"g":7,"car":18,"ruyds":36,"rutd":1,"tgt":28,"rec":25,"reyds":188,"retd":0,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":-0.388,"re_epa":0.219,"teams":["IND"]},"second":{"g":8,"car":6,"ruyds":-3,"rutd":0,"tgt":8,"rec":5,"reyds":53,"retd":1,"sk":0.0,"tkl":1,"int":0,"pd":0,"qbh":0,"ru_epa":-0.645,"re_epa":0.654,"teams":["BUF"]},"weeks2nd":[10,11,12,13,14,15,16,18]}},"den_base":{"rb_ru_epa":-0.104,"rb_re_epa":-0.092,"te_re_epa":0.037,"wr3_re_epa":-0.083,"team_car_g":26.1,"team_tgt_g":31.8}};</script>
+<script>
+// Best on Paper play-by-play engine. Calibrated from 2022 nflverse play-by-play (DATA.league).
+// Exposes ENGINE.playGame(home, away, opts) -> {plays, drives, score, stats}
+var ENGINE = (function(){
+  var L, K = {cmp:0.22, yds:0.64, int:1.0, run:2.4, sack:1.0, ymul:1.12, rmul:1.08, hfa:0.012}; // fit to 2022 team scoring (RMSE ~2 pts/game)
+  function init(league){ L = league; }
+  var rnd = Math.random;
+  function qsample(qs){ // sample from percentile table, linear between knots
+    var p = rnd()*100, q = L.q, i = 0;
+    if (p <= q[0]) return qs[0] - (rnd()<.5?1:0);
+    if (p >= q[q.length-1]) return qs[qs.length-1] + Math.floor(-Math.log(rnd())*14);
+    while (q[i+1] < p) i++;
+    var t = (p - q[i])/(q[i+1]-q[i]); return Math.round(qs[i] + t*(qs[i+1]-qs[i]) + (rnd()-.5));
+  }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+  function bucket(d){ return d<=2?'S':(d<=6?'M':'L'); }
+
+  // team: {abbr, offPass, offRun, defPass, defRun, passRate, sackOff, sackDef, names:{qb, rb:[..], tg:[{tag,w}], edge, ...}}
+  function playGame(H, A, o){
+    o = o || {};
+    var st = {qtr:1, clock:900, pos: rnd()<.5?H:A, ball:75, down:1, togo:10, score:{}, ot:false, otPoss:0, half2Kick:null};
+    st.score[H.abbr]=0; st.score[A.abbr]=0; st.half2Kick = st.pos===H?A:H;
+    var plays=[], drives=[], stats={}, drive=null, n=0, playsCap=340;
+    function S(team,who){ var k=team.abbr+'|'+who; return stats[k]||(stats[k]={team:team.abbr, who:who, cmp:0,att:0,pyds:0,ptd:0,int:0,sk:0,car:0,ryds:0,rtd:0,tgt:0,rec:0,reyds:0,retd:0,dsk:0,dint:0,ff:0}); }
+    function other(t){ return t===H?A:H; }
+    function fmtClock(){ var c=Math.max(0,st.clock); return (st.qtr<=4?'Q'+st.qtr:'OT')+' '+Math.floor(c/60)+':'+('0'+(c%60)).slice(-2); }
+    function los(){ var b=st.ball; return b>50? st.pos.abbr+' '+(100-b) : (b<50? other(st.pos).abbr+' '+b : '50'); }
+    function log(text, flags){ var p={n:n++, d:drive?drives.length-1:-1, q:st.qtr, clock:fmtClock(), pos:st.pos.abbr, down:st.down, togo:st.togo, ball:st.ball, text:text, score:[st.score[H.abbr], st.score[A.abbr]]}; for(var k in flags) p[k]=flags[k]; plays.push(p); if(drive) drive.plays++; return p; }
+    function newDrive(){ drive={team:st.pos.abbr, start:st.ball, startClock:st.clock, startQ:st.qtr, plays:0, result:''}; drives.push(drive); }
+    function endDrive(res){ if(drive){ drive.result=res; drive.yds=drive.start-st.ball; drive.endQ=st.qtr; drive.endClock=st.clock; } drive=null; }
+    function tick(s){ st.clock-=s; }
+    function lateTrail(){ var off=st.pos, d=st.score[off.abbr]-st.score[other(off).abbr]; return {d:d, hurry:(st.qtr===2||st.qtr>=4)&&st.clock<=150&&(st.qtr===2||d<=0), late:st.qtr>=4&&st.clock<=300}; }
+    function change(ball){ st.pos=other(st.pos); st.ball=ball; st.down=1; st.togo=Math.min(10,ball); }
+    function kickoff(kickTeam){
+      st.pos=other(kickTeam); var r=rnd(), ball=75;
+      if(r<.6) ball=75; else if(r<.995){ ball=clamp(75+Math.round((rnd()-.45)*22),55,92); } else { ball=0; }
+      if(ball===0){ st.score[st.pos.abbr]+=6; log(st.pos.abbr+' kickoff return TOUCHDOWN!', {key:1, td:1, big:1}); pat(st.pos); kickoff(st.pos); return; }
+      st.ball=ball; st.down=1; st.togo=10; newDrive();
+    }
+    function pat(team){
+      var ld=lateTrail(); var diff=st.score[team.abbr]-st.score[other(team).abbr];
+      var go2 = st.qtr>=4 && st.clock<480 && (diff===-1||diff===-5||diff===-2||diff===-10);
+      if(go2){ var ok=rnd()<.48; if(ok) st.score[team.abbr]+=2; log(team.abbr+' two-point try '+(ok?'is GOOD':'fails'), {key:1}); }
+      else { var m=rnd()<.94; if(m) st.score[team.abbr]+=1; else log(team.abbr+' extra point is no good', {key:1}); }
+    }
+    function score(pts, label, flags){ st.score[st.pos.abbr]+=pts; flags=flags||{}; flags.key=1; return flags; }
+    function endQuarterCheck(){
+      if(st.clock>0) return false;
+      if(st.qtr===2){ log('End of first half', {key:1, marker:1}); st.qtr=3; st.clock=900; endDrive('Half'); kickoff(other(st.half2Kick)); return true; }
+      if(st.qtr===1||st.qtr===3){ st.clock=0; log('End of quarter '+st.qtr, {marker:1}); st.qtr++; st.clock=900; return false; }
+      if(st.qtr===4){
+        endDrive('End of game');
+        if(st.score[H.abbr]===st.score[A.abbr] && !o.noOT){ log('Overtime', {key:1, marker:1}); st.qtr=5; st.clock=600; st.ot=true; st.otPoss=0; kickoff(rnd()<.5?H:A); return true; }
+        st.over=true; return true;
+      }
+      if(st.qtr===5){ if(o.playoff && st.score[H.abbr]===st.score[A.abbr]){ log('End of overtime period, still tied', {key:1, marker:1}); st.clock=600; st.otPoss=Math.max(st.otPoss,2); return false; } endDrive('End of game'); st.over=true; return true; }
+      return false;
+    }
+    function quality(off, def, kind){ // EPA/play above league for this matchup
+      var h = o.neutral ? 0 : (off===H ? K.hfa : -K.hfa);
+      return h + (kind==='pass' ? (off.offPass + def.defPass - L.league_epa.pass) : (off.offRun + def.defRun - L.league_epa.run));
+    }
+    function pickTarget(team){ var tg=team.names.tg, tot=0, i; for(i=0;i<tg.length;i++) tot+=tg[i].w; var r=rnd()*tot; for(i=0;i<tg.length;i++){ r-=tg[i].w; if(r<=0) return tg[i].tag; } return tg[0].tag; }
+    function pickRusher(team){ var rb=team.names.rb, tot=0, i; for(i=0;i<rb.length;i++) tot+=rb[i].w; var r=rnd()*tot; for(i=0;i<rb.length;i++){ r-=rb[i].w; if(r<=0) return rb[i].tag; } return rb[0].tag; }
+    function pickPassRusher(def){ var p=def.names.rush||[]; if(!p.length) return def.abbr+' defense'; var tot=0,i; for(i=0;i<p.length;i++) tot+=p[i].w; var r=rnd()*tot; for(i=0;i<p.length;i++){ r-=p[i].w; if(r<=0) return p[i].tag; } return p[0].tag; }
+    function pickDB(def){ var p=def.names.cover||[]; if(!p.length||rnd()<.5) return def.abbr+' defense'; return p[Math.floor(rnd()*p.length)].tag; }
+
+    function td(team){ endDrive('Touchdown'); pat(team); if(checkOTEnd(team,6)) return; kickoff(team); }
+    function checkOTEnd(team,pts){ if(!st.ot) return false; st.otPoss++; if(pts>=6 && st.otPoss===1){ st.over=true; return true; } if(st.otPoss>=2 && st.score[H.abbr]!==st.score[A.abbr]){ st.over=true; return true; } return false; }
+    function turnover(newBall, res){ endDrive(res); if(st.ot){ st.otPoss++; if(st.otPoss>=2 && st.score[H.abbr]!==st.score[A.abbr]){ st.over=true; return; } } change(newBall); newDrive(); }
+
+    kickoff(other(st.pos));
+    while(!st.over && n<playsCap){
+      if(endQuarterCheck()){ if(st.over) break; continue; }
+      var off=st.pos, def=other(off), lt=lateTrail();
+      // kneel
+      if(st.qtr>=4 && st.clock<=120 && lt.d>0 && st.down<=3 && st.clock <= (4-st.down)*40){ log(S(off,off.names.qb).who+' kneels', {}); tick(40); st.down++; if(st.clock<=0){ endDrive('End of game'); st.over = st.qtr===4 && st.score[H.abbr]!==st.score[A.abbr]; if(!st.over){ st.clock=0; } continue;} continue; }
+      if(st.down===4){
+        var dist=st.ball+17, z=Math.floor(st.ball/10)*10, b=bucket(st.togo), go=(L.go4[z+b]||0);
+        if(lt.late && lt.d<0) go = lt.d>=-3 && dist<=50 ? 0 : (st.togo<=8 ? .9 : .6);
+        if(lt.hurry && st.qtr===2) go = 0;
+        if(st.ot && st.otPoss===1) { var need=st.score[def.abbr]-st.score[off.abbr]; if(need>3) go=1; }
+        if(rnd()>=go){
+          if(dist<=57 && (dist<=50 || rnd()<.6)){
+            var fgk=Math.min(60,Math.floor(dist/5)*5), pm=L.fg[fgk.toFixed(1)]||L.fg[String(fgk)+'.0']||.4, made=rnd()<pm; tick(5);
+            if(made){ st.score[off.abbr]+=3; log(off.abbr+' '+dist+'-yard field goal is GOOD', {key:1, fg:1}); endDrive('Field goal'); if(checkOTEnd(off,3)) break; kickoff(off); }
+            else { log(off.abbr+' '+dist+'-yard field goal is NO GOOD', {key:1, miss:1}); turnover(Math.min(80,100-st.ball-7>20?100-st.ball-7:80), 'Missed FG'); }
+            continue;
+          }
+          var net=Math.round(L.punt_net+(rnd()-.5)*16), nb=100-(st.ball-net); if(nb>=100||st.ball-net<=0) nb=80; tick(7);
+          log(off.abbr+' punts, '+net+' net yards', {punt:1}); turnover(clamp(nb,1,99), 'Punt'); continue;
+        }
+      }
+      var pr = st.down<4 ? (L.pass_rate[st.down+bucket(st.togo)]||.55) : (st.togo<=2?.4:.85);
+      pr = pr + (off.passRate-.58)*.8;
+      if(lt.hurry || (lt.late && lt.d<0)) pr = Math.max(pr,.85); if(st.qtr>=4 && lt.d>=8) pr *= .6;
+      var qbName=off.names.qb, hurry=lt.hurry || (lt.late && lt.d<0);
+      if(rnd()<pr){
+        var q=quality(off,def,'pass'), sk=clamp(((off.sackOff+def.sackDef)/2)*K.sack,.02,.16);
+        if(rnd()<sk){
+          var sy=Math.round(L.sack_yds+(rnd()-.5)*6), rusher=pickPassRusher(def); st.ball=Math.min(99,st.ball+sy); st.togo+=sy; S(off,qbName).sk++; S(def,rusher).dsk++;
+          var ffum=rnd()<.09;
+          if(ffum && rnd()<.55){ S(def,rusher).ff++; log(rusher+' strip-sacks '+qbName+'! '+def.abbr+' recovers', {key:1, to:1, big:1, sack:1, by:rusher, def:def.abbr}); tick(30); turnover(100-st.ball, 'Fumble'); continue; }
+          log(qbName+' sacked by '+rusher+' for -'+sy, {sack:1, by:rusher, def:def.abbr, key: def.names.mine&&def.names.mine.indexOf(rusher)>=0?1:0}); tick(hurry?20:40); st.down++;
+          if(st.ball>=100){ st.score[def.abbr]+=2; log('SAFETY', {key:1}); endDrive('Safety'); st.pos=def; kickoff(off); }
+          else if(st.down>4){ turnover(100-st.ball,'Downs'); }
+          continue;
+        }
+        var tgt=pickTarget(off); S(off,qbName).att++; S(off,tgt).tgt++;
+        var ip=clamp(L.int_rate*(1-K.int*q)*(hurry?1.25:1),.005,.08);
+        if(rnd()<ip){ var db=pickDB(def); S(off,qbName).int++; S(def,db).dint++; var ry=Math.max(0,Math.round(rnd()*25-5)), nb2=clamp(100-st.ball+Math.round(rnd()*15)+ry,1,99), six=rnd()<.035;
+          if(six){ log(qbName+' INTERCEPTED by '+db+', returned for a TOUCHDOWN', {key:1, to:1, big:1, def:def.abbr}); tick(15); endDrive('Pick-six'); st.pos=def; st.score[def.abbr]+=6; pat(def); if(checkOTEnd(def,6)) break; kickoff(def); continue; }
+          log(qbName+' pass intended for '+tgt+' INTERCEPTED by '+db, {key:1, to:1, def:def.abbr}); tick(15); turnover(nb2,'Interception'); continue; }
+        var cp=clamp(L.cmp_rate+K.cmp*q-(st.togo>12?.06:0),.4,.8);
+        if(rnd()<cp){
+          var y=Math.round(qsample(L.cmp_yds_q)*K.ymul*(1+K.yds*q)); if(st.down===3&&st.togo>8) y=Math.max(y, Math.round(st.togo*(rnd()<.45?1:.6)));
+          y=Math.min(y, st.ball); S(off,qbName).cmp++; S(off,qbName).pyds+=y; S(off,tgt).rec++; S(off,tgt).reyds+=y;
+          st.ball-=y;
+          if(st.ball<=0){ S(off,qbName).ptd++; S(off,tgt).retd++; st.score[off.abbr]+=6; log(qbName+' to '+tgt+', '+y+' yards, TOUCHDOWN', {key:1, td:1, big:y>=20?1:0, yds:y}); tick(hurry?8:10); td(off); continue; }
+          if(rnd()<L.fumble_lost_rec){ log(tgt+' catches for '+y+' but FUMBLES. '+def.abbr+' recovers', {key:1, to:1}); tick(20); turnover(100-st.ball,'Fumble'); continue; }
+          var fd=y>=st.togo; log(qbName+' to '+tgt+' for '+y+(fd?', first down':''), {big:y>=25?1:0, key:y>=25?1:0, yds:y});
+          tick(hurry?(rnd()<.5?6:14):(rnd()<.25?9:39));
+        } else { log(qbName+' pass to '+tgt+' incomplete', {}); tick(8); y=0; fd=false; st.down++; if(st.down>4){ turnover(100-st.ball,'Downs'); } continue; }
+      } else {
+        var q2=quality(off,def,'run'), rb=pickRusher(off), yy=Math.round(qsample(L.run_yds_q)*K.rmul+K.run*q2*(rnd()<.5?1:2));
+        if(st.togo<=1 && rnd()<.7) yy=Math.max(yy, rnd()<.75?1:0);
+        yy=Math.min(yy, st.ball); S(off,rb).car++; S(off,rb).ryds+=yy; st.ball-=yy;
+        if(st.ball<=0){ S(off,rb).rtd++; st.score[off.abbr]+=6; log(rb+' runs '+yy+' yards for a TOUCHDOWN', {key:1, td:1, big:yy>=20?1:0, yds:yy}); tick(6); td(off); continue; }
+        if(rnd()<L.fumble_lost_run){ log(rb+' FUMBLES after '+yy+'. '+def.abbr+' recovers', {key:1, to:1}); tick(20); turnover(100-st.ball,'Fumble'); continue; }
+        var fd2=yy>=st.togo; log(rb+(yy>=0?' runs for ':' stopped for ')+yy+(fd2?', first down':''), {big:yy>=20?1:0, key:yy>=20?1:0, yds:yy}); tick(hurry?(rnd()<.5?20:35):43);
+        y=yy; fd=fd2;
+      }
+      if(st.ball>=100){ st.score[def.abbr]+=2; log('SAFETY', {key:1}); endDrive('Safety'); st.pos=def; kickoff(off); continue; }
+      if(fd){ st.down=1; st.togo=Math.min(10, st.ball); }
+      else { st.togo-=y; st.down++; if(st.down>4){ log(off.abbr+' turned over on downs', {key:1}); turnover(100-st.ball,'Downs'); } }
+    }
+    if(drive) endDrive('End of game');
+    return {plays:plays, drives:drives, score:st.score, stats:stats, home:H.abbr, away:A.abbr};
+  }
+  return {init:init, playGame:playGame, K:K};
+})();
+if (typeof module !== 'undefined') module.exports = ENGINE;
+
+</script>
+<script>
+{
+// Best on Paper: Denver 2022. DATA (nflverse pipeline output) and ENGINE (play-by-play) are defined above this block.
+ENGINE.init(DATA.league);
+const P = DATA.players, T = DATA.teams, NM = DATA.names, DL = DATA.deadline, DB = DATA.den_base, CAP = 40;
+const STAFF = {
+  off:'New head coach from a Super Bowl-caliber passing offense: outside-zone runs, play-action, bootlegs, QB under center.',
+  def:'New coordinator: 3-4 front with two-high safeties. Edge rushers rush standing up as outside linebackers.'
+};
+const CITY = {ARI:'Arizona',ATL:'Atlanta',BAL:'Baltimore',BUF:'Buffalo',CAR:'Carolina',CHI:'Chicago',CIN:'Cincinnati',CLE:'Cleveland',DAL:'Dallas',DEN:'Denver',DET:'Detroit',GB:'Green Bay',HOU:'Houston',IND:'Indianapolis',JAX:'Jacksonville',KC:'Kansas City',LA:'LA Rams',LAC:'LA Chargers',LV:'Las Vegas',MIA:'Miami',MIN:'Minnesota',NE:'New England',NO:'New Orleans',NYG:'NY Giants',NYJ:'NY Jets',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SF:'San Francisco',TB:'Tampa Bay',TEN:'Tennessee',WAS:'Washington'};
+const SCOUT = {SEA:'Run-first offense, new starting QB',HOU:'Rebuilding roster',SF:'The league\'s best defense',LV:'Explosive passing attack',IND:'Struggling offense, sturdy front',LAC:'Strong-armed QB, high-volume passing',NYJ:'Young, ferocious defense',JAX:'Young QB breaking out (game in London)',TEN:'Bruising run game',CAR:'Shaky QB play, decent defense',BAL:'Dual-threat QB, physical defense',KC:'The league\'s best offense',ARI:'Mobile QB, leaky defense',LA:'Defending champs, aging core'};
+const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT'],South:['HOU','IND','JAX','TEN'],West:['DEN','KC','LAC','LV']},
+              NFC:{East:['DAL','NYG','PHI','WAS'],North:['CHI','DET','GB','MIN'],South:['ATL','CAR','NO','TB'],West:['ARI','LA','SEA','SF']}};
+const REAL_ORDER = {AFC:['KC','BUF','CIN','JAX','LAC','BAL','MIA','PIT','NE','NYJ','TEN','CLE','LV','DEN','IND','HOU'],NFC:['PHI','SF','MIN','TB','DAL','NYG','SEA','DET','WAS','GB','CAR','NO','ATL','LA','ARI','CHI']};
+const ROUNDS = ['Wild Card','Divisional','Conference Championship','Super Bowl'];
+
+// ---- offseason choices ----
+const QBS = [
+ {id:'lock', tag:'QB-A', who:'Age 25 · your incumbent backup', cap:1.5, cost:'No cost', picks:true, keepVets:true,
+  fit:['OK','Big arm and can move, but turnovers have followed him in every season he started.'], after:'Was sent to Seattle in the real trade. Did not play a snap in 2022.'},
+ {id:'teddy', tag:'QB-B', who:'Age 29 · your 2021 starter, now a free agent', cap:6.5, cost:'1-yr deal, ~$6.5M', picks:true, keepVets:true,
+  fit:['OK','Accurate and careful. Rarely pushes the ball downfield off play-action.'], after:'Signed with Miami as a backup. 2022: 683 yds, 4 TD, 4 INT in limited action.'},
+ {id:'baker', tag:'QB-C', who:'Age 27 · trade target, his team wants out', cap:15, cost:'Trade: a conditional 5th-round pick', picks:true, keepVets:true,
+  fit:['Strong','His best year came in this exact system: outside zone, play-action, bootlegs.'], after:'Traded to Carolina, later released and claimed by the Rams. 2022: 2,163 yds, 10 TD, 8 INT.'},
+ {id:'watson', tag:'QB-D', who:'Age 26 · trade target, sat out all of 2021', cap:10, cost:'Trade: three 1st-rounders (incl. #9) + mid picks. 5 yrs, $230M fully guaranteed', picks:false, keepVets:true,
+  fit:['Strong','Elite arm and creator on the move. Bootlegs suit him.'], flag:'Faces possible league discipline.', after:'Traded to Cleveland. Suspended 11 games. 2022: 6 games, 1,102 yds, 7 TD, 5 INT.'},
+ {id:'wilson', tag:'QB-E', who:'Age 33 · trade target, his team is listening', cap:24, cost:'Trade: #9, #40, 5th + 2023 1st & 2nd + your backup QB, starting TE and a starting DL', picks:false, keepVets:false,
+  fit:['Strong','Elite deep ball off play-action, and he ran a similar run-first scheme last year. Much of his best work comes off-script.'], after:'The real move. Signed a 5-yr, $245M extension before Week 1. 2022: 3,524 yds, 16 TD, 11 INT, 84.4 rtg.'},
+];
+const EDGES = [
+ {id:'gregory', tag:'EDGE-1', who:'Age 29 · free agent', cap:14, cost:'5 yrs, $70M', fit:['Mixed','Played hand-in-the-dirt end in a 4-3. Would convert to standing outside linebacker.'], after:'The real signing. 2022: 6 games, 2 sacks (knee injury).'},
+ {id:'reddick', tag:'EDGE-2', who:'Age 27 · free agent', cap:15, cost:'3 yrs, $45M', fit:['Strong','Breakout came once he moved to a stand-up edge role.'], after:'Signed with Philadelphia. 2022: 16 sacks, Pro Bowl, played in the Super Bowl.'},
+ {id:'von', tag:'EDGE-3', who:'Age 33 · free agent, just won a title', cap:20, cost:'6 yrs, $120M', fit:['Strong','Career 3-4 outside linebacker. Your new coordinator coached him last year.'], after:'Signed with Buffalo. 2022: 8 sacks in 11 games before tearing his ACL.'},
+ {id:'zadarius', tag:'EDGE-4', who:'Age 29 · free agent, coming off back surgery', cap:14, cost:'3 yrs, $42M', fit:['Strong','Stand-up 3-4 outside linebacker his whole career.'], after:'Signed with Minnesota. 2022: 10 sacks, Pro Bowl.'},
+ {id:'chandler', tag:'EDGE-5', who:'Age 32 · free agent', cap:17, cost:'3 yrs, $51M', fit:['Strong','Long-time 3-4 outside linebacker.'], after:'Signed with Las Vegas. 2022: 4.5 sacks.'},
+ {id:'none', tag:'PASS', who:'Keep the cap space', cap:0, cost:'No signing', fit:null, after:''},
+];
+const DRAFT = [
+ {id:'gw', tag:'WR-1', pos:'WR', lab:'WR', college:[['2020','43 rec','723 yds','6 TD'],['2021','70 rec','1,058 yds','12 TD']], fit:['Strong','Separates on every route. Plays outside or in the slot.'], after:'Went #10 to the Jets. 2022: 83 rec, 1,103 yds, Offensive Rookie of the Year.'},
+ {id:'olave', tag:'WR-2', pos:'WR', lab:'WR', college:[['2020','50 rec','729 yds','7 TD'],['2021','65 rec','936 yds','13 TD']], fit:['Strong','Polished route runner and a deep threat off play-action.'], after:'Went #11 to New Orleans. 2022: 72 rec, 1,042 yds.'},
+ {id:'jw', tag:'WR-3', pos:'WR', lab:'WR', note:'Torn ACL in January', college:[['2020','9 rec','154 yds','2 TD'],['2021','79 rec','1,572 yds','15 TD']], fit:['Strong','Game-breaking speed, once healthy. Expected back around Week 13.'], after:'Went #12 to Detroit. Missed most of 2022 recovering: 1 catch.'},
+ {id:'cross', tag:'OT-1', pos:'RT', lab:'RT', college:[['2021','Starting LT · pass-heavy offense']], fit:['OK','Polished pass protector. Run blocking in a zone scheme needs work.'], after:'Taken at #9 by Seattle, with the pick from the real trade. Started as a rookie.'},
+ {id:'lloyd', tag:'LB-1', pos:'ILB', lab:'LB', college:[['2021','111 tkl','7.0 sk','4 INT']], fit:['Strong','Three-down inside linebacker who can cover and blitz.'], after:'Went #27 to Jacksonville. 2022: 108 tackles, 3 INT as a rookie starter.'},
+ {id:'ham', tag:'S-1', pos:'S', lab:'S', college:[['2021','3 INT in 7 games (knee)']], fit:['Strong','Rangy safety who fits a two-high shell.'], after:'Went #14 to Baltimore. 2022: 57 tackles, 2 sacks as a rookie.'},
+ {id:'davis', tag:'DT-1', pos:'DL', lab:'DT', college:[['2021','32 tkl','2.0 sk']], fit:['Strong','Classic 3-4 nose tackle. Two-down player early.'], after:'Went #13 to Philadelphia. Played 8 games as a rookie (ankle).'},
+];
+// trade deadline (after Week 8). Costs are the real prices paid (or reported asking price for Cooks).
+const TARGETS = [
+ {id:'cmc', tag:'RB-T1', pos:'RB', who:'Age 26 · all-purpose back on a rebuilding team', cost:'2023 2nd, 3rd and 4th + a 2024 5th', need:[2,3,4], fit:['Strong','Ideal outside-zone runner and a true receiving threat out of the backfield.'], kind:'rb', after:'Traded to San Francisco (Oct. 20).'},
+ {id:'hunt', tag:'RB-T2', pos:'RB', who:'Age 27 · veteran back who asked for a trade', cost:'2023 4th (estimated)', need:[4], fit:['OK','Tough inside runner and a capable receiver. Not much burst left.'], kind:'rb', after:'Cleveland kept him through the deadline.'},
+ {id:'jwilson', tag:'RB-T3', pos:'RB', who:'Age 26 · productive fill-in starter on a contender', cost:'2023 5th', need:[5], fit:['Strong','Grew up in this exact outside-zone system.'], kind:'rb', after:'Traded to Miami for a 5th.'},
+ {id:'hines', tag:'RB-T4', pos:'RB', who:'Age 25 · third-down back and return man', cost:'2023 6th + a backup RB', need:[6], fit:['OK','Pass-catching specialist. Not an early-down runner.'], kind:'rb', after:'Traded to Buffalo for RB Zack Moss and a 6th.'},
+ {id:'djmoore', tag:'WR-T1', pos:'WR', who:'Age 25 · No. 1 receiver on a rebuilding team', cost:'A 1st-round pick (reported asking price)', need:[1], fit:['Strong','Yards-after-catch monster who wins at every level.'], kind:'wr', after:'Carolina kept him through the deadline.'},
+ {id:'cooks', tag:'WR-T2', pos:'WR', who:'Age 29 · veteran route runner on a losing team', cost:'2023 2nd (reported asking price)', need:[2], fit:['Strong','Precise route runner with speed. Thrives off play-action.'], kind:'wr', after:'Houston kept him through the deadline.'},
+ {id:'claypool', tag:'WR-T3', pos:'WR', who:'Age 24 · big-bodied outside receiver', cost:'Early 2023 2nd', need:[2], fit:['OK','Contested-catch receiver. Not much separation, but a red-zone target.'], kind:'wr', after:'Traded to Chicago for an early 2nd-round pick.'},
+ {id:'emoore', tag:'WR-T4', pos:'WR', who:'Age 22 · second-year receiver who asked out', cost:'2023 3rd (estimated)', need:[3], fit:['OK','Quick slot receiver. Unhappy with his role.'], kind:'wr', after:'The Jets kept him through the deadline.'},
+ {id:'toney', tag:'WR-T5', pos:'WR', who:'Age 23 · gadget playmaker, injury-prone', cost:'2023 3rd + 6th', need:[3,6], fit:['OK','Motion and screen weapon. Has barely stayed on the field.'], kind:'wr', after:'Traded to Kansas City and won the Super Bowl there.'},
+ {id:'hock', tag:'TE-T1', pos:'TE', who:'Age 25 · former top-10 pick, playmaking tight end', cost:'2023 2nd + 2024 3rd (late picks come back)', need:[2,3], fit:['OK','Reliable target who wins over the middle. Average blocker for a zone scheme.'], kind:'te', after:'Traded to Minnesota on deadline day.'},
+ {id:'gesicki', tag:'TE-T2', pos:'TE', who:'Age 27 · receiving tight end playing on the franchise tag', cost:'2023 4th (estimated)', need:[4], fit:['Mixed','Big slot receiver. Rarely blocks, which hurts in a zone-run offense.'], kind:'te', after:'Miami kept him through the deadline.'},
+ {id:'roquan', tag:'LB-T1', pos:'LB', who:'Age 25 · tackling machine in a contract year', cost:'2023 2nd + 5th + a backup linebacker', need:[2,5], fit:['Strong','Sideline-to-sideline inside linebacker. Fits any front.'], kind:'lb', after:'Traded to Baltimore, then signed a 5-yr extension.'},
+ {id:'burns', tag:'EDGE-T1', pos:'EDGE', who:'Age 24 · Pro Bowl pass rusher on a rookie contract', cost:'Two 1st-round picks (reported offers)', need:[1,1], fit:['Strong','Explosive edge who can rush standing up.'], kind:'edge', after:'Carolina turned down the offers and kept him.'},
+ {id:'quinn', tag:'EDGE-T2', pos:'EDGE', who:'Age 32 · veteran pass rusher, last year\'s sack leader on his team', cost:'2023 4th', need:[4], fit:['OK','Has played stand-up edge before. Mostly a hand-down end lately.'], kind:'edge', after:'Traded to Philadelphia for a 4th.'},
+];
+const by = (arr,id) => arr.find(x=>x.id===id);
+const seasons = id => (P[id].seasons||[]);
+const f1 = v => Math.round(v).toLocaleString();
+
+// ---- player value model (EPA per play adjustments to Denver's real 2022 units) ----
+function wavg(rows, key, w){ let s=0,n=0; rows.forEach(r=>{ if(r[key]!=null){ s+=r[key]*r[w]; n+=r[w]; } }); return n?s/n:0; }
+function qbPaperEPA(id){ const r=seasons(id).filter(s=>s.yr<=2021&&s.att>=100).slice(-2).map(s=>({e:s.epa_db,n:s.att+s.sk})); return wavg(r,'e','n'); }
+function qbRealEPA(id){ const r22=seasons(id).find(s=>s.yr===2022), prev=(qbPaperEPA(id)-0.05)*0.5; if(!r22) return prev; const n=r22.att+r22.sk; return (r22.epa_db*n + prev*Math.max(0,250-n))/Math.max(n,250); }
+const BACKUP_EPA = -0.12, WILSON_REAL = qbRealEPA('wilson');
+const CAL = {off:-0.08, def:-0.022};           // Denver-only residual (coaching etc.), held constant in every build
+const HEALTHY = {pass:0.012, run:0.01, def:-0.004}; // everyone starts healthy, unlike the real 2022 team
+function edgePaperRate(id){ if(id==='none') return 0; const r=seasons(id).filter(s=>s.yr<=2021&&s.g>=8).slice(-2); return r.reduce((a,s)=>a+s.sk,0)/Math.max(1,r.reduce((a,s)=>a+s.g,0)); }
+function edgeRealRate(id){ if(id==='none') return 0; const r=seasons(id).find(s=>s.yr===2022); return r? r.sk/r.g : 0; }
+const realHad = (id,w) => P[id].weeks2022.includes(Math.min(w,18));
+const shrink = (v,n,prior,k) => v==null ? prior : (v*n + prior*k)/(n+k);
+function tgtRate(id, kind){ const s=kind==='real'?DL[id].second:DL[id].first; if(!s) return {re:0, tg:0, ru:0, car:0, sk:0}; return {re:s.re_epa, tg:s.tgt/s.g, ru:s.ru_epa, car:s.car/s.g, sk:s.sk/s.g, n:s.tgt, nc:s.car, g:s.g}; }
+const FITE = {Strong:0.012, OK:0, Mixed:-0.01, Poor:-0.02};
+const CHUBB_FIRST = DL.chubb.first.sk/DL.chubb.first.g;
+
+// labels used in-game for players you chose (names stay hidden until the reveal)
+function labels(ch, dl){
+  const d=ch.pick?by(DRAFT,ch.pick):null, t=dl&&dl.buy?by(TARGETS,dl.buy):null;
+  return {qb:P[ch.qb].name, edge: ch.edge!=='none'?P[ch.edge].name:null, rook: d?P[d.id].name:null, trade: t?DL[t.id].name:null};
+}
+// Denver key players who can get hurt. effect is applied while out.
+function denKeys(ch, dl){
+  const q=by(QBS,ch.qb), L=labels(ch,dl), k=[
+    {k:'QB', name:L.qb, pos:'QB', rate:.03},
+    {k:'Javonte Williams', pos:'RB', rate:.045}, {k:'Courtland Sutton', pos:'WR', rate:.035}, {k:'Jerry Jeudy', pos:'WR', rate:.035}, {k:'Tim Patrick', pos:'WR', rate:.035},
+    {k: q.keepVets?'Noah Fant':'Greg Dulcich', pos:'TE', rate:.035}, {k:'Garett Bolles', pos:'OL', rate:.03},
+    {k:'Bradley Chubb', pos:'EDGE', rate:.035}, {k:"Dre'Mont Jones", pos:'DL', rate:.03}, {k:'Pat Surtain II', pos:'CB', rate:.03}, {k:'Justin Simmons', pos:'S', rate:.025}];
+  if(L.edge) k.push({k:'EDGE', name:L.edge, pos:'EDGE', rate:.035});
+  if(L.rook) k.push({k:'ROOK', name:L.rook, pos:L.rook, rate:.035});
+  if(L.trade) k.push({k:'TRADE', name:L.trade, pos:by(TARGETS,dl.buy).pos, rate: ['toney','hines'].includes(dl.buy)?.06:.035});
+  return k;
+}
+const HURT = {QB:['shoulder','ankle','concussion','thumb','knee'],RB:['hamstring','ankle','knee','shoulder'],WR:['hamstring','ankle','knee','concussion'],TE:['ankle','knee','concussion'],OL:['knee','ankle','back'],EDGE:['knee','hamstring','shoulder','pectoral'],DL:['knee','ankle','shoulder'],CB:['hamstring','groin','ankle'],S:['hamstring','concussion','shoulder'],LB:['hamstring','knee','ankle'],RT:['knee','ankle','back'],DT:['knee','ankle']};
+function rollDuration(){ const r=Math.random(); if(r<.45) return 1; if(r<.75) return 2+Math.floor(Math.random()*2); if(r<.9) return 4+Math.floor(Math.random()*3); return 99; }
+function out(inj, key, i){ return !!(inj && inj[key] && inj[key].back>i); }
+
+function denverTeam(i, kind, ctx){
+  const ch=ctx.ch, dl=ctx.dl||{}, inj=kind==='real'?ctx.inj:null, real=kind==='real';
+  const w = i<17 ? DATA.schedule[i].week : 18, base=T.DEN, q=by(QBS,ch.qb), e=by(EDGES,ch.edge), d=ch.pick?by(DRAFT,ch.pick):null, L=labels(ch,dl);
+  const t={abbr:'DEN', offPass:base.off_pass+CAL.off+HEALTHY.pass, offRun:base.off_run+HEALTHY.run, defPass:base.def_pass+CAL.def+HEALTHY.def, defRun:base.def_run+CAL.def, passRate:base.pass_rate, sackOff:base.sack_rate_off, sackDef:base.sack_rate_def};
+  // QB
+  const suspended = real && ch.qb==='watson' && w<13, qbOut = suspended || out(inj,'QB',i);
+  const denActual = realHad('wilson',w) ? WILSON_REAL : BACKUP_EPA;
+  const mine = real ? (qbOut ? BACKUP_EPA : qbRealEPA(ch.qb)) : qbPaperEPA(ch.qb);
+  t.offPass += 0.85*(mine - (real ? denActual : WILSON_REAL));
+  // edges: swap the real weekly sack production for yours
+  const sack = (delta) => { t.defPass -= 0.03*delta; t.sackDef += 0.028*delta; };
+  const gregReal = real ? (realHad('gregory',w)?edgeRealRate('gregory'):0) : edgePaperRate('gregory');
+  const edgeIn = ch.edge!=='none' && !out(inj,'EDGE',i);
+  sack((edgeIn ? (real?edgeRealRate(ch.edge):edgePaperRate(ch.edge)) : 0) - gregReal);
+  const chubbHere = (w<=8 || (ctx.dlDone && !dl.sell)) && !out(inj,'Bradley Chubb',i);
+  const chubbMine = chubbHere ? (w<=8 ? CHUBB_FIRST : (real ? shrink(DL.chubb.second.sk/DL.chubb.second.g, DL.chubb.second.g, .45, 4) : CHUBB_FIRST)) : 0;
+  sack(chubbMine - (w<=8 ? CHUBB_FIRST : 0));
+  // other starters (real season only: injuries)
+  if(out(inj,'Javonte Williams',i)) t.offRun -= 0.012;
+  ['Courtland Sutton','Jerry Jeudy'].forEach(n=>{ if(out(inj,n,i)) t.offPass -= 0.012; });
+  if(out(inj,'Tim Patrick',i)) t.offPass -= 0.006;
+  if(out(inj,q.keepVets?'Noah Fant':'Greg Dulcich',i)) t.offPass -= 0.006;
+  if(out(inj,'Garett Bolles',i)){ t.offPass -= 0.008; t.sackOff += 0.008; }
+  if(out(inj,"Dre'Mont Jones",i)) sack(-0.4);
+  if(out(inj,'Pat Surtain II',i)) t.defPass += 0.012;
+  if(out(inj,'Justin Simmons',i)) t.defPass += 0.01;
+  if(q.keepVets){ t.offPass+=0.01; t.defPass-=0.006; t.defRun-=0.006; }
+  // rookie
+  let rookIn=false, rookShare=0;
+  if(d){
+    const nfl=P[d.id].nfl2022; rookIn = !(d.id==='jw' && w<13) && !out(inj,'ROOK',i);
+    if(rookIn){
+      if(d.pos==='WR'){ const share=real? (nfl.tgt/nfl.g)/33 : .2, ept= real? shrink(nfl.epa_t,nfl.tgt,-0.05,30) : .15; t.offPass += 0.5*share*(ept+0.10); rookShare=real?(nfl.tgt/nfl.g):6.6; }
+      if(d.id==='lloyd'){ t.defRun-=0.02; t.defPass-=0.01; }
+      if(d.id==='ham'){ t.defPass-= real?0.012:0.015; }
+      if(d.id==='davis'){ t.defRun-= real?0.012:0.015; }
+      if(d.id==='cross'){ t.offRun+= real?0.01:0.012; t.sackOff-= real?0.006:0.008; }
+    }
+  }
+  // deadline acquisition (plays Week 10 on)
+  const tr = ctx.dlDone && dl.buy ? by(TARGETS,dl.buy) : null, trIn = tr && w>=10 && !out(inj,'TRADE',i);
+  let trShare=0, trCar=0;
+  if(trIn){
+    const r=tgtRate(tr.id, kind), first=DL[tr.id].first, y21=DL[tr.id].y2021;
+    if(tr.kind==='rb'){ const ru=shrink(r.ru, r.nc||0, 0, 60), re=shrink(r.re, r.n||0, 0, 25); trCar=Math.max(12,r.car); t.offRun += 0.8*(trCar/DB.team_car_g)*(ru-DB.rb_ru_epa); trShare=r.tg; t.offPass += 0.5*(r.tg/DB.team_tgt_g)*(re-DB.rb_re_epa); }
+    if(tr.kind==='te'||tr.kind==='wr'){ const re=shrink(r.re, r.n||0, 0, 30); trShare=Math.max(3,r.tg); t.offPass += 0.5*(trShare/DB.team_tgt_g)*(re-(tr.kind==='te'?DB.te_re_epa:DB.wr3_re_epa)); }
+    if(tr.kind==='lb'){ t.defRun-=0.018; t.defPass-=0.008; }
+    if(tr.kind==='edge'){ const rate = real ? shrink(r.sk, r.g||0, .3, 3) : ((first.sk + (y21?y21.sk:0)) / (first.g + (y21?y21.g:0))); sack(rate); }
+  }
+  if(!real){ t.offPass += FITE[q.fit[0]]; if(e.fit) t.defPass -= FITE[e.fit[0]]; if(d) t.offPass += ({High:0.008,Low:-0.006}[needsFor({qb:ch.qb==='wilson'?'wilson':null,edge:null})[d.pos]]||0); if(tr) t.offPass += FITE[tr.fit[0]]*0.5; }
+  // names
+  const te = q.keepVets?'Noah Fant':'Greg Dulcich';
+  const tg=[['Courtland Sutton',109],['Jerry Jeudy',100],['Tim Patrick',62],[te,55],['Latavius Murray',30],['KJ Hamler',22],['Javonte Williams',28]].filter(([n])=>!out(inj,n,i)).map(([tag,w])=>({tag,w}));
+  if(d&&d.pos==='WR'&&rookIn) tg.push({tag:L.rook,w:rookShare*17*0.8});
+  if(trIn && trShare) tg.push({tag:L.trade, w:trShare*17});
+  const rb=[['Javonte Williams',150],['Latavius Murray',110],['Melvin Gordon',60]].filter(([n])=>!out(inj,n,i)).map(([tag,w])=>({tag,w}));
+  if(trIn && tr.kind==='rb') rb.unshift({tag:L.trade, w:trCar*17*1.1});
+  const rush=[["Dre'Mont Jones",6.5],['Baron Browning',5],['DeShawn Williams',4.5],['D.J. Jones',3],['Jonathon Cooper',2.5]].filter(([n])=>!out(inj,n,i)).map(([tag,w])=>({tag,w}));
+  if(chubbHere) rush.push({tag:'Bradley Chubb', w:chubbMine*17});
+  if(q.keepVets) rush.push({tag:'Shelby Harris', w:4});
+  if(edgeIn) rush.push({tag:L.edge, w:Math.max(1,(real?edgeRealRate(ch.edge):edgePaperRate(ch.edge))*17)});
+  if(d && rookIn && ['lloyd','davis','ham'].includes(d.id)) rush.push({tag:L.rook, w:1.5});
+  if(trIn && (tr.kind==='edge'||tr.kind==='lb')) rush.push({tag:L.trade, w:tr.kind==='edge'?5:3});
+  const cover=['Pat Surtain II','Justin Simmons','Kareem Jackson','Alex Singleton',"K'Waun Williams"].filter(n=>!out(inj,n,i)).map(tag=>({tag}));
+  if(d && rookIn && ['ham','lloyd'].includes(d.id)) cover.push({tag:L.rook},{tag:L.rook});
+  if(trIn && tr.kind==='lb') cover.push({tag:L.trade});
+  t.names={qb: qbOut ? 'Brett Rypien' : L.qb, rb, tg, rush, cover};
+  t.qbIn=!qbOut; t.suspended=suspended; t.edgeIn=edgeIn; t.rookIn=rookIn; t.trIn=!!trIn; t.L=L;
+  return t;
+}
+const OPP_QB_OUT = .06;
+function oppTeam(ab, qbOut, excl){
+  const t=T[ab], n=NM[ab], ok=x=>!excl||!excl.has(x.n);
+  const qbs=n.qb.filter(ok);
+  const o={abbr:ab, offPass:t.off_pass-(qbOut?0.10:0), offRun:t.off_run, defPass:t.def_pass, defRun:t.def_run, passRate:t.pass_rate, sackOff:t.sack_rate_off, sackDef:t.sack_rate_def};
+  o.names={qb: qbOut ? ((qbs[1]&&qbs[1].n)||ab+' backup QB') : ((qbs[0]&&qbs[0].n)||ab+' QB'),
+    rb: n.rb.filter(ok).slice(0,2).map(x=>({tag:x.n,w:x.v})), tg: n.rec.filter(ok).map(x=>({tag:x.n,w:x.v})),
+    rush: n.rush.filter(ok).map(x=>({tag:x.n,w:Math.max(.5,x.v)})), cover: n.cover.filter(ok).map(x=>({tag:x.n}))};
+  if(!o.names.rb.length) o.names.rb=[{tag:ab+' RB',w:1}]; if(!o.names.tg.length) o.names.tg=[{tag:ab+' WR',w:1}];
+  return o;
+}
+function hiddenNames(ch, dl){ const s=new Set([P[ch.qb].name]); if(by(QBS,ch.qb).keepVets) ['Noah Fant','Shelby Harris','Drew Lock'].forEach(n=>s.add(n)); if(ch.edge!=='none') s.add(P[ch.edge].name); if(ch.pick) s.add(P[ch.pick].name); if(dl&&dl.buy) s.add(DL[dl.buy].name); return s; }
+
+// ---- standings & playoffs ----
+const BASE_REC = (()=>{ const r={}; Object.keys(T).forEach(t=>r[t]={w:0,l:0,t:0,pf:0,pa:0}); DATA.games.forEach(([wk,h,a,hs,as])=>{ if(h==='DEN'||a==='DEN') return; add(r,h,hs,as); add(r,a,as,hs); }); return r; })();
+function add(r,t,f,a){ r[t].pf+=f; r[t].pa+=a; if(f>a) r[t].w++; else if(f<a) r[t].l++; else r[t].t++; }
+function standings(denGames){ const r=JSON.parse(JSON.stringify(BASE_REC)); denGames.forEach(g=>{ add(r,'DEN',g.a,g.b); add(r,g.opp,g.b,g.a); }); return r; }
+const pct = x => (x.w + x.t*.5)/(x.w+x.l+x.t);
+function seeds(conf, r){
+  const key=t=>[pct(r[t]), r[t].pf-r[t].pa, -REAL_ORDER[conf].indexOf(t)];
+  const cmp=(a,b)=>{ const A=key(a),B=key(b); for(let i=0;i<3;i++) if(A[i]!==B[i]) return B[i]-A[i]; return 0; };
+  const winners=Object.values(DIVS[conf]).map(d=>[...d].sort(cmp)[0]).sort(cmp);
+  const rest=Object.values(DIVS[conf]).flat().filter(t=>!winners.includes(t)).sort(cmp);
+  return winners.concat(rest.slice(0,3));
+}
+function divOf(t){ for(const c in DIVS) for(const d in DIVS[c]) if(DIVS[c][d].includes(t)) return c+' '+d; }
+
+// ---- state ----
+const S = {step:0, qb:null, edge:null, pick:null, mode:null, speed:'key', baseline:null, sea:null};
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; }catch(e){}
+const $ = s => document.querySelector(s);
+const capUsed = () => (S.qb?by(QBS,S.qb).cap:0) + (S.edge?by(EDGES,S.edge).cap:0);
+const hasPick = () => S.qb ? by(QBS,S.qb).picks : true;
+const ch = () => ({qb:S.qb, edge:S.edge, pick:S.pick});
+function needsFor(st){
+  const n={QB:'Critical',EDGE:'High',RT:'High',ILB:'Medium',CB:'Medium',S:'Low',WR:'Low',TE:'Low',DL:'Low'};
+  if(st.qb){ n.QB='Filled'; if(st.qb==='wilson'){ n.TE='High'; n.DL='Medium'; } }
+  if(st.edge && st.edge!=='none') n.EDGE='Filled';
+  return n;
+}
+const NEEDWHY={QB:'Last year\'s starter is a free agent',EDGE:'Top returning edge had 5 sacks',RT:'Aging, short-term starter at right tackle',ILB:'Both 2021 starters lost to injury',CB:'Two veteran corners leaving in free agency',S:'Two starters, one aging',WR:'Three starters back',TE:'Starter in place',DL:'Starters in place'};
+function needsBoard(compact){
+  const n=needsFor(S), order=['Critical','High','Medium','Low','Filled'];
+  const keys=Object.keys(n).sort((a,b)=>order.indexOf(n[a])-order.indexOf(n[b])).filter(k=>!compact||n[k]!=='Low');
+  const why=k=> n[k]==='Filled'?'Addressed this offseason':((k==='TE'||k==='DL')&&S.qb==='wilson'?'Starter traded away':NEEDWHY[k]);
+  return `<div class="box"><b>Team needs</b><table style="margin-top:6px">${keys.map(k=>`<tr><td><b>${k}</b> <span class="muted" style="font-size:13px">${why(k)}</span></td><td class="r"><span class="need n-${n[k]}">${n[k]}</span></td></tr>`).join('')}</table></div>`;
+}
+function histRows(o){
+  const id=o.id, k=P[id]&&P[id].kind;
+  if(k==='qb'){ const rows=seasons(id).filter(s=>s.yr<=2021&&s.yr>=2019).map(s=>[s.yr,s.g+' G',f1(s.yds)+' yds',s.td+' TD',s.int+' INT',s.rtg]);
+    if(id==='watson') rows.push(['2021','—','Did not play','','','']); return [['Year','','Pass','','','Rtg']].concat(rows); }
+  if(k==='edge'){ const ss=seasons(id), rows=[]; for(let y=2018;y<=2021;y++){ const s=ss.find(x=>x.yr===y); rows.push(s?[y,s.g+' G',s.sk+' sk',s.qbh+' QB hits',s.tfl+' TFL']:[y,'—','Did not play','','']); } return [['Year','','Sacks','Hits','TFL']].concat(rows); }
+  if(k==='rookie'){ const c=P[id].combine||{}; const comb=[c.ht?c.ht.replace('-',"'")+'"':'', c.wt?c.wt+' lb':'', c.forty?'40: '+c.forty:'', c.vertical?'Vert: '+c.vertical+'"':''].filter(Boolean);
+    return [['College','','','']].concat(o.college).concat([['Combine'].concat(comb.length?comb.slice(0,3):['Did not test'])]); }
+  return [['','Roll with the edge rushers you have']];
+}
+function tradeRows(o){
+  const f=DL[o.id].first, y=DL[o.id].y2021, row=(lab,s)=>{ if(!s) return [lab,'Did not play','','']; if(o.kind==='rb') return [lab,s.g+' G',`${s.car} car, ${f1(s.ruyds)} yds`,`${s.rec} rec, ${s.reyds} yds`];
+    if(o.kind==='te'||o.kind==='wr') return [lab,s.g+' G',`${s.rec} rec`,`${f1(s.reyds)} yds, ${s.retd} TD`]; return [lab,s.g+' G',`${s.tkl} tkl`,`${s.sk} sk${s.int?', '+s.int+' INT':''}`]; };
+  return [['Season','','',''], row('2021',y), row('2022 so far',f)];
+}
+function histTable(h){ return `<table class="hist-t">${h.map((r,i)=>`<tr class="${i===0?'hh':''}">${r.map((c,j)=>`<td class="${j?'r':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`; }
+function fitLine(f){ return f?`<div class="fit"><span class="badge b-${f[0]}">${f[0]} fit</span> ${f[1]}</div>`:''; }
+function who(o){ if(o.who) return o.who; const c=P[o.id].combine||{}; return `${c.pos||o.pos} · ${c.school||''}${o.note?' · '+o.note:''}`; }
+
+// ---------- OFFSEASON SCREENS ----------
+function render(){
+  const app=$('#app'), labelsTop=['The job','Quarterback','Pass rush','Pick #9','Review','Season'];
+  $('#stepLbl').textContent = `${Math.min(S.step,5)}/5 · ${labelsTop[S.step]}`;
+  if(S.mode!=='watch') window.scrollTo(0,0);
+  if(S.step===0) return intro(app);
+  if(S.step===1) return pickStep(app,'Find your quarterback','Last year\'s starter is a free agent. Every option is real. Names stay hidden until the end.',QBS,'qb');
+  if(S.step===2) return pickStep(app,'Fix the edge','Your best pass rusher was traded mid-2021, and the new defense needs two stand-up edge rushers.',EDGES,'edge');
+  if(S.step===3){
+    if(!hasPick()){ app.innerHTML=`<h1>No first-rounder</h1><p>Your QB trade sent the #9 overall pick away. You'll sit out round one.</p>${needsBoard(true)}${nav(true)}`; return bindNav(); }
+    return pickStep(app,'You\'re on the clock at #9','Real prospects from the 2022 class. Match talent to what this roster needs.',DRAFT,'pick');
+  }
+  if(S.step===4) return review(app);
+  return season(app);
+}
+function intro(app){
+  app.innerHTML = `
+  <div class="step">Denver · 2022 offseason</div>
+  <h1>You're the new GM. Build a winner.</h1>
+  <p>Last season ended at 7–10, fourth in the AFC West. The head coach is gone and the quarterback room is empty.</p>
+  <div class="box kv"><div><b>7–10</b><small>2021 record</small></div><div><b>335</b><small>Pts for</small></div><div><b>322</b><small>Pts against</small></div></div>
+  <div class="box"><b>Your new staff</b><p class="note" style="margin:6px 0 4px"><b>Offense.</b> ${STAFF.off}</p><p class="note" style="margin:0"><b>Defense.</b> ${STAFF.def}</p></div>
+  ${needsBoard(false)}
+  <p class="muted">Three offseason calls: quarterback, pass rusher, and the #9 pick. Then play 2022 snap by snap, with a trade deadline at the bye, injuries along the way, and the playoffs if you get there.</p>
+  <div class="bar"><span class="cap">Cap room <b>~$${CAP}M</b></span><button id="next">Start</button></div>`;
+  $('#next').onclick=()=>{S.step=1;render();};
+}
+function cardsHTML(list, sel, opts){
+  opts=opts||{}; const n=needsFor(S);
+  return `<div class="cards">${list.map(o=>{
+    const over=opts.over?opts.over(o):false, need=o.pos&&!opts.trade?n[o.pos]||'Low':null;
+    return `<div class="card ${sel===o.id?'sel':''} ${over?'off':''}" data-id="${o.id}" tabindex="0" role="button">
+      <div class="top"><span class="tag">${o.tag}</span><span class="cost">${o.cap?'$'+o.cap+'M cap':''}${need?`<span class="need n-${need}">Need: ${need}</span>`:''}</span></div>
+      <div class="who">${who(o)}</div>
+      <div class="stats">${histTable(opts.trade?tradeRows(o):histRows(o))}</div>
+      ${fitLine(o.fit)}
+      ${o.cost?`<div class="note"><b>Cost:</b> ${o.cost}</div>`:''}
+      ${o.flag?`<div class="warn">${o.flag}</div>`:''}
+      ${over?`<div class="warn">${opts.overMsg||'Not enough cap room'}</div>`:''}
+    </div>`}).join('')}</div>`;
+}
+function bindCards(app, onPick){ app.querySelectorAll('.card[data-id]').forEach(c=>{ const go=()=>{ if(c.classList.contains('off'))return; const y=window.scrollY; onPick(c.dataset.id); window.scrollTo(0,y); }; c.onclick=go; c.onkeydown=ev=>{ if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); go(); } }; }); }
+function pickStep(app,title,sub,list,key){
+  const capLeft = CAP - capUsed() + (S[key]&&by(list,S[key]).cap ? by(list,S[key]).cap : 0);
+  const ctx = key==='qb' ? `<div class="box note" style="margin-top:0"><b>Scheme:</b> ${STAFF.off}</div>` : key==='edge' ? `<div class="box note" style="margin-top:0"><b>Scheme:</b> ${STAFF.def}</div>` : needsBoard(true);
+  app.innerHTML = `<h1>${title}</h1><p class="muted">${sub}</p>${ctx}${cardsHTML(list,S[key],{over:o=>(o.cap||0)>capLeft+1e-9})}${nav(!!S[key])}`;
+  bindCards(app, id=>{ S[key]=id; if(key==='qb'&&!hasPick())S.pick=null; render(); });
+  bindNav();
+}
+function nav(ok){ return `<div class="bar"><button class="ghost" id="back">Back</button><span class="cap">Cap left <b>$${(CAP-capUsed()).toFixed(1)}M</b></span><button id="next" ${ok?'':'disabled'}>Next</button></div>`; }
+function bindNav(){ $('#back').onclick=()=>{S.step--;render();}; $('#next').onclick=()=>{S.step++;render();}; }
+function review(app){
+  const q=by(QBS,S.qb), e=by(EDGES,S.edge), d=S.pick?by(DRAFT,S.pick):null;
+  app.innerHTML = `<h1>Your offseason</h1>
+  <div class="box"><table>
+   <tr><td>Quarterback</td><td class="r">${q.tag} · ${q.fit[0]} fit</td></tr>
+   <tr><td>Pass rusher</td><td class="r">${e.tag}${e.fit?' · '+e.fit[0]+' fit':''}</td></tr>
+   <tr><td>Pick #9</td><td class="r">${d?d.tag+' · '+d.pos:'Traded away'}</td></tr>
+   <tr><td>Kept your TE and DL starters</td><td class="r">${q.keepVets?'Yes':'No'}</td></tr>
+   <tr><td>Cap left</td><td class="r">$${(CAP-capUsed()).toFixed(1)}M</td></tr>
+  </table></div>
+  <p class="muted">Once you lock it in, there's no going back. You'll find out who you got.</p>
+  <div class="bar"><button class="ghost" id="back">Back</button><button id="lock">Lock it in</button></div>`;
+  $('#back').onclick=()=>{S.step--;render();};
+  $('#lock').onclick=()=>{ newSeason(); S.step=5; S.mode='signed'; render(); };
+}
+
+function signed(app){
+  const q=by(QBS,S.qb), e=by(EDGES,S.edge), d=S.pick?by(DRAFT,S.pick):null, last=id=>seasons(id).filter(s=>s.yr<=2021).slice(-1)[0];
+  const ql=last(S.qb)||seasons(S.qb).filter(s=>s.yr<=2020).slice(-1)[0], el=e.id!=='none'?seasons(e.id).filter(s=>s.yr<=2021&&s.g>0).slice(-1)[0]:null, c=d?P[d.id].combine||{}:null;
+  const row=(lab,tag,name,line,how)=>`<div class="card"><div class="top"><span class="tag">${lab}</span><span class="cost">${tag}</span></div><div class="name big2">${name}</div><div class="note">${line}</div><div class="note muted">${how}</div></div>`;
+  app.innerHTML=`<div class="step">Denver · 2022 offseason</div><h1>Here's who you got.</h1>
+  <p class="muted">Your moves are final. From here on everyone plays under his real name.</p>
+  <div class="cards reveal">
+   ${row('Quarterback', q.tag, P[S.qb].name, ql?`${ql.yr}: ${f1(ql.yds)} yds, ${ql.td} TD, ${ql.int} INT, ${ql.rtg} rtg`:'', q.cost)}
+   ${e.id!=='none'?row('Pass rusher', e.tag, P[S.edge].name, el?`${el.yr}: ${el.sk} sacks, ${el.qbh} QB hits in ${el.g} games`:'', 'Signed: '+e.cost):`<div class="card"><div class="top"><span class="tag">Pass rusher</span></div><div class="note">No signing. $${(CAP-capUsed()).toFixed(1)}M of cap room left.</div></div>`}
+   ${d?row('Pick #9', d.tag, P[d.id].name, `${d.pos} · ${c.school||''}${c.forty?' · 40: '+c.forty:''}`, 'Drafted 9th overall'):''}
+  </div>
+  ${q.keepVets?'<p class="note">You also kept Drew Lock, Noah Fant and Shelby Harris, who went to Seattle in the real trade.</p>':'<p class="note">Drew Lock, Noah Fant and Shelby Harris went to Seattle in the trade.</p>'}
+  <div class="bar"><button class="ghost" id="full">Sim full season</button><button id="wk">Play week by week</button></div>`;
+  $('#full').onclick=()=>{ S.sea.auto=true; advance(); };
+  $('#wk').onclick=()=>{ S.mode='weekly'; render(); };
+}
+
+// ---------- SEASON ENGINE ----------
+function newSeason(){
+  const picks={1:1,2:1,3:1,4:1,5:1,6:1,7:1};
+  if(S.qb==='wilson'){ picks[1]=0; picks[2]=0; } if(S.qb==='watson'){ picks[1]=0; picks[4]=0; }
+  S.sea={i:0, games:[], inj:{}, injLog:[], dl:{done:false,buy:null,sell:false}, dlSel:null, sellSel:false, picks, oppOut:DATA.schedule.map(()=>Math.random()<OPP_QB_OUT), po:null, auto:false};
+  S.mode='weekly'; S.dist=null;
+}
+function ctxNow(){ const s=S.sea; return {ch:ch(), dl:s.dl, dlDone:s.dl.done, inj:s.inj}; }
+function rollInjuries(i, g){
+  const s=S.sea, keys=denKeys(ch(), s.dl), w=i<17?DATA.schedule[i].week:18, news=[];
+  keys.forEach(k=>{
+    if(out(s.inj,k.k,i)) return;
+    if(k.k==='QB' && S.qb==='watson' && w<13) return;
+    if(k.k==='ROOK' && S.pick==='jw' && w<13) return;
+    if(k.k==='TRADE' && w<10) return;
+    if(k.k==='Bradley Chubb' && w>8 && s.dl.sell) return;
+    if(Math.random()<k.rate){ const dur=rollDuration(), what=HURT[k.pos]?HURT[k.pos][Math.floor(Math.random()*HURT[k.pos].length)]:'knee';
+      s.inj[k.k]={back:i+1+dur, what:dur===99?(['ACL','Achilles','broken leg','torn pectoral'][Math.floor(Math.random()*4)]):what, name:k.name||k.k, dur, from:i};
+      news.push(s.inj[k.k]); s.injLog.push({i, ...s.inj[k.k]}); }
+  });
+  // drop a note into the play-by-play where it happened
+  news.forEach(n=>{ const pl=g.plays, at=Math.floor(pl.length*(.15+Math.random()*.7)), ref=pl[at]||pl[pl.length-1];
+    pl.splice(at,0,{...ref, text:`${n.name} is down with a ${n.what} injury and heads to the locker room`, key:1, inj:1, td:0, to:0, big:0, fg:0, miss:0, sack:0, marker:0}); });
+  return news;
+}
+function playOne(){
+  const s=S.sea, i=s.i, sc=DATA.schedule[i], ctx=ctxNow();
+  const D=denverTeam(i,'real',ctx), O=oppTeam(sc.opp, s.oppOut[i], hiddenNames(ch(),s.dl));
+  const g = sc.home ? ENGINE.playGame(D,O) : ENGINE.playGame(O,D);
+  const x = boxFrom(i, g, D, O); x.injuries = rollInjuries(i, g); x.oppQbOut = s.oppOut[i] ? O.names.qb : null;
+  s.games.push(x); s.i++; return x;
+}
+function advance(){ // play until something needs the user
+  const s=S.sea;
+  while(s.i<17){ if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); } playOne(); }
+  if(!s.po) startPlayoffs();
+  if(s.po.denAlive && s.po.round<4){ playPlayoffRound(true); return advance(); }
+  S.mode='done'; render();
+}
+function startPlayoffs(){
+  const s=S.sea, r=standings(s.games), afc=seeds('AFC',r), nfc=seeds('NFC',r);
+  s.rec=r; s.po={afc, nfc, round:0, denSeed: afc.indexOf('DEN')+1, denAlive: afc.includes('DEN'), results:[], denGames:[], alive:{AFC:afc.slice(), NFC:nfc.slice()}, champ:null};
+}
+function matchups(po){
+  const rd=po.round, ms=[];
+  if(rd===3){ ms.push({h:po.alive.AFC[0], a:po.alive.NFC[0], neutral:true}); return ms; }
+  for(const c of ['AFC','NFC']){
+    const al=po.alive[c], seedOf=t=>po[c.toLowerCase()].indexOf(t)+1, sorted=[...al].sort((a,b)=>seedOf(a)-seedOf(b));
+    if(rd===0) [[2,7],[3,6],[4,5]].forEach(([x,y])=>ms.push({h:po[c.toLowerCase()][x-1], a:po[c.toLowerCase()][y-1], c}));
+    if(rd===1){ ms.push({h:sorted[0], a:sorted[3], c}); ms.push({h:sorted[1], a:sorted[2], c}); }
+    if(rd===2) ms.push({h:sorted[0], a:sorted[1], c});
+  }
+  return ms;
+}
+function playoffTeam(ab){ return ab==='DEN' ? denverTeam(17+S.sea.po.round,'real',ctxNow()) : oppTeam(ab, Math.random()<OPP_QB_OUT, hiddenNames(ch(),S.sea.dl)); }
+function playPlayoffRound(instantDen, denGameOverride){
+  const s=S.sea, po=s.po, ms=matchups(po), res=[];
+  ms.forEach(m=>{
+    let g;
+    if((m.h==='DEN'||m.a==='DEN') && denGameOverride) g=denGameOverride;
+    else { const H=playoffTeam(m.h), A=playoffTeam(m.a); g=ENGINE.playGame(H,A,{playoff:true, neutral:!!m.neutral}); }
+    const hs=g.score[m.h], as=g.score[m.a], win=hs>as?m.h:m.a, lose=win===m.h?m.a:m.h;
+    res.push({...m, hs, as, win});
+    if(m.c) po.alive[m.c]=po.alive[m.c].filter(t=>t!==lose); else po.champ=win;
+    if(m.h==='DEN'||m.a==='DEN'){ const x=boxFrom(-1, g, null, null, m); x.round=ROUNDS[po.round]; po.denGames.push(x); rollInjuries(17+po.round, g); if(win!=='DEN') po.denAlive=false; }
+  });
+  po.results.push({round:ROUNDS[po.round], games:res});
+  if(po.round===3) po.denAlive=false;
+  po.round++;
+  if(po.round===1 && po.denSeed===1 && po.denAlive){ /* bye handled by matchups */ }
+}
+function denNextPlayoff(){ const po=S.sea.po; if(!po||!po.denAlive||po.round>3) return null; return matchups(po).find(m=>m.h==='DEN'||m.a==='DEN')||null; }
+
+// ---------- BOX SCORES ----------
+function boxFrom(i, g, Dt, Ot, pm){
+  const home=g.home==='DEN', O=home?g.away:g.home, st=g.stats, L=labels(ch(),S.sea.dl);
+  const sum=(team,f)=>Object.values(st).filter(s=>s.team===team).reduce((a,s)=>a+s[f],0);
+  const qbs=Object.values(st).filter(s=>s.team==='DEN'&&s.att+s.sk>0).sort((a,b)=>b.att-a.att);
+  const qb=qbs[0]||{who:'QB',cmp:0,att:0,pyds:0,ptd:0,int:0,sk:0};
+  const x={i, a:g.score.DEN, b:g.score[O], opp:O, home, game:g, pm,
+    qb:{who:qb.who, cmp:qb.cmp, att:qb.att, yds:qb.pyds, td:qb.ptd, int:qb.int, sk:qb.sk},
+    rush:{att:sum('DEN','car'), yds:sum('DEN','ryds'), td:sum('DEN','rtd')}, sacks:sum(O,'sk'), oppPass:sum(O,'pyds'), oppRush:sum(O,'ryds'),
+    takeaways:sum(O,'int')+g.plays.filter(p=>p.to&&p.def==='DEN'&&!/INTERCEPTED/.test(p.text)).length,
+    giveaways:qb.int+g.plays.filter(p=>p.to&&p.def===O&&!/INTERCEPTED/.test(p.text)).length};
+  const pick=k=>st['DEN|'+k];
+  if(L.edge){ const es=pick(L.edge); x.edge={sk:es?es.dsk:0, in: Dt?Dt.edgeIn:true}; }
+  if(L.rook){ const rs=pick(L.rook), d=by(DRAFT,S.pick); x.rook = Dt&&!Dt.rookIn ? {out:true} : d.pos==='WR'?{rec:rs?rs.rec:0,yds:rs?rs.reyds:0,td:rs?rs.retd:0}: d.id==='cross'?{ol:true}:{sk:rs?rs.dsk:0,int:rs?rs.dint:0}; }
+  if(L.trade && (!Dt||Dt.trIn)){ const ts=pick(L.trade); x.trade = ts ? {car:ts.car,ryds:ts.ryds,rec:ts.rec,reyds:ts.reyds,td:ts.rtd+ts.retd,sk:ts.dsk,int:ts.dint} : {car:0,ryds:0,rec:0,reyds:0,td:0,sk:0,int:0}; }
+  x.notes=narrate(x);
+  return x;
+}
+function narrate(x){
+  const g=x.game, plays=[], good=[], bad=[];
+  g.plays.filter(p=>p.key&&!p.marker&&(p.td||p.to||p.big||p.miss||p.inj)).forEach(p=>{ if(plays.length<5) plays.push(`<span class="muted mono">${p.clock}</span> ${p.text}`); });
+  if(x.rush.yds>=140) good.push(`Ground game: ${x.rush.yds} rushing yards`);
+  if(x.qb.yds>=260&&x.qb.int===0) good.push(`${x.qb.who} was sharp: ${x.qb.yds} yds, no picks`);
+  if(x.sacks>=4) good.push(`Pass rush lived in the backfield: ${x.sacks} sacks`);
+  if(x.b<=13) good.push(`Defense held them to ${x.b}`);
+  if(x.takeaways>=2) good.push(`${x.takeaways} takeaways`);
+  if(x.giveaways>=2) bad.push(`${x.giveaways} turnovers`);
+  if(x.rush.yds<80) bad.push(`Run game stalled: ${x.rush.yds} yds`);
+  if(x.qb.yds<170) bad.push(`Passing offense sputtered: ${x.qb.yds} yds`);
+  if(x.qb.sk>=4) bad.push(`${x.qb.who} sacked ${x.qb.sk} times`);
+  if(x.b>=30) bad.push(`Defense gave up ${x.b}`);
+  if(x.oppPass>=300) bad.push(`Torched through the air: ${x.oppPass} yds allowed`);
+  return {good:good.slice(0,2), bad:bad.slice(0,2), plays};
+}
+function rookLine(r){ if(!r) return ''; if(r.out) return 'Did not play';
+  if('rec' in r) return `${r.rec} rec, ${r.yds} yds${r.td?`, ${r.td} TD`:''}`; if(r.ol) return 'Started at right tackle';
+  const bits=[]; if(r.sk) bits.push(r.sk+(r.sk===1?' sack':' sacks')); if(r.int) bits.push(r.int+' INT'); return bits.join(', ')||'Quiet game'; }
+function tradeLine(t, kind){ if(!t) return 'Not active'; if(kind==='rb') return `${t.car} car, ${t.ryds} yds · ${t.rec} rec, ${t.reyds} yds${t.td?` · ${t.td} TD`:''}`;
+  if(kind==='te'||kind==='wr') return `${t.rec} rec, ${t.reyds} yds${t.td?`, ${t.td} TD`:''}`; return [t.sk?t.sk+' sk':'', t.int?t.int+' INT':''].filter(Boolean).join(', ')||'Quiet game'; }
+const gameTitle = x => x.pm ? `${x.pm.c?'':''}${ROUNDS[S.sea.po.results.length-1]||x.round} · ${x.home?'vs':'@'} ${CITY[x.opp]}` : `Wk ${DATA.schedule[x.i].week} · ${x.home?'vs':'@'} ${CITY[x.opp]}`;
+function gameCard(x,open){
+  const w=x.a>x.b, L=labels(ch(),S.sea.dl), n=x.notes, sc=x.i>=0?DATA.schedule[x.i]:null, title = x.round ? `${x.round} · ${x.home?'vs':(x.pm&&x.pm.neutral?'vs':'@')} ${CITY[x.opp]}` : `Wk ${sc.week} · ${x.home?'vs':'@'} ${CITY[x.opp]}`;
+  const injLine = (x.injuries&&x.injuries.length) ? x.injuries.map(j=>`${j.name}: ${j.what}, ${j.dur===99?'out for the season':`out ${j.dur} week${j.dur>1?'s':''}`}`).join(' · ') : '';
+  return `<div class="box"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+    <b>${title}</b><span class="mono"><span class="${w?'W':'L'}">${w?'W':'L'}</span> ${x.a}–${x.b}</span></div>
+    ${open?`<div class="muted note" style="margin-top:2px">${sc?`Scouting: ${SCOUT[x.opp]||''}`:''}${x.oppQbOut?` · Their starting QB was out; ${x.oppQbOut} started`:''}</div>
+    ${n.plays.length?`<div class="sec">Big plays</div><ul>${n.plays.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+    ${n.good.length?`<div class="sec good">What worked</div><ul>${n.good.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+    ${n.bad.length?`<div class="sec bad">What didn't</div><ul>${n.bad.map(p=>`<li>${p}</li>`).join('')}</ul>`:''}
+    ${injLine?`<div class="sec bad">Injuries</div><div class="note" style="margin-top:2px">${injLine}</div>`:''}
+    <div class="sec">Box score</div><table>
+     <tr><td>${x.qb.who}</td><td class="r">${x.qb.cmp}/${x.qb.att}, ${x.qb.yds} yds, ${x.qb.td} TD, ${x.qb.int} INT</td></tr>
+     <tr><td>Team rushing</td><td class="r">${x.rush.att} att, ${x.rush.yds} yds${x.rush.td?`, ${x.rush.td} TD`:''}</td></tr>
+     <tr><td>Defense</td><td class="r">${x.sacks} sack${x.sacks===1?'':'s'}, ${x.oppPass+x.oppRush} yds allowed</td></tr>
+     ${x.edge?`<tr><td>${L.edge}</td><td class="r">${x.edge.in?x.edge.sk+(x.edge.sk===1?' sack':' sacks'):'Out (injury)'}</td></tr>`:''}
+     ${x.rook?`<tr><td>${L.rook} (rookie)</td><td class="r">${rookLine(x.rook)}</td></tr>`:''}
+     ${x.trade?`<tr><td>${L.trade}</td><td class="r">${tradeLine(x.trade, by(TARGETS,S.sea.dl.buy).kind)}</td></tr>`:''}
+     ${sc?`<tr><td class="muted">What really happened</td><td class="r muted">${sc.den>sc.opp_pts?'W':'L'} ${sc.den}–${sc.opp_pts}</td></tr>`:''}</table>`
+    :`<div class="muted note" style="margin-top:2px">${[...n.good.slice(0,1),...n.bad.slice(0,1),injLine].filter(Boolean).join(' · ')||'&nbsp;'}</div>`}</div>`;
+}
+function recStr(games){ const w=games.filter(x=>x.a>x.b).length, t=games.filter(x=>x.a===x.b).length; return `${w}–${games.length-w-t}${t?'–'+t:''}`; }
+function injuryReport(){ const s=S.sea, cur=Object.values(s.inj).filter(j=>j.back>s.i); const lines=cur.map(j=>`<tr><td>${j.name}</td><td class="r">${j.what} · ${j.back>=90?'season':`back ${j.back-s.i===1?'next week':'in '+(j.back-s.i)+' wks'}`}</td></tr>`);
+  if(S.qb==='watson' && s.i<17 && DATA.schedule[s.i].week<13) lines.unshift(`<tr><td>QB</td><td class="r">suspended · back Week 13</td></tr>`);
+  if(S.pick==='jw' && s.i<17 && DATA.schedule[s.i].week<13) lines.push(`<tr><td>${labels(ch(),s.dl).rook} (rookie)</td><td class="r">ACL recovery · back Week 13</td></tr>`);
+  return lines.length?`<div class="box"><b>Injury report</b><table style="margin-top:6px">${lines.join('')}</table></div>`:''; }
+
+// ---------- LIVE PLAY-BY-PLAY ----------
+const SPEEDS = {key:{label:'Key plays',ms:350}, all:{label:'Every play',ms:110}, final:{label:'Final',ms:0}};
+let timer=null;
+const BALL_SVG = id => `<svg id="${id}" class="poss" viewBox="0 0 24 16" aria-label="has the ball"><ellipse cx="12" cy="8" rx="11" ry="7" fill="#8a4b22"/><path d="M5 8h14" stroke="#fff" stroke-width="1.2"/><path d="M9 6v4M11 6v4M13 6v4M15 6v4" stroke="#fff" stroke-width="1"/></svg>`;
+function watch(app){
+  const W=S.watch, g=W.game, denHome=g.home==='DEN', opp=denHome?g.away:g.home;
+  const items=g.plays;
+  app.innerHTML=`<div class="board">
+    <div class="sb"><div class="tm"><span>DEN</span>${BALL_SVG('icD')}<b id="sD">0</b></div><div class="mid"><div id="clk" class="mono">Q1 15:00</div><div id="dd" class="mono muted">Kickoff</div></div><div class="tm"><b id="sO">0</b>${BALL_SVG('icO')}<span>${opp}</span></div></div>
+    <div class="field"><div id="ball" class="fb" style="left:50%"></div></div>
+    <div class="spd">${Object.entries(SPEEDS).map(([k,v])=>`<button class="seg ${S.speed===k?'on':''}" data-s="${k}">${v.label}</button>`).join('')}</div>
+  </div>
+  <h2 style="margin-top:12px">${W.title}</h2>
+  <div id="feed" class="feed"></div>
+  <div class="bar"><button class="ghost" id="skip">Skip to final</button><span class="cap" id="prog"></span></div>`;
+  const feed=$('#feed'); let k=0;
+  const show=p=>{ $('#sD').textContent=p.score[denHome?0:1]; $('#sO').textContent=p.score[denHome?1:0];
+    $('#clk').textContent=p.clock; $('#dd').textContent=p.marker?'':`${p.pos} ball · ${['','1st','2nd','3rd','4th'][p.down]||''} & ${p.togo}`;
+    const ballX = p.pos==='DEN' ? (100-p.ball) : p.ball; $('#ball').style.left=Math.max(2,Math.min(98,ballX))+'%';
+    $('#icD').classList.toggle('on', !p.marker && p.pos==='DEN'); $('#icO').classList.toggle('on', !p.marker && p.pos!=='DEN'); };
+  const line=(html,cls)=>{ const el=document.createElement('div'); el.className='pl '+(cls||''); el.innerHTML=html; feed.prepend(el); };
+  const sc=p=>`${p.score[denHome?0:1]}–${p.score[denHome?1:0]}`;
+  const fmt=p=>[`<span class="mono muted">${p.clock}</span> ${p.text}${p.td||p.fg?` <b class="mono">DEN ${sc(p)}</b>`:''}`, (p.td?'td ':'')+(p.to||p.inj?'to ':'')+(p.marker?'mk ':'')+(p.pos==='DEN'?'us':'them')];
+  const driveLine=d=>[`${d.team} drive: ${d.plays} play${d.plays===1?'':'s'}, ${d.yds||0} yds → <b>${d.result}</b>`, 'drv '+(d.team==='DEN'?'us':'them')];
+  function finish(){ clearTimeout(timer); timer=null; const cb=W.done; S.watch=null; cb(); }
+  function step(){
+    const sp=S.speed; if(sp==='final') return finish();
+    while(k<items.length){
+      const p=items[k], nx=items[k+1]; k++;
+      const showIt = sp==='all' || p.key || p.marker;
+      if(showIt){ const [h,c]=fmt(p); line(h,c); }
+      show(nx&&!nx.marker&&!nx.inj?nx:p);
+      const ended = p.d>=0 && !p.inj && (!nx || (nx.d!==p.d && !nx.inj) || (nx.inj && items[k+1] && items[k+1].d!==p.d)), dv=ended?g.drives[p.d]:null;
+      if(dv && !dv.shown){ dv.shown=1; const [h,c]=driveLine(dv); line(h,c); }
+      $('#prog').textContent=`${Math.round(k/items.length*100)}%`;
+      if(showIt||dv){ timer=setTimeout(step, SPEEDS[sp].ms); return; }
+    }
+    line(`<b>Final: DEN ${sc(items[items.length-1])}</b>`,'mk'); timer=setTimeout(finish, 1200);
+  }
+  app.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{ S.speed=b.dataset.s; try{localStorage.setItem('bop_speed',S.speed);}catch(e){} app.querySelectorAll('.seg').forEach(x=>x.classList.toggle('on',x===b)); clearTimeout(timer); step(); });
+  $('#skip').onclick=finish;
+  step();
+}
+
+// ---------- SEASON SCREENS ----------
+function season(app){
+  if(S.mode==='watch') return watch(app);
+  if(S.mode==='signed') return signed(app);
+  if(S.mode==='deadline') return deadline(app);
+  if(S.mode==='playoffs') return playoffScreen(app);
+  if(S.mode==='done') return summary(app);
+  return weekly(app);
+}
+function weekly(app){
+  const s=S.sea, n=s.games.length, x=s.games[n-1], nextG=DATA.schedule[s.i];
+  app.innerHTML=`<div class="step">Denver · 2022 season</div><h1>${n?`Week ${DATA.schedule[x.i].week}: ${recStr(s.games)}`:'Kickoff'}</h1>
+   ${n?gameCard(x,true):'<p class="muted">Seventeen games, simulated snap by snap against each real 2022 opponent. Everyone starts healthy; injuries happen as you go. The trade deadline hits at the Week 9 bye. Use Key plays for a quick watch, Every play for the full log, or Final to jump to the score.</p>'}
+   ${s.dealNote?`<div class="box deal"><b>Deadline deal.</b> ${s.dealNote}</div>`:''}
+   ${injuryReport()}
+   ${s.i<17?`<div class="box note"><b>Next up:</b> Wk ${nextG.week} ${nextG.home?'vs':'@'} ${CITY[nextG.opp]}. ${SCOUT[nextG.opp]}.${s.oppOut[s.i]?` <b>Their starting QB is out this week.</b>`:''}</div>`:''}
+   ${n>1?`<h2>Earlier</h2>${s.games.slice(0,n-1).reverse().map(g=>gameCard(g,false)).join('')}`:''}
+   <div class="bar">${s.i<17?`<div class="skip"><select id="skipTo" aria-label="Skip ahead">${skipOptions()}</select><button class="ghost" id="skipGo">Skip</button></div>`:''}<button id="nx">${s.i<17?(s.i===8&&!s.dl.done?'Go to trade deadline':(n?'Play next game':'Play week 1')):'See the final standings'}</button></div>`;
+  $('#nx').onclick=()=>{
+    if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); }
+    if(s.i<17){ const x=playOne(); S.watch={game:x.game, title:gameTitle(x), done:()=>{ S.mode='weekly'; render(); }}; S.mode='watch'; return render(); }
+    if(!s.po) startPlayoffs(); S.mode='playoffs'; render();
+  };
+  if(s.i<17) $('#skipGo').onclick=()=>skipTo($('#skipTo').value);
+}
+function skipOptions(){
+  const s=S.sea, o=[];
+  if(!(s.i===8 && !s.dl.done)) o.push(['next','Next game']);
+  if(s.i<8 && !s.dl.done) o.push(['deadline','Trade deadline']);
+  o.push(['end','End of regular season'],['all','Through the playoffs (if you make it)']);
+  return o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+}
+function skipTo(v){
+  const s=S.sea;
+  if(v==='all'){ s.auto=true; return advance(); }
+  const target = v==='deadline'?8 : v==='end'?17 : v==='next'?s.i+1 : +v;
+  s.pendingSkip = target;
+  while(s.i<target){ if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); } playOne(); }
+  s.pendingSkip = null;
+  if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); }
+  if(s.i>=17){ if(!s.po) startPlayoffs(); S.mode='playoffs'; return render(); }
+  S.mode='weekly'; render();
+}
+function canAfford(t){ const p={...S.sea.picks}; if(S.sea.sellSel) p[1]=(p[1]||0)+1;
+  for(const r of [...t.need].sort((a,b)=>a-b)){ let got=false; for(let k=r;k>=1;k--){ if(p[k]>0){ p[k]--; got=true; break; } } if(!got) return false; } return true; }
+function deadline(app){
+  const s=S.sea, rec=recStr(s.games);
+  app.innerHTML=`<div class="step">Week 9 bye · trade deadline</div><h1>Deadline day. You're ${rec}.</h1>
+  <p class="muted">Real players who were traded or on the block at the 2022 deadline, at the prices paid or reported. Names stay hidden until the deal is done. Pick one, or stand pat. New arrivals play from Week 10.</p>
+  ${injuryReport()}
+  <div class="box"><b>Sell?</b><p class="note" style="margin:6px 0 8px">Miami is offering a 2023 1st-round pick, a 2024 4th and RB Chase Edmonds for <b>Bradley Chubb</b> (5.5 sacks in 8 games). That 1st can fund a trade below.</p>
+   <label class="chk"><input type="checkbox" id="sell" ${s.sellSel?'checked':''}> Trade Bradley Chubb to Miami</label></div>
+  <div class="box note" style="margin-bottom:0"><b>Your 2023 picks:</b> ${Object.entries(s.picks).filter(([r,v])=>v>0).map(([r])=>({1:'1st',2:'2nd',3:'3rd'}[r]||r+'th')).join(', ')}${s.sellSel?' + Miami\'s 1st':''}${S.qb==='wilson'?' (your 1st and 2nd went to Seattle)':S.qb==='watson'?' (your 1st and 4th went in the QB trade)':''}</div>
+  <div class="spd filt" style="margin-top:12px">${['All','RB','WR','TE','LB','EDGE'].map(p=>`<button class="seg ${(s.filt||'All')===p?'on':''}" data-f="${p}">${p}</button>`).join('')}</div>
+  ${cardsHTML(TARGETS.filter(t=>!s.filt||s.filt==='All'||t.pos===s.filt||t.id===s.dlSel), s.dlSel, {trade:true, over:o=>!canAfford(o), overMsg:'You don\'t have the picks for this'})}
+  <div class="bar"><button class="ghost" id="pat">${s.dlSel?'Clear pick':'Stand pat'}</button><button id="go">${s.dlSel||s.sellSel?'Make the deal':'Stand pat'}</button></div>`;
+  $('#sell').onchange=ev=>{ s.sellSel=ev.target.checked; if(s.dlSel && !canAfford(by(TARGETS,s.dlSel))) s.dlSel=null; const y=window.scrollY; render(); window.scrollTo(0,y); };
+  bindCards(app, id=>{ s.dlSel = s.dlSel===id?null:id; render(); });
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ s.filt=b.dataset.f; const y=window.scrollY; render(); window.scrollTo(0,y); });
+  $('#pat').onclick=()=>{ if(s.dlSel){ s.dlSel=null; render(); } else { finishDeadline(); } };
+  $('#go').onclick=finishDeadline;
+}
+function finishDeadline(){ const s=S.sea; s.dl={done:true, buy:s.dlSel, sell:s.sellSel}; S.dist=null;
+  const t=s.dlSel?by(TARGETS,s.dlSel):null, bits=[];
+  if(t) bits.push(`You acquired <b>${DL[t.id].name}</b> (${t.tag}, ${t.pos}) for ${t.cost.replace(/ \((estimated|reported[^)]*)\)/,'')}. He plays from Week 10.`);
+  if(s.sellSel) bits.push('Bradley Chubb is headed to Miami.');
+  s.dealNote = bits.join(' ');
+  if(s.auto) return advance();
+  if(s.pendingSkip!=null){ const t2=s.pendingSkip; s.pendingSkip=null; return skipTo(t2===17?'end':String(t2)); }
+  S.mode='weekly'; render(); }
+function playoffScreen(app){
+  const s=S.sea, po=s.po, r=s.rec, afc=po.afc, den=r.DEN, nm=denNextPlayoff();
+  const tbl = afc.map((t,i)=>`<tr class="${t==='DEN'?'me':''}"><td>${i+1}. ${CITY[t]}</td><td class="r">${r[t].w}–${r[t].l}${r[t].t?'–'+r[t].t:''}</td></tr>`).join('');
+  const last = po.results.length ? po.results[po.results.length-1] : null;
+  const lastHTML = last ? `<div class="box"><b>${last.round} results</b><table style="margin-top:6px">${last.games.map(g=>`<tr class="${g.h==='DEN'||g.a==='DEN'?'me':''}"><td>${CITY[g.a]} @ ${CITY[g.h]}${g.neutral?' (neutral)':''}</td><td class="r">${g.as}–${g.hs} · <b>${g.win}</b></td></tr>`).join('')}</table></div>` : '';
+  const denG = po.denGames.length ? gameCard(po.denGames[po.denGames.length-1], true) : '';
+  let head, btn;
+  if(!po.denSeed){ head=`<h1>${den.w}–${den.l}${den.t?'–'+den.t:''}. Out of the playoffs.</h1><p>Seven AFC teams got in. You weren't one of them.</p>`; btn='Season summary'; }
+  else if(po.denAlive && nm){ head=`<h1>${po.round===0?`You're in: the ${['','1st','2nd','3rd','4th','5th','6th','7th'][po.denSeed]} seed.`:`On to the ${ROUNDS[po.round]}.`}</h1><p>Next: ${ROUNDS[po.round]} ${nm.neutral?'vs':nm.h==='DEN'?'vs':'@'} ${CITY[nm.h==='DEN'?nm.a:nm.h]}.</p>`; btn=`Play the ${ROUNDS[po.round]}`; }
+  else if(po.denAlive && !nm){ head=`<h1>First-round bye.</h1><p>The 1 seed rests while the Wild Card round plays out.</p>`; btn='Sim the Wild Card round'; }
+  else { head = po.champ==='DEN' ? `<h1>Super Bowl champions.</h1>` : `<h1>Season over.</h1><p>Eliminated in the ${po.denGames.length?po.denGames[po.denGames.length-1].round:''}.</p>`; btn='Season summary'; }
+  app.innerHTML=`<div class="step">Denver · 2022 postseason</div>${head}${denG}${lastHTML}
+   ${po.round===0?`<div class="box"><b>AFC playoff picture</b><table style="margin-top:6px">${tbl}</table><div class="muted note">Other teams' records are their real 2022 results, adjusted for their games against you.</div></div>`:''}
+   ${po.denAlive?injuryReport():''}
+   <div class="bar"><button class="ghost" id="rest">${po.denAlive?'Sim the rest':''}</button><button id="nx">${btn}</button></div>`;
+  if(!po.denAlive){ $('#rest').style.visibility='hidden'; }
+  $('#rest').onclick=()=>{ s.auto=true; advance(); };
+  $('#nx').onclick=()=>{
+    if(!po.denAlive || po.round>3){ S.mode='done'; return render(); }
+    if(!nm){ playPlayoffRound(); return render(); }
+    const H=playoffTeam(nm.h), A=playoffTeam(nm.a), g=ENGINE.playGame(H,A,{playoff:true, neutral:!!nm.neutral});
+    S.watch={game:g, title:`${ROUNDS[po.round]} · ${nm.h==='DEN'||nm.neutral?'vs':'@'} ${CITY[nm.h==='DEN'?nm.a:nm.h]}`, done:()=>{ playPlayoffRound(false, g); S.mode='playoffs'; render(); }};
+    S.mode='watch'; render();
+  };
+}
+
+// ---------- SUMMARY + DISTRIBUTION ----------
+function totals(games){ const t={c:0,a:0,y:0,td:0,int:0,ry:0,rtd:0,esk:0,tsk:0,give:0,take:0,r:{},tr:{car:0,ryds:0,rec:0,reyds:0,td:0,sk:0,int:0}}; games.forEach(x=>{ t.c+=x.qb.cmp;t.a+=x.qb.att;t.y+=x.qb.yds;t.td+=x.qb.td;t.int+=x.qb.int;t.ry+=x.rush.yds;t.rtd+=x.rush.td;t.tsk+=x.sacks;t.give+=x.giveaways;t.take+=x.takeaways; if(x.edge)t.esk+=x.edge.sk;
+  if(x.rook&&!x.rook.out) for(const k in x.rook) if(typeof x.rook[k]==='number') t.r[k]=(t.r[k]||0)+x.rook[k]; if(x.trade) for(const k in t.tr) t.tr[k]+=x.trade[k]||0; }); return t; }
+function identity(t,pf,pa){ const s=[], w=[], g=17;
+  (t.ry/g>=130?s:t.ry/g<100?w:[]).push(`Run game: ${Math.round(t.ry/g)} yds/game`);
+  (t.y/g>=240?s:t.y/g<195?w:[]).push(`Passing: ${Math.round(t.y/g)} yds/game`);
+  (t.give<=15?s:t.give>=25?w:[]).push(`Turnovers: ${t.give} given, ${t.take} taken`);
+  (t.tsk>=48?s:t.tsk<34?w:[]).push(`Pass rush: ${t.tsk} sacks`);
+  (pa/g<=19?s:pa/g>=24?w:[]).push(`Scoring defense: ${(pa/g).toFixed(1)} pts/game`);
+  (pf/g>=23?s:pf/g<18?w:[]).push(`Scoring offense: ${(pf/g).toFixed(1)} pts/game`);
+  return {s,w}; }
+function poResult(po){ if(!po||!po.denSeed) return 'Missed the playoffs'; if(po.champ==='DEN') return 'Won the Super Bowl'; const last=po.denGames[po.denGames.length-1]; return last?`Lost in the ${last.round} (${po.denSeed} seed)`:`${po.denSeed} seed`; }
+function summary(app){
+  const s=S.sea, reg=s.games, t=totals(reg), q=by(QBS,S.qb), e=by(EDGES,S.edge), d=S.pick?by(DRAFT,S.pick):null, tr=s.dl.buy?by(TARGETS,s.dl.buy):null, L=labels(ch(),s.dl);
+  const pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), id=identity(t,pf,pa);
+  const rl = d ? (d.pos==='WR'? `${t.r.rec||0} rec, ${f1(t.r.yds||0)} yds, ${t.r.td||0} TD` : d.id==='cross'?'Started at right tackle':`${t.r.sk||0} sack${t.r.sk===1?'':'s'}, ${t.r.int||0} INT`) : '';
+  const injCount = s.injLog.length, bigInj = s.injLog.filter(j=>j.dur>=4).map(j=>`${j.name} (${j.what})`);
+  const reveal = [q,e,d,tr].filter(Boolean).filter(o=>o.id!=='none').map(o=>{
+    const nm = P[o.id]?P[o.id].name:DL[o.id].name; let after=o.after;
+    if(tr && o===tr){ const sec=DL[o.id].second; after += sec ? ` Rest of 2022 there: ${tr.kind==='rb'?`${sec.car} car, ${f1(sec.ruyds)} yds, ${sec.rec} rec, ${sec.reyds} yds`:tr.kind==='lb'||tr.kind==='edge'?`${sec.tkl} tkl, ${sec.sk} sacks`:`${sec.rec} rec, ${sec.reyds} yds, ${sec.retd} TD`} in ${sec.g} games.` : ' Barely played the rest of 2022.'; }
+    return `<div class="card"><div class="top"><span class="tag">${o.tag}</span><span class="cost">${o===q?'Quarterback':o===e?'Pass rusher':o===d?'Pick #9':'Deadline trade'}</span></div><div class="name">${nm}</div>${after?`<div class="note">${after}</div>`:''}${o.id==='lock'||o.id==='teddy'?'<div class="note muted">He barely played in 2022, so his "real" games blend that little 2022 sample with his recent seasons.</div>':''}</div>`; }).join('');
+  app.innerHTML = `
+  <div class="step">Denver · 2022 season</div>
+  <h1>Your season: ${recStr(reg)}</h1>
+  <p><b>${poResult(s.po)}.</b> ${pf} points for, ${pa} against. The real team went <b>5–12</b> (287–359), missed the playoffs and fired its head coach before the season ended.</p>
+  ${s.po&&s.po.denGames.length?`<div class="box"><b>Playoffs</b><table style="margin-top:6px">${s.po.denGames.map(x=>`<tr><td>${x.round} · ${x.home?'vs':(x.pm&&x.pm.neutral?'vs':'@')} ${CITY[x.opp]}</td><td class="r"><span class="${x.a>x.b?'W':'L'}">${x.a>x.b?'W':'L'}</span> ${x.a}–${x.b}</td></tr>`).join('')}</table></div>`:''}
+  <div class="vs">
+   <div class="box" style="text-align:left"><div class="sec good" style="margin-top:0">Strengths</div>${id.s.length?id.s.map(x=>`<div class="note" style="margin-top:4px">${x}</div>`).join(''):'<div class="note muted">Nothing stood out</div>'}</div>
+   <div class="box" style="text-align:left"><div class="sec bad" style="margin-top:0">Struggles</div>${id.w.length?id.w.map(x=>`<div class="note" style="margin-top:4px">${x}</div>`).join(''):'<div class="note muted">No glaring holes</div>'}</div>
+  </div>
+  <h2 style="margin-top:16px">Season stats</h2>
+  <div class="box"><table>
+   <tr><td>${L.qb}${S.qb==='watson'?' + backup':''}</td><td class="r">${t.c}/${t.a}, ${f1(t.y)} yds, ${t.td} TD, ${t.int} INT</td></tr>
+   <tr><td>Team rushing</td><td class="r">${f1(t.ry)} yds, ${t.rtd} TD</td></tr>
+   <tr><td>Team sacks</td><td class="r">${t.tsk}</td></tr>
+   ${L.edge?`<tr><td>${L.edge}</td><td class="r">${t.esk} sacks</td></tr>`:''}
+   ${d?`<tr><td>${L.rook} (rookie)</td><td class="r">${rl}</td></tr>`:''}
+   ${tr?`<tr><td>${L.trade} (Wk 10 on)</td><td class="r">${tradeLine(t.tr, tr.kind)}</td></tr>`:''}
+   <tr><td>Injuries</td><td class="r">${injCount}${bigInj.length?` · major: ${bigInj.slice(0,3).join(', ')}`:''}</td></tr>
+   <tr><td>Deadline</td><td class="r">${tr?tr.tag+' acquired':'Stood pat'}${s.dl.sell?' · sold Chubb':''}</td></tr>
+  </table></div>
+  <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
+  <h2>How your moves played out in real life</h2>
+  <div class="cards reveal">${reveal}</div>
+  <h2>Game by game</h2>
+  ${reg.map(x=>gameCard(x,false)).join('')}
+  <div class="bar"><button class="ghost" id="again">Replay season</button><button id="restart">New offseason</button></div>`;
+  $('#again').onclick=()=>{ newSeason(); render(); };
+  $('#restart').onclick=()=>{Object.assign(S,{step:0,qb:null,edge:null,pick:null,sea:null,mode:null});render();};
+  const c=ch(), dl=s.dl, real={qb:'wilson',edge:'gregory',pick:null};
+  const after = base => distribution('real',c,dl,NS, rd=> distribution('paper',c,dl,Math.round(NS/2), pp=> drawDist(rd,pp,base)));
+  if(S.baseline) after(S.baseline); else distribution('real',real,{done:true,buy:null,sell:true},NS, b=>{ S.baseline=b; after(b); });
+}
+// fast season for the distribution: same engine, injuries (real only), deadline move, standings, playoffs
+function fastSeason(kind, c, dl){
+  const ctx={ch:c, dl:{...dl, done:false}, dlDone:false, inj:kind==='real'?{}:null}, hid=hiddenNames(c,dl), keys=denKeys(c,dl), games=[];
+  for(let i=0;i<17;i++){
+    if(i===8){ ctx.dlDone=true; ctx.dl=dl; }
+    const sc=DATA.schedule[i], qo=Math.random()<OPP_QB_OUT, D=denverTeam(i,kind,ctx), O=oppTeam(sc.opp,qo,hid), g=sc.home?ENGINE.playGame(D,O):ENGINE.playGame(O,D);
+    games.push({a:g.score.DEN, b:g.score[sc.opp], opp:sc.opp});
+    if(ctx.inj){ const w=sc.week; keys.forEach(k=>{ if(out(ctx.inj,k.k,i)) return; if(k.k==='TRADE'&&w<10) return; if(Math.random()<k.rate){ ctx.inj[k.k]={back:i+1+rollDuration()}; } }); }
+  }
+  const r=standings(games), afc=seeds('AFC',r), seed=afc.indexOf('DEN')+1, w=games.filter(x=>x.a>x.b).length;
+  let rounds=0, champ=false;
+  if(seed){ const po={afc, nfc:seeds('NFC',r), round:0, alive:{AFC:afc.slice(), NFC:[]}};
+    const team=ab=> ab==='DEN'?denverTeam(17,kind,ctx):oppTeam(ab,false,hid);
+    let alive=true, rd=0; const al=afc.slice();
+    while(alive && rd<4){
+      let opp=null, home=true;
+      const sorted=al.slice().sort((a,b)=>afc.indexOf(a)-afc.indexOf(b));
+      if(rd===0){ if(seed===1){ rd++; for(const [x,y] of [[2,7],[3,6],[4,5]]){ const H=team(afc[x-1]),A=team(afc[y-1]),g=ENGINE.playGame(H,A,{playoff:true}); const lose=g.score[afc[x-1]]>g.score[afc[y-1]]?afc[y-1]:afc[x-1]; al.splice(al.indexOf(lose),1);} continue; }
+        const pair=[[2,7],[3,6],[4,5]].find(p=>p.includes(seed)); opp=afc[(pair[0]===seed?pair[1]:pair[0])-1]; home=pair[0]===seed;
+        for(const [x,y] of [[2,7],[3,6],[4,5]]) if(!(x===seed||y===seed)){ const g=ENGINE.playGame(team(afc[x-1]),team(afc[y-1]),{playoff:true}); const lose=g.score[afc[x-1]]>g.score[afc[y-1]]?afc[y-1]:afc[x-1]; al.splice(al.indexOf(lose),1); } }
+      else if(rd===1){ const s2=al.slice().sort((a,b)=>afc.indexOf(a)-afc.indexOf(b)); const i=s2.indexOf('DEN'); const pairs=[[0,3],[1,2]]; const p=pairs.find(p=>p.includes(i)); const oi=p[0]===i?p[1]:p[0]; opp=s2[oi]; home=i<oi;
+        const other=pairs.find(q=>q!==p); const g=ENGINE.playGame(team(s2[other[0]]),team(s2[other[1]]),{playoff:true}); const lose=g.score[s2[other[0]]]>g.score[s2[other[1]]]?s2[other[1]]:s2[other[0]]; al.splice(al.indexOf(lose),1); }
+      else if(rd===2){ opp=al.find(x=>x!=='DEN'); home=afc.indexOf('DEN')<afc.indexOf(opp); }
+      else { opp=['PHI','SF','KC','BUF','CIN','DAL'][Math.floor(Math.random()*2)]; if(opp==='DEN') opp='PHI'; home=false; }
+      const D=team('DEN'), O=oppTeam(opp,false,hid), g=home?ENGINE.playGame(D,O,{playoff:true, neutral:rd===3}):ENGINE.playGame(O,D,{playoff:true, neutral:rd===3});
+      if(g.score.DEN>g.score[opp]){ rd++; rounds=rd; al.splice(al.indexOf(opp),1); if(rd===4) champ=true; } else alive=false;
+    }
+  }
+  return {w, made:!!seed, champ};
+}
+function distribution(kind, c, dl, n, done){
+  const wins=new Array(18).fill(0); let i=0, tot=0, made=0, champ=0;
+  (function chunk(){ const end=Math.min(n,i+25); for(;i<end;i++){ const r=fastSeason(kind,c,dl); wins[r.w]++; tot+=r.w; made+=r.made; champ+=r.champ; } if(i<n) setTimeout(chunk,0); else done({wins,avg:tot/n,po:made/n,sb:champ/n}); })();
+}
+const NS=300;
+function drawDist(real,paper,base){
+  const el=$('#dist'); if(!el) return; const max=Math.max(...real.wins), diff=real.avg-base.avg, pctS=v=>Math.round(v*100)+'%';
+  el.innerHTML=`<h2>${diff>0.25?`Over ${NS} seasons, you beat history`:(diff<-0.25?`Over ${NS} seasons, history wins`:`Over ${NS} seasons, about even with history`)}</h2>
+  <div class="vs">
+    <div class="box" style="text-align:center"><div class="big">${paper.avg.toFixed(1)}</div><div class="muted">wins on paper</div></div>
+    <div class="box" style="text-align:center"><div class="big" style="color:${diff>=0?'var(--good)':'var(--bad)'}">${real.avg.toFixed(1)}</div><div class="muted">wins in reality</div></div>
+  </div>
+  <div class="box"><table>
+   <tr><td></td><td class="r">Your build</td><td class="r">Real roster</td></tr>
+   <tr><td>Average wins</td><td class="r">${real.avg.toFixed(1)}</td><td class="r">${base.avg.toFixed(1)}</td></tr>
+   <tr><td>Made the playoffs</td><td class="r">${pctS(real.po)}</td><td class="r">${pctS(base.po)}</td></tr>
+   <tr><td>Won the Super Bowl</td><td class="r">${pctS(real.sb)}</td><td class="r">${pctS(base.sb)}</td></tr>
+  </table></div>
+  <p class="note">"On paper" uses each player's stats before 2022 (and before the deadline for trade targets), plus scheme fit and team needs, with no injuries. "Reality" uses what they actually did in 2022, with injuries. The real roster is Denver's actual moves (including selling Chubb), replayed the same way.</p>
+  <div class="box"><b>Win distribution</b>
+    <div class="hist">${real.wins.map((c,w)=>`<div class="${w===5?'real':''}" style="height:${(c/max*100).toFixed(1)}%" title="${w} wins: ${(c/NS*100).toFixed(1)}%"></div>`).join('')}</div>
+    <div class="hlab">${real.wins.map((c,w)=>`<span>${w}</span>`).join('')}</div>
+    <div class="muted" style="font-size:12px;margin-top:4px">Dark bar = the real result (5 wins)</div>
+  </div>`;
+}
+render();
+}
+
+</script>
+</body>
+</html>
