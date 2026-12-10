@@ -1,7 +1,9 @@
 {
 // Best on Paper: every team, 2011-2025. Scenario files are built by pipeline/build_all.py.
 // ENGINE (play-by-play) is defined above this block.
-const ROOT = 'seasons/';
+const ONSITE = /bestonpaper\.com$/.test(location.hostname);
+const ROOT = ONSITE ? '/seasons/' : 'seasons/';
+const SELECT = /^\/selectteam\/?$/.test(location.pathname) || location.hash==='#selectteam';
 const $ = s => document.querySelector(s);
 const f1 = v => Math.round(v).toLocaleString();
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -39,19 +41,24 @@ async function home(app){
   const grid = Object.keys(DIVS).map(c=>`<div class="conf"><div class="sec">${c}</div>${Object.entries(DIVS[c]).map(([d,ts])=>`<div class="div"><div class="muted dname">${c} ${d}</div>${ts.map(t=>{ const r=teams[t]||{}; return `<button class="tbtn" data-t="${t}"><b>${city(t,y)}</b><span class="mono muted">${r.w}–${r.l}${r.t?'–'+r.t:''}</span></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   app.innerHTML = `<h1>Pick a team. Rewrite its season.</h1>
    <p class="muted">Every team from 2011 to 2025. Make its real offseason calls with the names hidden, then play the season snap by snap against what really happened.</p>
-   <a class="box featured" href="denver-2022.html"><span class="sec" style="margin:0">Featured · hand-built</span><b>Denver, 2022</b><span class="muted note">The Russell Wilson trade, with custom scouting and fit grades.</span></a>
+   <a class="box featured" href="${ONSITE?'/denver-2022':'denver-2022.html'}"><span class="sec" style="margin:0">Featured · hand-built</span><b>Denver, 2022</b><span class="muted note">The Russell Wilson trade, with custom scouting and fit grades.</span></a>
    <div class="yrs" role="tablist">${ys.map(v=>`<button class="seg ${v===y?'on':''}" data-y="${v}">${v}</button>`).join('')}</div>
    <div class="grid">${grid}</div>`;
   app.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ S.year=+b.dataset.y; render(); });
   app.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>load(S.year, b.dataset.t));
   const on=app.querySelector('.yrs .on'); if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
 }
-async function load(y, T){
+async function randomTeam(){
+  try{ if(!S.idx) S.idx = await getJSON('index.json'); const ys=Object.keys(S.idx.years); const y=+ys[Math.floor(Math.random()*ys.length)]; const ts=Object.keys(S.idx.years[y]); return load(y, ts[Math.floor(Math.random()*ts.length)], true); }
+  catch(e){ $('#app').innerHTML='<div class="box">Could not load a team. Try refreshing.</div>'; }
+}
+async function load(y, T, random){
   $('#app').innerHTML = `<div class="box">Loading ${city(T,y)} ${y}…</div>`;
   const [sea, team, league] = await Promise.all([getJSON(`${y}/season.json`), getJSON(`${y}/${T}.json`), S.league?Promise.resolve(S.league):getJSON('league.json')]);
   S.league = league; ENGINE.init({...league, league_epa: sea.league_epa});
-  S.sea=sea; S.team=team; S.T=T; S.year=y; S.choice={slots:team.slots.map(()=>null), draft:null}; S.step=0; S.view='game'; S.mode=null; S.season=null; S.baseline=null; S.calib=null;
-  buildBaseRecords(); render();
+  S.random=!!random; S.sea=sea; S.team=team; S.T=T; S.year=y; S.choice={slots:team.slots.map(()=>null), draft:null}; S.step=0; S.view='game'; S.mode=null; S.season=null; S.baseline=null; S.calib=null;
+  buildBaseRecords(); { const a=document.querySelector(`[data-nav="${SELECT?'select':'random'}"]`); if(a) a.classList.add('on'); }
+if(SELECT) render(); else randomTeam();
 }
 
 // ---- standings ----
@@ -168,10 +175,10 @@ function render(){
   return review(app);
 }
 function navBar(ok, label){ const c=capInfo(); return `<div class="bar"><button class="ghost" id="back">Back</button><span class="cap">Cap left <b>~$${c.left.toFixed(1)}M</b></span><button id="next" ${ok?'':'disabled'}>${label||'Next'}</button></div>`; }
-function bindNav(){ $('#back').onclick=()=>{ if(S.step===0){ S.view='home'; } else S.step--; render(); }; const n=$('#next'); if(n) n.onclick=()=>{ S.step++; render(); }; }
+function bindNav(){ $('#back').onclick=()=>{ if(S.step===0){ if(SELECT) S.view='home'; else return randomTeam(); } else S.step--; render(); }; const n=$('#next'); if(n) n.onclick=()=>{ S.step++; render(); }; }
 function intro(app){
   const tm=S.team, p=tm.prev||{w:0,l:0,t:0,pf:0,pa:0}, y=S.year, c=capInfo();
-  app.innerHTML=`<div class="step">${city(S.T,y)} · ${y} offseason</div><h1>You're the GM. Build a winner.</h1>
+  app.innerHTML=`<div class="step">${S.random?'Random team · ':''}${city(S.T,y)} · ${y} offseason</div><h1>${S.random?`You've got the ${y} ${city(S.T,y)} job.`:"You're the GM. Build a winner."}</h1>
    <div class="box kv"><div><b>${p.w}–${p.l}${p.t?'–'+p.t:''}</b><small>${y-1} record</small></div><div><b>${p.pf}</b><small>Pts for</small></div><div><b>${p.pa}</b><small>Pts against</small></div></div>
    <div class="box note"><b>Head coach:</b> ${esc(tm.coach||'—')}. Everything you don't change stays as it really was in ${y}.</div>
    <div class="box"><b>Your calls</b><table style="margin-top:6px">
@@ -179,7 +186,7 @@ function intro(app){
     ${tm.draft?`<tr><td>Draft</td><td class="r muted">pick #${tm.draft.pick}</td></tr>`:''}
     <tr><td>Trade deadline</td><td class="r muted">after Week ${S.sea.deadline_week}</td></tr></table></div>
    <p class="muted note">Names stay hidden until you lock in. Cap figures are estimates.</p>
-   <div class="bar"><button class="ghost" id="back">All teams</button><span class="cap">Cap room <b>~$${c.room.toFixed(1)}M</b></span><button id="next">Start</button></div>`;
+   <div class="bar"><button class="ghost" id="back">${SELECT?'All teams':'New random team'}</button><span class="cap">Cap room <b>~$${c.room.toFixed(1)}M</b></span><button id="next">Start</button></div>`;
   bindNav();
 }
 const TAGL = 'ABCDEFG';
@@ -453,9 +460,9 @@ function summary(app){
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
    <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
-   <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">Pick another team</button></div>`;
+   <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">${SELECT?'Pick another team':'Another random team'}</button></div>`;
   $('#again').onclick=()=>{ newSeason(); S.mode='weekly'; render(); };
-  $('#other').onclick=()=>{ S.view='home'; S.season=null; render(); };
+  $('#other').onclick=()=>{ S.season=null; if(SELECT){ S.view='home'; render(); } else randomTeam(); };
   const c=myChoice(), real=realChoice();
   const after=b=>distribution('real',c,NS,rd=>distribution('paper',c,Math.round(NS/2),pp=>drawDist(rd,pp,b)));
   if(S.baseline) after(S.baseline); else distribution('real',real,NS,b=>{ S.baseline=b; after(b); });

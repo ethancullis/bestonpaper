@@ -100,12 +100,16 @@ tr.me td{font-weight:700;color:var(--accent)}
 .yrs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 6px;scroll-snap-type:x mandatory}.yrs .seg{flex:0 0 auto;min-width:64px;scroll-snap-align:center}
 .featured{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:var(--ink);border-color:var(--accent)}
 .logo a{color:inherit;text-decoration:none}
+.topnav{display:flex;gap:4px}.topnav a{font:600 14px inherit;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
+.topnav a:hover{color:var(--ink)}.topnav a.on{color:var(--ink);background:var(--paper2)}
+header{align-items:center;flex-wrap:wrap;gap:6px}
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f8c72479f3549e7ba604a283511115c"}'></script>
 </head>
 <body>
 <div class="wrap">
-  <header><div class="logo">Best on <span>Paper</span></div><div class="step" id="stepLbl"></div></header>
+  <header><div class="logo"><a href="/">Best on <span>Paper</span></a></div><nav class="topnav" aria-label="Main"><a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a></nav></header>
+  <div class="step" id="stepLbl" style="margin:-8px 0 12px;min-height:1em"></div>
   <main id="app"></main>
   <div class="footer">Prototype. NFL stats, team strengths and the play model come from nflverse play-by-play data (a few sack totals differ slightly from official counts). College lines, cap figures and scheme-fit grades are hand-entered estimates. Player names stay hidden until the end. Moves not shown here (D.J. Jones, the Hackett hire, etc.) are held as they actually happened.</div>
 </div>
