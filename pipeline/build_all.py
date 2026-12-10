@@ -56,6 +56,9 @@ def roster(y):
     r['team'] = r['team'].replace(FIX)
     return r.drop_duplicates('gsis_id').set_index('gsis_id')
 
+def ordinal(n):
+    return f"{n}{'th' if 11 <= n % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
 def shrink(v, n, prior, k):
     return prior if v is None or (isinstance(v, float) and math.isnan(v)) else (v * n + prior * k) / (n + k)
 
@@ -280,6 +283,25 @@ for y in YEARS:
     json.dump(season_out, open(f'{OUT}/{y}/season.json', 'w'), separators=(',', ':'))
     index['years'][y] = {}
 
+    groups = ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']
+    def rank_table(vals):   # vals[team][grp] -> rank (1 = best)
+        out = {t: {} for t in vals}
+        for gname in groups:
+            order = sorted(vals, key=lambda t: -vals[t].get(gname, 0))
+            for i, t in enumerate(order): out[t][gname] = i + 1
+        return out
+    ret, lost_top, mid = {}, {}, {}
+    for T in units:
+        ret[T] = {gname: 0.0 for gname in groups}; lost_top[T] = {}; mid[T] = {gname: 0.0 for gname in groups}
+        for pid, pr in P1[P1.team_last == T].iterrows():
+            if pr.grp not in groups: continue
+            v = vtotal(val_prev.get(pid)) * pr.g
+            stays = pid in L.index and L.loc[pid].team_first == T
+            if stays: ret[T][pr.grp] += v
+            elif v > lost_top[T].get(pr.grp, ('', 0))[1]: lost_top[T][pr.grp] = (pr['name'], v)
+        for pid, fr in first_half[first_half.team == T].iterrows():
+            if fr.grp in groups: mid[T][fr.grp] += vtotal(value(fr)) * fr.g
+    ret_rank, mid_rank = rank_table(ret), rank_table(mid)
     for T in sorted(units):
         team_rows = L[L.team == T]
         sched = []
@@ -366,6 +388,16 @@ for y in YEARS:
             if not (fr.tgt >= 15 or fr.car >= 40 or fr.dsk >= 1.5 or fr.att >= 100 or (fr.dtkl + fr.dast) >= 25 or (fr.dint + fr.dpd) >= 4): continue
             acquired.append(cand(pid, 'acq', {'from': before[pid], 'went': T, 'round': pick_round_for(vtotal(value(fr)) * fr.g, sh_pool), 'first': line(fr), 'second': line(sr),
                                              'paper_dl': value(fr), 'real_dl': value(sr) if sr is not None else None, 'second_g': int(sr.g) if sr is not None else 0}))
+        # --- team needs: pregame from returning production, midseason from first-half production ---
+        groups = ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']
+        lev = lambda rk: 'Critical' if rk >= 29 else 'High' if rk >= 24 else 'Medium' if rk >= 17 else 'Low'
+        needs_pre, needs_mid = [], []
+        for gname in groups:
+            rk = ret_rank[T].get(gname); lost = lost_top[T].get(gname)
+            why = f"Lost {lost[0]}" if lost and lost[1] > 0.15 else f"{ordinal(rk)} in the league in returning production"
+            needs_pre.append({'grp': gname, 'level': lev(rk), 'rank': rk, 'why': why})
+            rk2 = mid_rank[T].get(gname)
+            needs_mid.append({'grp': gname, 'level': lev(rk2), 'rank': rk2, 'why': f"{ordinal(rk2)} in the league through Week {D}"})
         # key players for injuries (real per-game value, games played)
         keys = []
         tr = team_rows.copy(); tr['vt'] = [vtotal(val_real.get(pid)) for pid in tr.index]
@@ -376,7 +408,7 @@ for y in YEARS:
                 keys.append({'id': pid, 'name': r['name'], 'grp': grp, 'g': int(r.g), 'real': val_real.get(pid)})
         # head-line context
         team_out = {'team': T, 'year': y, 'coach': coach, 'prev': prev_rec.get((y - 1, T)), 'schedule': sched, 'record': rec.get(T), 'slots': slots, 'draft': dslot,
-                    'deadline': dl_out, 'keeps': keeps, 'acquired': acquired, 'keys': keys,
+                    'deadline': dl_out, 'keeps': keeps, 'acquired': acquired, 'needs_pre': needs_pre, 'needs_mid': needs_mid, 'keys': keys,
                     'units': {'car_g': units[T]['car_g'], 'tgt_g': units[T]['tgt_g']}}
         json.dump(team_out, open(f'{OUT}/{y}/{T}.json', 'w'), separators=(',', ':'), default=lambda o: o.item() if hasattr(o, 'item') else str(o))
         r0 = rec.get(T, {})

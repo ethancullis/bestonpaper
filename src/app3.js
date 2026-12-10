@@ -97,7 +97,8 @@ function denKeys(ch, dl){
   return k;
 }
 const HURT = {QB:['shoulder','ankle','concussion','thumb','knee'],RB:['hamstring','ankle','knee','shoulder'],WR:['hamstring','ankle','knee','concussion'],TE:['ankle','knee','concussion'],OL:['knee','ankle','back'],EDGE:['knee','hamstring','shoulder','pectoral'],DL:['knee','ankle','shoulder'],CB:['hamstring','groin','ankle'],S:['hamstring','concussion','shoulder'],LB:['hamstring','knee','ankle'],RT:['knee','ankle','back'],DT:['knee','ankle']};
-function rollDuration(){ const r=Math.random(); if(r<.45) return 1; if(r<.75) return 2+Math.floor(Math.random()*2); if(r<.9) return 4+Math.floor(Math.random()*3); return 99; }
+function rollDuration(){ const r=Math.random(); if(r<.55) return 1; if(r<.85) return 2+Math.floor(Math.random()*2); if(r<.96) return 4+Math.floor(Math.random()*3); return 99; }
+const INJ_SCALE = 0.6;
 function out(inj, key, i){ return !!(inj && inj[key] && inj[key].back>i); }
 
 function denverTeam(i, kind, ctx){
@@ -198,8 +199,8 @@ function seeds(conf, r){
 function divOf(t){ for(const c in DIVS) for(const d in DIVS[c]) if(DIVS[c][d].includes(t)) return c+' '+d; }
 
 // ---- state ----
-const S = {step:0, qb:null, edge:null, pick:null, mode:null, speed:'key', baseline:null, sea:null};
-try{ S.speed = localStorage.getItem('bop_speed') || 'key'; }catch(e){}
+const S = {injOn:true, step:0, qb:null, edge:null, pick:null, mode:null, speed:'key', baseline:null, sea:null};
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
 const $ = s => document.querySelector(s);
 const capUsed = () => (S.qb?by(QBS,S.qb).cap:0) + (S.edge?by(EDGES,S.edge).cap:0);
 const hasPick = () => S.qb ? by(QBS,S.qb).picks : true;
@@ -233,7 +234,7 @@ function tradeRows(o){
 }
 function histTable(h){ return `<table class="hist-t">${h.map((r,i)=>`<tr class="${i===0?'hh':''}">${r.map((c,j)=>`<td class="${j?'r':''}">${c}</td>`).join('')}</tr>`).join('')}</table>`; }
 function fitLine(f){ return f?`<div class="fit"><span class="badge b-${f[0]}">${f[0]} fit</span> ${f[1]}</div>`:''; }
-function who(o){ if(o.who) return o.who; const c=P[o.id].combine||{}; return `${c.pos||o.pos} · ${c.school||''}${o.note?' · '+o.note:''}`; }
+function who(o){ if(o.who) return o.who; const c=P[o.id].combine||{}; return `${c.pos||o.pos}${o.note?' · '+o.note:''}`; }
 
 // ---------- OFFSEASON SCREENS ----------
 function render(){
@@ -296,8 +297,10 @@ function review(app){
    <tr><td>Kept your TE and DL starters</td><td class="r">${q.keepVets?'Yes':'No'}</td></tr>
    <tr><td>Cap left</td><td class="r">$${(CAP-capUsed()).toFixed(1)}M</td></tr>
   </table></div>
+  <div class="box"><label class="chk"><input type="checkbox" id="injOn" ${S.injOn?'checked':''}> Injuries during the season</label><div class="muted note">Everyone starts healthy either way. Turn this off to play the whole year at full strength.</div></div>
   <p class="muted">Once you lock it in, there's no going back. You'll find out who you got.</p>
   <div class="bar"><button class="ghost" id="back">Back</button><button id="lock">Lock it in</button></div>`;
+  $('#injOn').onchange=e=>{ S.injOn=e.target.checked; try{ localStorage.setItem('bop_inj', S.injOn?'on':'off'); }catch(_){} };
   $('#back').onclick=()=>{S.step--;render();};
   $('#lock').onclick=()=>{ newSeason(); S.step=5; S.mode='signed'; render(); };
 }
@@ -335,7 +338,8 @@ function rollInjuries(i, g){
     if(k.k==='ROOK' && S.pick==='jw' && w<13) return;
     if(k.k==='TRADE' && w<10) return;
     if(k.k==='Bradley Chubb' && w>8 && s.dl.sell) return;
-    if(Math.random()<k.rate){ const dur=rollDuration(), what=HURT[k.pos]?HURT[k.pos][Math.floor(Math.random()*HURT[k.pos].length)]:'knee';
+    if(!S.injOn) return;
+    if(Math.random()<k.rate*INJ_SCALE){ const dur=rollDuration(), what=HURT[k.pos]?HURT[k.pos][Math.floor(Math.random()*HURT[k.pos].length)]:'knee';
       s.inj[k.k]={back:i+1+dur, what:dur===99?(['ACL','Achilles','broken leg','torn pectoral'][Math.floor(Math.random()*4)]):what, name:k.name||k.k, dur, from:i};
       news.push(s.inj[k.k]); s.injLog.push({i, ...s.inj[k.k]}); }
   });
@@ -552,6 +556,7 @@ function deadline(app){
   app.innerHTML=`<div class="step">Week 9 bye · trade deadline</div><h1>Deadline day. You're ${rec}.</h1>
   <p class="muted">Real players who were traded or on the block at the 2022 deadline, at the prices paid or reported. Names stay hidden until the deal is done. Pick one, or stand pat. New arrivals play from Week 10.</p>
   ${injuryReport()}
+  ${typeof DEN_MID!=='undefined'?`<div class="box"><b>Biggest needs right now</b><table style="margin-top:6px">${DEN_MID.filter(n=>n.level!=='Low').sort((x,y)=>['Critical','High','Medium'].indexOf(x.level)-['Critical','High','Medium'].indexOf(y.level)).slice(0,4).map(n=>`<tr><td><b>${({QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',DL:'Defensive line',LB:'Linebacker',DB:'Defensive back'})[n.grp]}</b> <span class="muted" style="font-size:13px">${n.why} in real life</span></td><td class="r"><span class="need n-${n.level}">${n.level}</span></td></tr>`).join('')}</table></div>`:''}
   <div class="box"><b>Sell?</b><p class="note" style="margin:6px 0 8px">Miami is offering a 2023 1st-round pick, a 2024 4th and RB Chase Edmonds for <b>Bradley Chubb</b> (5.5 sacks in 8 games). That 1st can fund a trade below.</p>
    <label class="chk"><input type="checkbox" id="sell" ${s.sellSel?'checked':''}> Trade Bradley Chubb to Miami</label></div>
   <div class="box note" style="margin-bottom:0"><b>Your 2023 picks:</b> ${Object.entries(s.picks).filter(([r,v])=>v>0).map(([r])=>({1:'1st',2:'2nd',3:'3rd'}[r]||r+'th')).join(', ')}${s.sellSel?' + Miami\'s 1st':''}${S.qb==='wilson'?' (your 1st and 2nd went to Seattle)':S.qb==='watson'?' (your 1st and 4th went in the QB trade)':''}</div>
@@ -658,7 +663,7 @@ function fastSeason(kind, c, dl){
     if(i===8){ ctx.dlDone=true; ctx.dl=dl; }
     const sc=DATA.schedule[i], qo=Math.random()<OPP_QB_OUT, D=denverTeam(i,kind,ctx), O=oppTeam(sc.opp,qo,hid), g=sc.home?ENGINE.playGame(D,O):ENGINE.playGame(O,D);
     games.push({a:g.score.DEN, b:g.score[sc.opp], opp:sc.opp});
-    if(ctx.inj){ const w=sc.week; keys.forEach(k=>{ if(out(ctx.inj,k.k,i)) return; if(k.k==='TRADE'&&w<10) return; if(Math.random()<k.rate){ ctx.inj[k.k]={back:i+1+rollDuration()}; } }); }
+    if(ctx.inj){ const w=sc.week; keys.forEach(k=>{ if(out(ctx.inj,k.k,i)) return; if(k.k==='TRADE'&&w<10) return; if(S.injOn && Math.random()<k.rate*INJ_SCALE){ ctx.inj[k.k]={back:i+1+rollDuration()}; } }); }
   }
   const r=standings(games), afc=seeds('AFC',r), seed=afc.indexOf('DEN')+1, w=games.filter(x=>x.a>x.b).length;
   let rounds=0, champ=false;

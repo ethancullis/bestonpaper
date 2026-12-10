@@ -19,8 +19,8 @@ const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
-const S = {view:'home', year:2025, idx:null, sea:null, team:null, T:null, choice:{}, step:0, mode:null, speed:'key', season:null, baseline:null};
-try{ S.speed = localStorage.getItem('bop_speed') || 'key'; }catch(e){}
+const S = {injOn:true, view:'home', year:2025, idx:null, sea:null, team:null, T:null, choice:{}, step:0, mode:null, speed:'key', season:null, baseline:null};
+try{ S.speed = localStorage.getItem('bop_speed') || 'key'; S.injOn = localStorage.getItem('bop_inj')!=='off'; }catch(e){}
 async function getJSON(p){ const r = await fetch(ROOT+p); if(!r.ok) throw new Error('Could not load '+p); return r.json(); }
 
 // ---- values ----
@@ -111,11 +111,14 @@ function teamFor(i, kind, ch, inj, dlDone){
     if(ch.dl.acq.includes(c.id)){ if(after){ here.push(c); if(!out(c.id)) addV(t, real?c.real_dl:c.paper_dl, 1); } } else gone.add(c.id); });
   S.team.keeps.forEach(c=>{ managed.add(c.id); if(ch.dl.keep.includes(c.id)&&after){ here.push(c); if(!out(c.id)) addV(t, real?c.real_dl:c.paper_dl, 1); } else if(wk>D) gone.add(c.id); });
   if(ch.dl.buy && after){ const c=S.team.deadline.find(x=>x.id===ch.dl.buy); if(c){ here.push(c); if(!out(c.id)) addV(t, real?(c.real_dl||ZERO):c.paper_dl, 1); } }
+  // rookie QB takes over after the deadline (your call)
+  const rq = ch.dl.startRookie && after ? S.team.draft && S.team.draft.cands.find(x=>x.id===ch.draft) : null;
+  if(rq && rq.grp==='QB'){ const vet=currentQBVal(kind), rv = real ? (rq.real||ZERO) : {...ZERO, pass:0.04*Math.max(.4,1-(rq.pick-1)/40)}; addV(t, vet, -1); if(!out(rq.id)) addV(t, rv, 1); t.rookieQB=rq; }
   // everyone starts healthy: add back what real injuries cost the rest of the roster, then take out today's injuries
   if(real){ S.team.keys.forEach(k=>{ if(managed.has(k.id)||gone.has(k.id)) return; const m=Math.max(0,1-k.g/ng); addV(t, k.real, m); if(out(k.id)) addV(t, k.real, -1); }); }
   // names
   const nm=S.sea.names[T], ok=x=>!gone.has(x.id)&&!out(x.id), mine=new Set(here.map(c=>c.id));
-  const qbHere = here.find(c=>c.grp==='QB' && !c.rookie && !out(c.id));
+  const qbHere = t.rookieQB && !out(t.rookieQB.id) ? t.rookieQB : here.find(c=>c.grp==='QB' && !c.rookie && !out(c.id));
   const qbs = nm.qb.filter(ok);
   t.names = {qb: qbHere ? qbHere.name : (qbs[0] ? qbs[0].n : T+' QB'),
     rb: nm.rb.filter(ok).map(x=>({tag:x.n,w:x.v})), tg: nm.rec.filter(ok).map(x=>({tag:x.n,w:x.v})),
@@ -127,7 +130,7 @@ function teamFor(i, kind, ch, inj, dlDone){
     if(['DB','LB'].includes(c.grp)) t.names.cover.push({tag:c.name}); });
   if(!t.names.rb.length) t.names.rb=[{tag:T+' RB',w:1}]; if(!t.names.tg.length) t.names.tg=[{tag:T+' WR',w:1}];
   if(!qbHere && nm.qb[0] && out(nm.qb[0].id)) t.names.qb = (nm.qb[1]&&nm.qb[1].n) || 'Backup QB';
-  t.here=here; t.gone=gone;
+  t.here=here; t.gone=gone; if(S.season && real) S.season.here=here;
   return t;
 }
 const OPP_QB_OUT = .06;
@@ -146,18 +149,32 @@ function excluded(ch){ const s=new Set(); S.team.slots.forEach((sl,k)=>{ const i
 
 // ---- injuries ----
 const HURT = {QB:['shoulder','ankle','concussion','thumb','knee'],RB:['hamstring','ankle','knee','shoulder'],WR:['hamstring','ankle','knee','concussion'],TE:['ankle','knee','concussion'],DL:['knee','ankle','shoulder','pectoral'],LB:['hamstring','knee','ankle'],DB:['hamstring','groin','ankle','concussion'],X:['knee','ankle','back']};
-const RATE = {QB:.03, RB:.045, WR:.035, TE:.035, DL:.03, LB:.03, DB:.028, X:.03};
-function rollDuration(){ const r=Math.random(); if(r<.45) return 1; if(r<.75) return 2+Math.floor(Math.random()*2); if(r<.9) return 4+Math.floor(Math.random()*3); return 99; }
+const RATE = {QB:.018, RB:.027, WR:.021, TE:.021, DL:.018, LB:.018, DB:.017, X:.018};
+function rollDuration(){ const r=Math.random(); if(r<.55) return 1; if(r<.85) return 2+Math.floor(Math.random()*2); if(r<.96) return 4+Math.floor(Math.random()*3); return 99; }
 function injKeys(t){ const ks=S.team.keys.filter(k=>!t.gone.has(k.id)).map(k=>({id:k.id, name:k.name, grp:k.grp}));
   t.here.forEach(c=>{ if(!ks.find(k=>k.id===c.id)) ks.push({id:c.id, name:c.name, grp:c.grp}); }); return ks; }
 function rollInjuries(i, g, t, inj, log){
-  const news=[];
+  const news=[]; if(!S.injOn) return news;
   injKeys(t).forEach(k=>{ if(inj[k.id]&&inj[k.id].back>i) return; if(Math.random()<(RATE[k.grp]||.03)){ const dur=rollDuration(), w=dur===99?pick(['ACL','Achilles','broken leg','torn pectoral']):pick(HURT[k.grp]||HURT.X);
     inj[k.id]={back:i+1+dur, what:w, name:k.name, dur, from:i}; news.push(inj[k.id]); if(log) log.push({i,...inj[k.id]}); } });
   if(g) news.forEach(n=>{ const pl=g.plays, at=Math.floor(pl.length*(.15+Math.random()*.7)), ref=pl[at]||pl[pl.length-1];
     pl.splice(at,0,{...ref, text:`${n.name} is down with a ${n.what} injury and heads to the locker room`, key:1, inj:1, td:0, to:0, big:0, fg:0, miss:0, sack:0, marker:0}); });
   return news;
 }
+
+// ---- team needs ----
+const LEVORD=['Critical','High','Medium','Low'];
+function needsList(kind){
+  const base=(kind==='mid'?S.team.needs_mid:S.team.needs_pre)||[], out=base.map(n=>({...n}));
+  if(kind==='mid' && S.season){ Object.values(S.season.inj).filter(j=>j.back>S.season.i && (j.back-S.season.i>=2)).forEach(j=>{ const k=S.team.keys.find(k=>k.name===j.name) || (S.season.here||[]).find(c=>c.name===j.name); const g=k&&k.grp; const n=out.find(x=>x.grp===g);
+    if(n && LEVORD.indexOf(n.level)>1){ n.level='High'; n.why=`${j.name} is out ${j.back>=90?'for the season':(j.back-S.season.i)+' weeks'} (${j.what})`; } else if(n) n.why += ` · ${j.name} hurt`; }); }
+  return out.sort((a,b)=>LEVORD.indexOf(a.level)-LEVORD.indexOf(b.level) || b.rank-a.rank);
+}
+function needsBoard(kind, compact){
+  const ns=needsList(kind).filter(n=>!compact||n.level!=='Low').slice(0, compact?4:7);
+  return `<div class="box"><b>${kind==='mid'?'Biggest needs right now':'Biggest needs going in'}</b><table style="margin-top:6px">${ns.map(n=>`<tr><td><b>${GRPNAME[n.grp]}</b> <span class="muted" style="font-size:13px">${esc(n.why)}</span></td><td class="r"><span class="need n-${n.level}">${n.level}</span></td></tr>`).join('')}</table>${kind==='mid'?'':'<div class="muted note">Based on the production returning from last season. Offensive line isn\'t tracked.</div>'}</div>`;
+}
+const needOf = (grp, kind) => { const n=(kind==='mid'?S.team.needs_mid:S.team.needs_pre||[]).find(x=>x.grp===grp); return n?n.level:null; };
 
 // ---- offseason screens ----
 function render(){
@@ -184,6 +201,7 @@ function intro(app){
     ${tm.slots.map((s,i)=>`<tr><td>${GRPNAME[s.grp]}</td><td class="r muted">the team's biggest real addition here, or someone else</td></tr>`).join('')}
     ${tm.draft?`<tr><td>Draft</td><td class="r muted">pick #${tm.draft.pick}</td></tr>`:''}
     <tr><td>Trade deadline</td><td class="r muted">after Week ${S.sea.deadline_week}</td></tr></table></div>
+   ${needsBoard('pre', false)}
    <p class="muted note">Names stay hidden until you lock in. Cap figures are estimates.</p>
    <div class="bar"><button class="ghost" id="back">${SELECT?'All teams':'New random team'}</button><span class="cap">Cap room <b>~$${c.room.toFixed(1)}M</b></span><button id="next">Start</button></div>`;
   bindNav();
@@ -205,7 +223,8 @@ function slotStep(app, k, steps){
   // shuffle display order so the real move isn't always first, but keep it stable per scenario
   const order = cands.map((x,i)=>({x, r:(x.id.charCodeAt(x.id.length-1)*7+i*13)%17})).sort((a,b)=>a.r-b.r).map(o=>o.x).map((x,i)=>({...x, tag:`${s.grp}-${TAGL[i]}`}));
   S.tags = S.tags||{}; order.forEach(x=>S.tags[x.id]=x.tag);
-  app.innerHTML=`<h1>${GRPNAME[s.grp]}</h1><p class="muted">One of these is the move the ${city(S.T,S.year)} front office really made. The others also changed teams this offseason. Pick one, or pass.</p>
+  const nl=needOf(s.grp,'pre');
+  app.innerHTML=`<h1>${GRPNAME[s.grp]} ${nl?`<span class="need n-${nl}" style="vertical-align:middle">Need: ${nl}</span>`:''}</h1><p class="muted">One of these is the move the ${city(S.T,S.year)} front office really made. The others also changed teams this offseason. Pick one, or pass.</p>
    <div class="cards">${order.map(x=>{ const over=(x.cost||0)>capLeft+1e-9; return `<div class="card ${sel===x.id?'sel':''} ${over?'off':''}" data-id="${esc(x.id)}" tabindex="0" role="button">
      <div class="top"><span class="tag">${x.tag}</span><span class="cost">~$${(x.cost||0).toFixed(1)}M est.</span></div>
      <div class="who">${x.age?'Age '+x.age+' · ':''}${esc(x.pos)}</div><div class="stats">${histTable(histRows(x))}</div>${over?'<div class="warn">Not enough cap room</div>':''}</div>`; }).join('')}
@@ -217,10 +236,10 @@ function draftStep(app, steps){
   const d=S.team.draft, sel=S.choice.draft;
   const order=d.cands.map((x,i)=>({x,r:(i*11+5)%d.cands.length})).sort((a,b)=>a.r-b.r).map(o=>o.x);
   S.tags = S.tags||{}; order.forEach((x,i)=>S.tags[x.id]=`${x.pos}-${i+1}`);
-  app.innerHTML=`<h1>You're on the clock at #${d.pick}</h1><p class="muted">Real prospects from the ${S.year} draft, all taken within a few picks of this spot. One is the player the team actually drafted.</p>
+  app.innerHTML=`<h1>You're on the clock at #${d.pick}</h1><p class="muted">Real prospects from the ${S.year} draft, all taken within a few picks of this spot. One is the player the team actually drafted.</p>${needsBoard('pre', true)}
    <div class="cards">${order.map(x=>{ const cb=x.combine||{}; const meas=[cb.ht?String(cb.ht).replace('-',"'")+'"':'', cb.wt?cb.wt+' lb':'', cb.forty?'40: '+cb.forty:'', cb.vertical?'Vert: '+cb.vertical+'"':''].filter(Boolean).join(' · ');
      return `<div class="card ${sel===x.id?'sel':''}" data-id="${esc(x.id)}" tabindex="0" role="button"><div class="top"><span class="tag">${S.tags[x.id]}</span><span class="cost">Rookie deal</span></div>
-     <div class="who">${esc(x.pos)} · ${esc(x.college||'')}</div><div class="note">${meas||'Did not test at the combine'}</div>${x.grp==='QB'?'<div class="note muted">Rookie QBs sit behind your starter this season.</div>':''}</div>`; }).join('')}</div>
+     <div class="who">${esc(x.pos)}${needOf(x.grp,'pre')?` <span class="need n-${needOf(x.grp,'pre')}">Need: ${needOf(x.grp,'pre')}</span>`:''}</div><div class="note">${meas||'Did not test at the combine'}</div>${x.grp==='QB'?'<div class="note muted">Rookie QBs start the year on the bench. At the trade deadline you can decide whether to start him.</div>':''}</div>`; }).join('')}</div>
    ${navBar(!!sel)}`;
   bindCards(app, id=>{ S.choice.draft=id; const y=window.scrollY; render(); window.scrollTo(0,y); }); bindNav();
 }
@@ -231,8 +250,10 @@ function review(app){
    ${S.team.slots.map((s,k)=>`<tr><td>${GRPNAME[s.grp]}</td><td class="r">${S.choice.slots[k]==='none'?'Pass':S.tags[S.choice.slots[k]]}</td></tr>`).join('')}
    ${S.team.draft?`<tr><td>Pick #${S.team.draft.pick}</td><td class="r">${S.tags[S.choice.draft]}</td></tr>`:''}
    <tr><td>Cap left</td><td class="r">~$${c.left.toFixed(1)}M</td></tr></table></div>
+   <div class="box"><label class="chk"><input type="checkbox" id="injOn" ${S.injOn?'checked':''}> Injuries during the season</label><div class="muted note">Everyone starts healthy either way. Turn this off to play the whole year at full strength.</div></div>
    <p class="muted">Once you lock it in, there's no going back. You'll find out who you got.</p>
    <div class="bar"><button class="ghost" id="back">Back</button><button id="lock">Lock it in</button></div>`;
+  $('#injOn').onchange=e=>{ S.injOn=e.target.checked; try{ localStorage.setItem('bop_inj', S.injOn?'on':'off'); }catch(_){} };
   $('#back').onclick=()=>{ S.step--; render(); };
   $('#lock').onclick=()=>{ $('#lock').disabled=true; $('#lock').textContent='Setting up the season…'; setTimeout(()=>{ calibrate(); newSeason(); S.mode='signed'; render(); }, 30); };
 }
@@ -378,23 +399,31 @@ function deadline(app){
   const list=tm.deadline.map((c,i)=>({c,i})).filter(o=>filt==='All'||posOf(o.c)===filt||o.c.id===sel);
   app.innerHTML=`<div class="step">Trade deadline · after Week ${S.sea.deadline_week}</div><h1>Deadline day. You're ${recStr(s.games)}.</h1>
    ${injuryReport()}
+   ${needsBoard('mid', true)}
+   ${draftPick()&&draftPick().grp==='QB'?`<div class="box"><b>Your rookie quarterback</b><p class="note" style="margin:6px 0 8px">${esc(draftPick().name)} has been on the bench. Hand him the job for the rest of the season?</p>
+     <label class="chk"><input type="radio" name="rqb" value="vet" ${!s.startRookie?'checked':''}> Stick with ${esc(currentQBName())}</label>
+     <label class="chk" style="margin-top:6px"><input type="radio" name="rqb" value="rookie" ${s.startRookie?'checked':''}> Start ${esc(draftPick().name)}</label></div>`:''}
    ${tm.acquired.length?`<div class="box"><b>Deals your front office really made</b>${tm.acquired.map(c=>`<label class="chk" style="margin-top:8px"><input type="checkbox" data-acq="${esc(c.id)}" ${s.acqSel.includes(c.id)?'checked':''}> Acquire ${esc(c.name)} (${c.pos}) from ${city(c.from,y)}</label>`).join('')}<div class="muted note">Uncheck to call it off.</div></div>`:''}
    ${tm.keeps.length?`<div class="box"><b>Players your front office really traded away</b>${tm.keeps.map(c=>`<label class="chk" style="margin-top:8px"><input type="checkbox" data-keep="${esc(c.id)}" ${!s.keepSel.includes(c.id)?'checked':''}> Trade ${esc(c.name)} (${c.pos}) to ${city(c.went,y)}</label>`).join('')}<div class="muted note">Uncheck to keep him.</div></div>`:''}
    <h2>Add one more?</h2><p class="muted note">Real players moved or available at the ${y} deadline, names hidden until the deal is done. Prices are estimates.</p>
    <div class="spd filt">${groups.map(p=>`<button class="seg ${filt===p?'on':''}" data-f="${p}">${p}</button>`).join('')}</div>
    <div class="cards">${list.map(o=>card(o.c,o.i)).join('')||'<div class="muted note">Nobody at this position.</div>'}</div>
    <div class="bar"><button class="ghost" id="pat">${sel?'Clear pick':'Stand pat'}</button><button id="go">Done</button></div>`;
+  app.querySelectorAll('[name=rqb]').forEach(r=>r.onchange=()=>{ s.startRookie = r.value==='rookie' && r.checked; });
   app.querySelectorAll('[data-acq]').forEach(b=>b.onchange=()=>{ const id=b.dataset.acq; s.acqSel=b.checked?[...s.acqSel,id]:s.acqSel.filter(x=>x!==id); });
   app.querySelectorAll('[data-keep]').forEach(b=>b.onchange=()=>{ const id=b.dataset.keep; s.keepSel=!b.checked?[...s.keepSel,id]:s.keepSel.filter(x=>x!==id); });
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{ s.filt=b.dataset.f; const yy=window.scrollY; render(); window.scrollTo(0,yy); });
   bindCards(app, id=>{ s.dlSel=s.dlSel===id?null:id; const yy=window.scrollY; render(); window.scrollTo(0,yy); });
   $('#pat').onclick=()=>{ if(s.dlSel){ s.dlSel=null; render(); } else finishDeadline(); }; $('#go').onclick=finishDeadline;
 }
+function currentQBName(){ const qs=S.team.slots.map((sl,k)=>sl.grp==='QB'?slotPick(k):null).filter(Boolean); if(qs[0]) return qs[0].name; const k=S.team.keys.find(k=>k.grp==='QB'); return k?k.name:'your starter'; }
+function currentQBVal(kind){ const ks=S.team.slots.map((sl,k)=>sl.grp==='QB'?k:-1).filter(k=>k>=0); for(const k of ks){ const c=slotPick(k); if(c) return V(c,kind); } const k=S.team.keys.find(k=>k.grp==='QB'); return k?k.real:ZERO; }
 function finishDeadline(){ const s=S.season, tm=S.team, y=S.year, c=s.dlSel?tm.deadline.find(x=>x.id===s.dlSel):null;
-  s.dl={done:true, acq:s.acqSel, keep:s.keepSel, buy:s.dlSel||null}; if(c){ for(let k=c.round;k>=1;k--) if(s.picks[k]>0){ s.picks[k]--; break; } }
+  s.dl={done:true, acq:s.acqSel, keep:s.keepSel, buy:s.dlSel||null, startRookie:!!s.startRookie}; if(c){ for(let k=c.round;k>=1;k--) if(s.picks[k]>0){ s.picks[k]--; break; } }
   const bits=[]; if(c) bits.push(`You acquired <b>${esc(c.name)}</b> (${c.pos}) from ${city(c.from,y)} for a ${['','1st','2nd','3rd','4th','5th','6th','7th'][c.round]}-round pick.`);
   tm.acquired.filter(a=>!s.acqSel.includes(a.id)).forEach(a=>bits.push(`You called off the real trade for ${esc(a.name)}.`));
   tm.keeps.filter(a=>s.keepSel.includes(a.id)).forEach(a=>bits.push(`You kept ${esc(a.name)} instead of trading him.`));
+  if(s.startRookie) bits.push(`${esc(draftPick().name)} takes over at quarterback.`);
   s.dealNote=bits.join(' '); if(s.auto) return advance(); if(s.pendingSkip){ const v=s.pendingSkip; s.pendingSkip=null; return skipTo(v); } S.mode='weekly'; render(); }
 
 // ---- playoffs ----
@@ -467,7 +496,7 @@ function summary(app){
   if(S.baseline) after(S.baseline); else distribution('real',real,NS,b=>{ S.baseline=b; after(b); });
 }
 function fastSeason(kind, ch){
-  const ng=S.team.schedule.length, inj=kind==='real'?{}:null, games=[], Di=D_IDX(), excl=excluded(ch);
+  const ng=S.team.schedule.length, inj=kind==='real'&&S.injOn?{}:null, games=[], Di=D_IDX(), excl=excluded(ch);
   for(let i=0;i<ng;i++){ const g=S.team.schedule[i], Dt=teamFor(i,kind,ch,inj,i>=Di), O=oppTeam(g.opp,Math.random()<OPP_QB_OUT,excl), r=g.home?ENGINE.playGame(Dt,O,{neutral:g.neutral}):ENGINE.playGame(O,Dt,{neutral:g.neutral});
     games.push({a:r.score[S.T], b:r.score[g.opp], opp:g.opp}); if(inj) rollInjuries(i,null,Dt,inj,null); }
   const r=standings(games), conf=CONF(S.T), sd=seeds(conf,r), seed=sd.indexOf(S.T)+1, w=games.filter(x=>x.a>x.b).length; let champ=false;

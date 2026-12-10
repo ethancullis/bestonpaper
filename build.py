@@ -2,7 +2,9 @@
 import os, re
 d=os.path.dirname(os.path.abspath(__file__)); r=lambda f: open(os.path.join(d,f)).read()
 head=r('src/head.html')
-den=head+'<script>const DATA='+r('data/den2022.slim.json')+';</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app3.js')+'\n</script>\n</body>\n</html>\n'
+import json
+den_mid=json.dumps(json.load(open(os.path.join(d,'seasons/2022/DEN.json')))['needs_mid'])
+den=head+'<script>const DATA='+r('data/den2022.slim.json')+';const DEN_MID='+den_mid+';</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app3.js')+'\n</script>\n</body>\n</html>\n'
 den=den.replace('<a href="/" data-nav="random">','<a href="/" data-nav="random">')
 open(os.path.join(d,'denver-2022.html'),'w').write(den)
 gen=head.replace('<title>Best on Paper</title>','<title>Best on Paper</title>')
