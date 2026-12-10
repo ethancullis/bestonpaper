@@ -39,7 +39,7 @@ async function home(app){
   const grid = Object.keys(DIVS).map(c=>`<div class="conf"><div class="sec">${c}</div>${Object.entries(DIVS[c]).map(([d,ts])=>`<div class="div"><div class="muted dname">${c} ${d}</div>${ts.map(t=>{ const r=teams[t]||{}; return `<button class="tbtn" data-t="${t}"><b>${city(t,y)}</b><span class="mono muted">${r.w}–${r.l}${r.t?'–'+r.t:''}</span></button>`; }).join('')}</div>`).join('')}</div>`).join('');
   app.innerHTML = `<h1>Pick a team. Rewrite its season.</h1>
    <p class="muted">Every team from 2011 to 2025. Make its real offseason calls with the names hidden, then play the season snap by snap against what really happened.</p>
-   <a class="box featured" href="denver-2022"><span class="sec" style="margin:0">Featured · hand-built</span><b>Denver, 2022</b><span class="muted note">The Russell Wilson trade, with custom scouting and fit grades.</span></a>
+   <a class="box featured" href="denver-2022.html"><span class="sec" style="margin:0">Featured · hand-built</span><b>Denver, 2022</b><span class="muted note">The Russell Wilson trade, with custom scouting and fit grades.</span></a>
    <div class="yrs" role="tablist">${ys.map(v=>`<button class="seg ${v===y?'on':''}" data-y="${v}">${v}</button>`).join('')}</div>
    <div class="grid">${grid}</div>`;
   app.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{ S.year=+b.dataset.y; render(); });
