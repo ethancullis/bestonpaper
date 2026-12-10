@@ -192,8 +192,8 @@ function fitFor(c, ctx){
   const lastSk=((c.hist||[]).filter(h=>!h.dnp).slice(-1)[0]||{}).sk||0, rusher = lastSk>=3 || (c.first&&c.first.sk>=2) || (c.pick && ['DE','OLB','EDGE'].includes(c.pos));
   if(['DL','LB'].includes(c.grp) && tm.front && rusher && ['DE','OLB','LB','EDGE'].includes(pos)){
     if(tm.front==='3-4' && pos==='DE'){ sc-=1; why.push('Would move from hand-down end to stand-up linebacker in a 3-4'); }
-    else if(tm.front==='4-3' && ['OLB','LB'].includes(pos)){ sc-=1; why.push('Would move from stand-up linebacker to hand-down end in a 4-3'); }
-    else if(tm.front==='3-4' && ['OLB','LB'].includes(pos) && c.grp==='LB'){ sc+=1; why.push('Already plays in a 3-4 front'); }
+    else if(tm.front==='4-3' && pos==='OLB'){ sc-=1; why.push('Would move from stand-up linebacker to hand-down end in a 4-3'); }
+    else if(tm.front==='3-4' && pos==='OLB'){ sc+=1; why.push('Already plays in a 3-4 front'); }
     else if(tm.front==='4-3' && pos==='DE'){ sc+=1; why.push('Already plays in a 4-3 front'); }
   }
   if(c.grp!=='QB' || !c.pick){
