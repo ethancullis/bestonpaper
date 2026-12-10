@@ -57,8 +57,7 @@ async function load(y, T, random){
   const [sea, team, league] = await Promise.all([getJSON(`${y}/season.json`), getJSON(`${y}/${T}.json`), S.league?Promise.resolve(S.league):getJSON('league.json')]);
   S.league = league; ENGINE.init({...league, league_epa: sea.league_epa});
   S.random=!!random; S.sea=sea; S.team=team; S.T=T; S.year=y; S.choice={slots:team.slots.map(()=>null), draft:null}; S.step=0; S.view='game'; S.mode=null; S.season=null; S.baseline=null; S.calib=null;
-  buildBaseRecords(); { const a=document.querySelector(`[data-nav="${SELECT?'select':'random'}"]`); if(a) a.classList.add('on'); }
-if(SELECT) render(); else randomTeam();
+  buildBaseRecords(); render();
 }
 
 // ---- standings ----
@@ -164,7 +163,7 @@ function rollInjuries(i, g, t, inj, log){
 function render(){
   const app=$('#app');
   if(S.mode!=='watch') window.scrollTo(0,0);
-  $('#stepLbl').textContent = S.view==='home' ? '' : `${city(S.T,S.year)} · ${S.year}`;
+  $('#stepLbl').textContent = '';
   if(S.view==='home') return home(app);
   if(S.season) return season(app);
   const steps = ['intro', ...S.team.slots.map((s,i)=>'slot'+i), ...(S.team.draft?['draft']:[]), 'review'];
@@ -496,5 +495,6 @@ function drawDist(real,paper,base){ const el=$('#dist'); if(!el) return; const m
    <div class="box"><b>Win distribution</b><div class="hist">${real.wins.map((c,w)=>`<div class="${w===rw?'real':''}" style="height:${(c/max*100).toFixed(1)}%" title="${w} wins"></div>`).join('')}</div><div class="hlab">${real.wins.map((c,w)=>`<span>${w}</span>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:4px">Dark bar = the real result (${rw} wins)</div></div>`; }
 
 window.addEventListener('error', e=>{ const a=$('#app'); if(a && !a.innerHTML.trim()) a.innerHTML='<div class="box">Something went wrong loading this page. Try refreshing.</div>'; });
-render();
+{ const a=document.querySelector(`[data-nav="${SELECT?'select':'random'}"]`); if(a) a.classList.add('on'); }
+if(SELECT) render(); else randomTeam();
 }
