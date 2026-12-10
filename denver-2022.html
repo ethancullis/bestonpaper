@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Best on Paper</title>
+<link rel="icon" type="image/png" sizes="32x32" href="brand/logo-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="brand/logo-64.png">
+<link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
 <meta name="claude:search" content="A football general manager what-if game prototype. The player picks a quarterback, a free-agent pass rusher and a first-round draft pick from anonymized real stat lines, then plays the season snap by snap with real player names, injuries, a mid-season trade deadline and playoffs, with a live scoreboard, box scores and season stat lines, or simulates it thousands of times, and sees how the roster did versus how it looked on paper. Paper-toned cards, stat blocks and a win-distribution histogram.">
 <style>
 :root{
-  --paper:#f4efe4; --paper2:#ebe4d4; --ink:#1d1b17; --muted:#6b6457; --line:#d3c9b4;
-  --accent:#c2410c; --good:#2f6b3a; --bad:#9b2c2c; --card:#fbf8f1;
+  --paper:#f6f5f1; --paper2:#e9edf2; --ink:#10264a; --muted:#5b6677; --line:#d3dbe5;
+  --accent:#b7791f; --navy:#10264a; --gold:#e9a92b; --chalk:#a9c8e3; --good:#2f6b3a; --bad:#9b2c2c; --card:#fcfcfa;
 }
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme=light]){--paper:#1a1916;--paper2:#23211d;--ink:#efe9dc;--muted:#a59d8c;--line:#3a362f;--accent:#f97316;--good:#6fbf7d;--bad:#ef7b7b;--card:#24221e}
+  :root:not([data-theme=light]){--paper:#0e1a2e;--paper2:#16243b;--ink:#e9eef5;--muted:#9fb0c6;--line:#2a3a55;--accent:#e9a92b; --navy:#a9c8e3; --gold:#e9a92b; --chalk:#5f7f9e;--good:#6fbf7d;--bad:#ef7b7b;--card:#14223a}
 }
-:root[data-theme=dark]{--paper:#1a1916;--paper2:#23211d;--ink:#efe9dc;--muted:#a59d8c;--line:#3a362f;--accent:#f97316;--good:#6fbf7d;--bad:#ef7b7b;--card:#24221e}
+:root[data-theme=dark]{--paper:#0e1a2e;--paper2:#16243b;--ink:#e9eef5;--muted:#9fb0c6;--line:#2a3a55;--accent:#e9a92b; --navy:#a9c8e3; --gold:#e9a92b; --chalk:#5f7f9e;--good:#6fbf7d;--bad:#ef7b7b;--card:#14223a}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -103,12 +106,20 @@ tr.me td{font-weight:700;color:var(--accent)}
 .topnav{display:flex;gap:4px}.topnav a{font:600 14px inherit;color:var(--muted);text-decoration:none;padding:8px 10px;border-radius:8px;white-space:nowrap}
 .topnav a:hover{color:var(--ink)}.topnav a.on{color:var(--ink);background:var(--paper2)}
 header{align-items:center;flex-wrap:wrap;gap:6px}
+.logo img{display:block;width:72px;height:72px}
+header{border-bottom:3px solid var(--navy)!important;box-shadow:0 3px 0 -1px var(--gold)}
+h1{color:var(--navy)}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) h1{color:var(--ink)}}:root[data-theme=dark] h1{color:var(--ink)}
+.seg.on,button:not(.ghost):not(.seg):not(.tbtn){background:var(--navy);color:#fff}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]) .seg.on,:root:not([data-theme=light]) button:not(.ghost):not(.seg):not(.tbtn){background:var(--gold);color:#10264a}}
+.topnav a.on{box-shadow:inset 0 -2px 0 var(--gold)}
+body{background-color:var(--paper);background-image:linear-gradient(color-mix(in srgb,var(--chalk) 14%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--chalk) 14%,transparent) 1px,transparent 1px);background-size:28px 28px}
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "0f8c72479f3549e7ba604a283511115c"}'></script>
 </head>
 <body>
 <div class="wrap">
-  <header><div class="logo"><a href="/">Best on <span>Paper</span></a></div><nav class="topnav" aria-label="Main"><a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a></nav></header>
+  <header><div class="logo"><a href="/" aria-label="Best on Paper home"><img src="brand/logo-128.png" srcset="brand/logo-128.png 1x, /brand/logo-256.png 2x" width="72" height="72" alt="Best on Paper"></a></div><nav class="topnav" aria-label="Main"><a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a></nav></header>
   <div class="step" id="stepLbl" style="margin:-8px 0 12px;min-height:1em"></div>
   <main id="app"></main>
   <div class="footer">Prototype. NFL stats, team strengths and the play model come from nflverse play-by-play data (a few sack totals differ slightly from official counts). College lines, cap figures and scheme-fit grades are hand-entered estimates. Player names stay hidden until the end. Moves not shown here (D.J. Jones, the Hackett hire, etc.) are held as they actually happened.</div>
