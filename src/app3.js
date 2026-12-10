@@ -529,15 +529,15 @@ function weekly(app){
 }
 function skipOptions(){
   const s=S.sea, o=[];
-  if(s.i<8 && !s.dl.done) o.push(['deadline','Trade deadline (Week 9 bye)']);
-  for(let j=s.i+1;j<17;j++){ const g=DATA.schedule[j]; o.push([String(j),`Week ${g.week} · ${g.home?'vs':'@'} ${CITY[g.opp]}`]); }
-  o.push(['end','End of regular season'],['all','Through the playoffs']);
+  if(!(s.i===8 && !s.dl.done)) o.push(['next','Next game']);
+  if(s.i<8 && !s.dl.done) o.push(['deadline','Trade deadline']);
+  o.push(['end','End of regular season'],['all','Through the playoffs (if you make it)']);
   return o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 }
 function skipTo(v){
   const s=S.sea;
   if(v==='all'){ s.auto=true; return advance(); }
-  const target = v==='deadline'?8 : v==='end'?17 : +v;
+  const target = v==='deadline'?8 : v==='end'?17 : v==='next'?s.i+1 : +v;
   s.pendingSkip = target;
   while(s.i<target){ if(s.i===8 && !s.dl.done){ S.mode='deadline'; return render(); } playOne(); }
   s.pendingSkip = null;
