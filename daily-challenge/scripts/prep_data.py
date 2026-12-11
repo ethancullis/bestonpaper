@@ -151,6 +151,93 @@ for y in seasons:
                 q = (0.45 + 1.1 * pct) if gr == "QB" else (0.75 + 0.6 * pct)
             rating[(g, y)] = round(float(s) * q, 4)
 
+# ---------- v2 player quality: Best on Paper's own rating ----------
+# Built only from nflverse data (CC-BY 4.0): snap share times how well a player produced per game or per play,
+# ranked against everyone at his position who played at least 30% of snaps that season.
+# Offensive linemen get their unit's grade: the team's sack rate allowed (60%) and rushing EPA per carry (40%).
+tstats = nfl.load_team_stats(seasons, summary_level="reg").to_pandas()
+tstats = tstats[tstats.season_type == "REG"] if "season_type" in tstats.columns else tstats
+tstats["team"] = tstats.team.map(fr)
+ol_unit = {}  # (team, y) -> 0..1
+for y in seasons:
+    sub = tstats[tstats.season == y]
+    if sub.empty: continue
+    sack_rate = sub.sacks_suffered / (sub.attempts + sub.sacks_suffered).clip(lower=1)
+    run_epa = sub.rushing_epa / sub.carries.clip(lower=1)
+    sc = 0.6 * (1 - sack_rate.rank(pct=True)) + 0.4 * run_epa.rank(pct=True)
+    for t, v in zip(sub.team, sc): ol_unit[(t, y)] = float(v)
+
+def metrics(g, y, gr):  # list of (weight, value or None); higher is better
+    if gr == "OL":
+        t = team_y_all.get((g, y))
+        return [(1.0, ol_unit.get((t, y)))] if t else []
+    if (g, y) not in S.index: return []
+    r = S.loc[(g, y)]
+    if isinstance(r, pd.DataFrame): r = r.iloc[0]
+    gm = max(r.games or 0, 1)
+    f = lambda k: float(r.get(k) or 0) if not pd.isna(r.get(k)) else 0.0
+    if gr == "QB":
+        plays = f("attempts") + f("sacks_suffered") + f("carries")
+        if plays < 100: return []
+        cpoe = r.get("passing_cpoe")
+        return [(0.75, (f("passing_epa") + f("rushing_epa")) / plays), (0.25, None if pd.isna(cpoe) else float(cpoe))]
+    if gr == "RB":
+        touches = f("carries") + f("targets")
+        return [(0.5, (f("rushing_yards") + f("receiving_yards")) / gm), (0.5, (f("rushing_epa") + f("receiving_epa")) / touches if touches >= 50 else None)]
+    if gr in ("WR", "TE"):
+        return [(0.5, f("receiving_yards") / gm), (0.5, f("receiving_epa") / f("targets") if f("targets") >= 25 else None)]
+    if gr in ("DL", "LB"): return [(1.0, (2 * f("def_sacks") + f("def_qb_hits") + f("def_tackles_for_loss") + 0.25 * (f("def_tackles_solo") + 0.5 * f("def_tackle_assists"))) / gm)]
+    if gr in ("CB", "S"): return [(1.0, (f("def_pass_defended") + 2 * f("def_interceptions") + 0.1 * f("def_tackles_solo")) / gm)]
+    if gr == "K": return [(1.0, f("fg_made") / f("fg_att") if f("fg_att") >= 10 else None)]
+    return []
+
+team_y_all = {}
+for (g, y, t), s_ in share_team.sort_values().items(): team_y_all[(g, y)] = t
+
+rating2 = {}   # (gsis, y) -> share x quality for that season, on the sim's scale
+for y in seasons:
+    by_g = {}
+    for (g, yy), s_ in share.items():
+        if yy != y: continue
+        gr = grp(pos(g, y)); by_g.setdefault(gr, []).append((g, float(s_), metrics(g, y, gr)))
+    for gr, lst in by_g.items():
+        nm = max((len(m) for _, _, m in lst), default=0)
+        pools = [sorted(m[i][1] for _, s_, m in lst if len(m) > i and m[i][1] is not None and s_ >= 0.3) for i in range(nm)]
+        for g, s_, m in lst:
+            if gr in ("LS", "OTHER"): rating2[(g, y)] = 0.0; continue
+            num = den = 0.0
+            for i, (w, v) in enumerate(m):
+                if v is None or not pools[i]: continue
+                num += w * np.searchsorted(pools[i], v) / len(pools[i]); den += w
+            pct = num / den if den else 0.5
+            if gr == "QB" and not den: pct = 0.25
+            qq = (0.45 + 1.1 * pct) if gr == "QB" else (0.75 + 0.6 * pct)
+            rating2[(g, y)] = round(s_ * qq, 4)
+
+# What you see: a 40-99 rating from last season, ranked within the position (everyone who took a snap).
+ovr = {}
+for y in seasons:
+    by_g = {}
+    for (g, yy), v in rating2.items():
+        if yy == y: by_g.setdefault(grp(pos(g, y)), []).append((g, v))
+    for gr, lst in by_g.items():
+        if gr in ("LS", "OTHER", "P"): continue  # punting isn't in the player stats, so punters get no rating
+        if gr == "K":  # kickers: field-goal rate among kickers with 10+ tries
+            km = {g: m[0][1] for g, m in ((g, metrics(g, y, "K")) for g, _ in lst) if m and m[0][1] is not None}
+            lst = list(km.items())
+            if not lst: continue
+        vals = sorted(v for _, v in lst)
+        for g, v in lst:
+            mid = (np.searchsorted(vals, v, side="left") + np.searchsorted(vals, v, side="right")) / 2
+            ovr[(g, y)] = int(round(40 + 59 * mid / len(vals)))
+
+# The season plays 75% on how each player really played that year and 25% on his rating going in.
+PAPER_W = 0.25
+def sim_rating(g, y):
+    real = rating2.get((g, y), 0.0)
+    if (g, y - 1) not in rating2: return real
+    return round((1 - PAPER_W) * real + PAPER_W * rating2[(g, y - 1)], 4)
+
 SLOTS = {"QB": [4.0], "RB": [0.8], "WR": [1.0, 0.9, 0.7], "TE": [0.7], "OL": [0.8] * 5,
          "DL": [0.8, 0.8, 0.7, 0.6], "LB": [0.7, 0.6, 0.4], "CB": [0.9, 0.8, 0.5], "S": [0.7, 0.6]}
 def team_value(items):  # items: list of (group, rating)
@@ -210,12 +297,30 @@ k, b = np.polyfit(xs, ys, 1)
 r2 = np.corrcoef(xs, ys)[0, 1] ** 2
 print(f"calibration: ppg = {k:.2f} * value + {b:.2f}  (R^2={r2:.2f}, n={len(xs)})", file=sys.stderr)
 
+real_value2 = {}
+for y in range(FIRST_Y, LAST_Y + 1):
+    for t in set(k_[1] for k_ in ts if k_[0] == y):
+        items = []
+        for (g, yy, tt), s_ in share_team.items():
+            if yy == y and tt == t:
+                tot = share.get((g, y), 1e-9)
+                items.append((grp(pos(g, y)), sim_rating(g, y) * float(s_) / max(tot, 1e-9)))
+        real_value2[(y, t)] = team_value(items)
+xs2 = [real_value2[kk] for kk in real_value]
+k2, b2 = np.polyfit(xs2, ys, 1)
+r2b = np.corrcoef(xs2, ys)[0, 1] ** 2
+print(f"calibration v2: ppg = {k2:.2f} * value + {b2:.2f}  (R^2={r2b:.2f})", file=sys.stderr)
+
 # ---------- display stat line for the season before ----------
 def statline(g, y, gr):
     if (g, y) not in S.index: return {}
     r = S.loc[(g, y)]
     if isinstance(r, pd.DataFrame): r = r.iloc[0]
     f = lambda k: int(round(float(r.get(k) or 0))) if not pd.isna(r.get(k)) else 0
+    gm = {"g": f("games")}
+    return {**gm, **_stat(r, f, gr)}
+
+def _stat(r, f, gr):
     if gr == "QB": return {"cmp": f("completions"), "att": f("attempts"), "yds": f("passing_yards"), "td": f("passing_tds"), "int": f("passing_interceptions"), "rush": f("rushing_yards")}
     if gr == "RB": return {"car": f("carries"), "rush": f("rushing_yards"), "rtd": f("rushing_tds"), "rec": f("receptions"), "ryds": f("receiving_yards")}
     if gr in ("WR", "TE"): return {"tgt": f("targets"), "rec": f("receptions"), "ryds": f("receiving_yards"), "td": f("receiving_tds")}
@@ -245,7 +350,7 @@ def prow(g, y, kind, team, pick=None):
             "age": age_on(g, y), "exp": (int(exp_of.get((g, y - 1))) + 1) if not pd.isna(exp_of.get((g, y - 1), np.nan)) else (0 if kind == "draft" else None),
             "cost": cost(g, y), "prev_games": int(st_games.get((g, y - 1), 0)), "prev_snap": round(prev_share, 3),
             "prev": json.dumps(statline(g, y - 1, gr), separators=(",", ":")), "pick": pick,
-            "rating": rating.get((g, y), 0.0), "real_team": team_y.get((g, y)), "real_games": int(st_games.get((g, y), 0))}
+            "rating": rating.get((g, y), 0.0), "rating2": sim_rating(g, y), "ovr": ovr.get((g, y - 1)), "real_team": team_y.get((g, y)), "real_games": int(st_games.get((g, y), 0))}
 
 rows = []
 rosters["team"] = rosters.team.map(fr)
@@ -276,6 +381,17 @@ for y in range(FIRST_Y, LAST_Y + 1):
             dp = {"DB": "CB"}.get(d.position, d.position); r["grp"] = grp(dp); r["pos"] = r["grp"] if r["grp"] != "OTHER" else dp
         rows.append(r)
 
+# Rookies: projected rating = the average first-season rating of players taken around that pick (2016-2025 drafts)
+def bucket(pk): return 0 if pk <= 10 else 1 if pk <= 32 else 2 if pk <= 64 else 3 if pk <= 100 else 4 if pk <= 150 else 5
+hist = {}
+for r in rows:
+    if r["kind"] == "draft" and r["pick"]:
+        hist.setdefault(bucket(r["pick"]), []).append(ovr.get((r["gsis"], r["season"]), 40))
+proj = {b_: int(round(np.mean(v))) for b_, v in hist.items()}
+print("rookie projections by pick bucket:", proj, file=sys.stderr)
+for r in rows:
+    if r["kind"] == "draft": r["ovr"] = proj.get(bucket(r["pick"] or 999), 40)
+
 df = pd.DataFrame(rows)
 print("challenge rows:", len(df), df.groupby("kind").size().to_dict(), file=sys.stderr)
 
@@ -291,7 +407,7 @@ def q(v):
 
 with open(os.path.join(OUT, "seed.sql"), "w") as f:
     f.write(open(os.path.join(os.path.dirname(__file__), "..", "schema.sql")).read() + "\n")
-    f.write(f"INSERT INTO config(key,value) VALUES ('ppg_per_value',{q(k)}),('data_built','{pd.Timestamp.now("UTC").date()}');\n")
+    f.write(f"INSERT INTO config(key,value) VALUES ('ppg_per_value',{q(k)}),('ppg_per_value_v2',{q(k2)}),('data_built','{pd.Timestamp.now("UTC").date()}');\n")
     caps = ",".join(f"({y},{CAP[y]},{MIN_SAL[y]})" for y in CAP)
     f.write(f"INSERT INTO caps(season,cap,min_salary) VALUES {caps};\n")
     tsrows = []
@@ -301,11 +417,23 @@ with open(os.path.join(OUT, "seed.sql"), "w") as f:
     for i in range(0, len(tsrows), 100):
         f.write("INSERT INTO team_seasons(season,team,name,wins,losses,ties,pf,pa,playoff_code,playoff_text,coach,real_value,games) VALUES " + ",\n".join(tsrows[i:i + 100]) + ";\n")
     f.write("INSERT INTO daily_order(idx,season,team) VALUES " + ",".join(f"({i},{y},'{t}')" for i, (y, t) in enumerate(pool)) + ";\n")
-    cols = ["season", "team", "kind", "gsis", "name", "pos", "grp", "age", "exp", "cost", "prev_games", "prev_snap", "prev", "pick", "rating", "real_team", "real_games"]
+    cols = ["season", "team", "kind", "gsis", "name", "pos", "grp", "age", "exp", "cost", "prev_games", "prev_snap", "prev", "pick", "rating", "rating2", "ovr", "real_team", "real_games"]
     vals = ["(" + ",".join(q(r[c]) for c in cols) + ")" for r in rows]
     for i in range(0, len(vals), 200):
         f.write(f"INSERT INTO challenge_players({','.join(cols)}) VALUES " + ",\n".join(vals[i:i + 200]) + ";\n")
 print("wrote data/seed.sql", file=sys.stderr)
+
+# Migration for an already-loaded database: adds the v2 rating, the visible rating and the new stat lines.
+with open(os.path.join(OUT, "v2_update.sql"), "w") as f:
+    f.write("ALTER TABLE challenge_players ADD COLUMN rating2 REAL;\nALTER TABLE challenge_players ADD COLUMN ovr INTEGER;\n")
+    f.write("DROP TABLE IF EXISTS _v2;\nCREATE TABLE _v2 (season INTEGER, team TEXT, kind TEXT, gsis TEXT, prev TEXT, rating2 REAL, ovr INTEGER);\n")
+    v = ["(" + ",".join(q(r[c]) for c in ["season", "team", "kind", "gsis", "prev", "rating2", "ovr"]) + ")" for r in rows]
+    for i in range(0, len(v), 200):
+        f.write("INSERT INTO _v2 VALUES " + ",\n".join(v[i:i + 200]) + ";\n")
+    f.write("UPDATE challenge_players AS c SET rating2 = v.rating2, ovr = v.ovr, prev = v.prev FROM _v2 AS v "
+            "WHERE c.season = v.season AND c.team = v.team AND c.kind = v.kind AND c.gsis = v.gsis;\nDROP TABLE _v2;\n")
+    f.write(f"INSERT OR REPLACE INTO config(key,value) VALUES ('ppg_per_value_v2',{q(k2)});\n")
+print("wrote data/v2_update.sql", file=sys.stderr)
 
 # quick self-check on the test team
 den = ts[(2022, "DEN")]

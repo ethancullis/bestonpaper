@@ -7,6 +7,10 @@ const SLOTS = {
   DL: [0.8, 0.8, 0.7, 0.6], LB: [0.7, 0.6, 0.4], CB: [0.9, 0.8, 0.5], S: [0.7, 0.6],
 };
 const TZ = "America/New_York";
+// Model 2 starts when the new data has been loaded (config key v2_at, written by the loader below).
+// Results saved before then keep the first model, so nobody's finished season changes.
+// Model 2: the starting roster is the team's real offseason (who it kept plus who it really signed),
+// moves are judged against that, and each simulated season gets its own health-and-luck swing.
 const COOKIE = "bop_id";
 
 export default {
@@ -25,7 +29,31 @@ export default {
       return json({ error: "Something went wrong on our side." }, 500);
     }
   },
+  // One-time loader for the v2 ratings: runs on a schedule until done, then does nothing.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(loadV2(env).catch((e) => console.error("v2 load", e)));
+  },
 };
+
+// The SQL lives in daily-challenge/migrate (static assets the public can't reach: /daily-challenge/* is a 404).
+// Each file holds one statement per line, so D1's exec() can run it. Progress is kept in config, so a retry
+// picks up where the last run stopped; when everything has run, v2_at marks the moment model 2 starts.
+async function loadV2(env) {
+  const get = async (k) => (await env.DB.prepare("SELECT value FROM config WHERE key = ?").bind(k).first())?.value;
+  if (await get("v2_at")) return;
+  const files = await (await env.ASSETS.fetch("https://assets.local/daily-challenge/migrate/index.json")).json();
+  for (let i = parseInt((await get("v2_step")) || "0", 10); i < files.length; i++) {
+    const sql = await (await env.ASSETS.fetch(`https://assets.local/daily-challenge/migrate/${files[i]}`)).text();
+    try {
+      await env.DB.exec(sql);
+    } catch (e) {
+      if (!(i === 0 && /duplicate column/i.test(String(e.message || e)))) throw e;
+    }
+    await env.DB.prepare("INSERT OR REPLACE INTO config(key, value) VALUES ('v2_step', ?)").bind(String(i + 1)).run();
+  }
+  await env.DB.prepare("INSERT OR REPLACE INTO config(key, value) VALUES ('v2_at', ?)").bind(new Date().toISOString()).run();
+  console.log("v2 ratings loaded");
+}
 
 // ---------- pages ----------
 // /daily      the daily challenge (daily-challenge/public)
@@ -110,7 +138,7 @@ function normal(r) {
 }
 
 // ---------- data ----------
-async function loadChallenge(env, day) {
+async function loadChallenge(env, day, model) {
   const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM daily_order").first()).n;
   const idx = ((dayIndex(day, env.FIRST_DAY || day) % n) + n) % n;
   const pick = await env.DB.prepare("SELECT season, team FROM daily_order WHERE idx = ?").bind(idx).first();
@@ -122,13 +150,13 @@ async function loadChallenge(env, day) {
     env.DB.prepare("SELECT * FROM challenge_players WHERE season = ? AND (team = ? OR kind IN ('fa','draft'))").bind(season, team),
   ]);
   const config = Object.fromEntries(cfg.results.map((r) => [r.key, r.value]));
+  const v2At = config.v2_at || env.MODEL2_AT || null;
+  if (model == null) model = v2At ? 2 : 1;
   const rows = people.results;
-  const rosterIds = new Set(rows.filter((r) => r.kind === "roster").map((r) => r.gsis));
-  const roster = rows.filter((r) => r.kind === "roster");
-  const fa = rows.filter((r) => r.kind === "fa" && !rosterIds.has(r.gsis));
-  const draft = rows.filter((r) => r.kind === "draft");
-  const ourPicks = draft.filter((r) => r.team === team).map((r) => r.pick).sort((a, b) => a - b);
-
+  // Model 2 plays on Best on Paper's own rating (unit grades for linemen, efficiency for skill players,
+  // 75% how each player really played that year and 25% his rating going in).
+  const v2 = model !== 1 && config.ppg_per_value_v2 && rows.some((x) => x.rating2 != null);
+  if (v2) for (const row of rows) row.rating = row.rating2 ?? 0;
   // Daily anonymous ids: shuffle everyone with a seed only the server knows.
   const everyone = [...new Set(rows.map((r) => r.gsis))].sort();
   const r = rng(await seedFrom(`${env.ID_SALT || "local-dev-salt"}|${day}`));
@@ -139,16 +167,40 @@ async function loadChallenge(env, day) {
   const idOf = new Map(everyone.map((g, i) => [g, "p" + (i + 1).toString(36)]));
   for (const row of rows) row.id = idOf.get(row.gsis);
 
-  return {
-    day, season, team, ts: ts.results[0], cap: cap.results[0].cap, minSalary: cap.results[0].min_salary,
-    k: parseFloat(config.ppg_per_value), roster, fa, draft, ourPicks,
+  const lastYear = rows.filter((r) => r.kind === "roster");
+  const rosterIds = new Set(lastYear.map((r) => r.gsis));
+  const faAll = rows.filter((r) => r.kind === "fa" && !rosterIds.has(r.gsis));
+  const draft = rows.filter((r) => r.kind === "draft");
+  const ourPicks = draft.filter((r) => r.team === team).map((r) => r.pick).sort((a, b) => a - b);
+  let roster, fa;
+  if (model === 1) {
+    roster = lastYear; fa = faAll;
+  } else {
+    // Who really stayed (or sat out the year), plus the free agents this team really signed.
+    const stayed = lastYear.filter((r) => !r.real_team || r.real_team === team);
+    const left = lastYear.filter((r) => r.real_team && r.real_team !== team).map((r) => ({ ...r, tag: "left" }));
+    const signed = faAll.filter((r) => r.real_team === team).map((r) => ({ ...r, tag: "new" }));
+    roster = [...stayed, ...signed];
+    fa = [...left, ...faAll.filter((r) => r.real_team !== team)];
+  }
+
+
+  const c = {
+    day, season, team, model, v2At, ts: ts.results[0], cap: cap.results[0].cap, minSalary: cap.results[0].min_salary,
+    k: parseFloat(v2 ? config.ppg_per_value_v2 : config.ppg_per_value), roster, fa, draft, ourPicks,
   };
+  const realPicks = Object.fromEntries(draft.filter((d) => d.team === team).map((d) => [d.pick, d.id]));
+  const start = { cut: [], sign: [], draft: realPicks };
+  c.startValue = teamValue([...roster, ...draft.filter((d) => d.team === team)]);
+  // A few real teams went slightly over the cap with these numbers; you may go as far over as they did.
+  if (model === 2) c.cap = Math.max(c.cap, Math.round(payrollOf(c, start) * 100) / 100);
+  return c;
 }
 
 function publicPlayer(p) {
   return {
-    id: p.id, pos: p.pos, age: p.age, exp: p.exp, cost: p.cost,
-    prevGames: p.prev_games, prevSnap: p.prev_snap, prev: JSON.parse(p.prev || "{}"), pick: p.pick,
+    id: p.id, tag: p.tag, pos: p.pos, age: p.age, exp: p.exp, cost: p.cost,
+    prevGames: p.prev_games, prevSnap: p.prev_snap, ovr: p.ovr ?? null, prev: JSON.parse(p.prev || "{}"), pick: p.pick,
   };
 }
 
@@ -169,7 +221,7 @@ async function today(request, env) {
   const headers = {};
   if (!id) { id = crypto.randomUUID(); headers["Set-Cookie"] = cookieHeader(id); }
 
-  const played = await env.DB.prepare("SELECT moves FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
+  const played = await env.DB.prepare("SELECT moves, created_at FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
   const body = {
     day, nextResetAt: nextEasternMidnight().toISOString(),
     team: {
@@ -181,7 +233,7 @@ async function today(request, env) {
     freeAgents: c.fa.map(publicPlayer),
     draft: { ourPicks: c.ourPicks, prospects: c.draft.map(publicPlayer), realPicks: Object.fromEntries(c.draft.filter((d) => d.team === c.team).map((d) => [d.pick, d.id])) },
   };
-  if (played) body.result = await buildResult(env, c, JSON.parse(played.moves), id, false);
+  if (played) body.result = await buildResult(env, await challengeFor(env, c, played), JSON.parse(played.moves), id, false);
   return json(body, 200, headers);
 }
 
@@ -191,9 +243,9 @@ async function submit(request, env) {
   if (!id) return json({ error: "Load today's team first." }, 400);
   const day = easternDay();
   const c = await loadChallenge(env, day);
-  const existing = await env.DB.prepare("SELECT moves FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
+  const existing = await env.DB.prepare("SELECT moves, created_at FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
   if (existing) {
-    return json({ alreadyPlayed: true, result: await buildResult(env, c, JSON.parse(existing.moves), id, false) });
+    return json({ alreadyPlayed: true, result: await buildResult(env, await challengeFor(env, c, existing), JSON.parse(existing.moves), id, false) });
   }
 
   let input;
@@ -207,12 +259,19 @@ async function submit(request, env) {
   ).bind(day, id, null, c.season, c.team, result.sim.avgWins, result.sim.featured.wins, result.sim.featured.losses, result.sim.featured.ties,
     result.rosterValue, JSON.stringify(moves), new Date().toISOString()).run();
   if (!ins.meta.changes) {
-    const first = await env.DB.prepare("SELECT moves FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
-    return json({ alreadyPlayed: true, result: await buildResult(env, c, JSON.parse(first.moves), id, false) });
+    const first = await env.DB.prepare("SELECT moves, created_at FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
+    return json({ alreadyPlayed: true, result: await buildResult(env, await challengeFor(env, c, first), JSON.parse(first.moves), id, false) });
   }
   result.ranking = await ranking(env, day, result.sim.avgWins);
   delete result.rosterValue;
   return json({ result });
+}
+
+// A season saved under the first model is always shown with the first model.
+async function challengeFor(env, c, row) {
+  const cutoff = c.v2At;
+  if (c.model !== 1 && cutoff && row.created_at && row.created_at < cutoff) return loadChallenge(env, c.day, 1);
+  return c;
 }
 
 function validate(c, input) {
@@ -264,15 +323,17 @@ function teamValue(players) {
 // ---------- the season ----------
 async function simulate(env, c, delta) {
   const games = JSON.parse(c.ts.games);
-  const sd = parseFloat(env.SIM_SD || "6");
+  const sd = c.model === 1 ? 6 : parseFloat(env.SIM_SD || "7");
+  const luckSd = c.model === 1 ? 0 : parseFloat(env.SEASON_LUCK_SD || "4");
   const runs = parseInt(env.SIM_RUNS || "1000", 10);
   const r = rng(await seedFrom(`sim|${c.day}|${Math.round(delta * 100)}`));
   const winCounts = [];
   let total = 0;
   for (let i = 0; i < runs; i++) {
     let w = 0;
+    const luck = luckSd ? luckSd * normal(r) : 0; // health and breaks: some seasons everything goes right
     for (const g of games) {
-      const m = g[3] - g[4] + delta + sd * normal(r);
+      const m = g[3] - g[4] + delta + luck + sd * normal(r);
       w += m > 0 ? 1 : m === 0 ? 0.5 : 0;
     }
     winCounts.push(w);
@@ -282,8 +343,10 @@ async function simulate(env, c, delta) {
   // Featured season: everyone shares the same bounces today.
   const fr = rng(await seedFrom(`featured|${c.day}`));
   const featured = { wins: 0, losses: 0, ties: 0, games: [] };
+  const fluck = luckSd ? luckSd * normal(fr) : 0;
+  featured.luck = Math.round(fluck * 10) / 10;
   for (const [week, opp, home, us, them] of games) {
-    const m = us - them + delta + sd * normal(fr);
+    const m = us - them + delta + fluck + sd * normal(fr);
     const totalPts = us + them;
     let ours = Math.max(0, Math.round((totalPts + m) / 2));
     let theirs = Math.max(0, Math.round((totalPts - m) / 2));
@@ -303,16 +366,16 @@ async function buildResult(env, c, moves, id, fresh) {
   const f = finalRoster(c, moves);
   const mine = [...f.kept, ...f.signed, ...f.drafted];
   const value = teamValue(mine);
-  const delta = c.k * (value - c.ts.real_value);
+  const delta = c.k * (value - (c.model === 1 ? c.ts.real_value : c.startValue));
   const sim = await simulate(env, c, delta);
   const similar = await similarSeason(env, c, sim.featured);
   const grade = (p) => (p.real_games === 0 ? "Did not play" : p.rating >= 0.9 ? "Star season" : p.rating >= 0.6 ? "Solid starter" : p.rating >= 0.3 ? "Part-time" : "Little impact");
   const reveal = (p, how) => ({
-    id: p.id, name: p.name, pos: p.pos, how, cost: p.cost, pick: p.pick,
+    id: p.id, name: p.name, pos: p.pos, how, tag: p.tag, cost: p.cost, pick: p.pick,
     realTeam: p.real_team, realGames: p.real_games, outcome: grade(p),
   });
   const out = {
-    day: c.day, rosterValue: value,
+    day: c.day, model: c.model, rosterValue: value,
     team: { season: c.season, name: c.ts.name, real: { wins: c.ts.wins, losses: c.ts.losses, ties: c.ts.ties, playoffs: c.ts.playoff_text } },
     pointsPerGame: Math.round(delta * 10) / 10,
     payroll: Math.round(payrollOf(c, moves) * 100) / 100, cap: c.cap,

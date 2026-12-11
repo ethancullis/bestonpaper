@@ -25,7 +25,7 @@ CREATE TABLE daily_order (idx INTEGER PRIMARY KEY, season INTEGER, team TEXT);
 CREATE TABLE challenge_players (
   season INTEGER, team TEXT, kind TEXT, gsis TEXT, name TEXT, pos TEXT, grp TEXT,
   age INTEGER, exp INTEGER, cost REAL, prev_games INTEGER, prev_snap REAL, prev TEXT,
-  pick INTEGER, rating REAL, real_team TEXT, real_games INTEGER
+  pick INTEGER, rating REAL, rating2 REAL, ovr INTEGER, real_team TEXT, real_games INTEGER
 );
 CREATE INDEX cp_lookup ON challenge_players(season, team);
 
