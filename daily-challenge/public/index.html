@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best on Paper: the daily NFL GM challenge</title>
+  <meta name="description" content="One real NFL team a day. Run the offseason on paper, play the season, and see if you beat what really happened.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="/">Best <span>on</span> Paper</a>
+      <nav class="tabs" aria-label="Game modes">
+        <button class="tab active" data-mode="daily">Daily challenge</button>
+        <button class="tab" data-mode="build">3-year build</button>
+      </nav>
+      <button class="ghost small" id="signin" title="Accounts are coming soon">Sign in</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="loading" class="card center">Loading today's team…</section>
+    <section id="error" class="card center hidden"></section>
+
+    <section id="build-mode" class="hidden">
+      <div class="card center">
+        <h2>3-year build is coming next</h2>
+        <p class="muted">Pick any team and year, carry your moves through three seasons, and fire or hire the head coach each offseason.</p>
+      </div>
+    </section>
+
+    <section id="daily" class="hidden">
+      <div class="hero card">
+        <div>
+          <div class="eyebrow">Today's team · <span id="day"></span></div>
+          <h1 id="team-name"></h1>
+          <p class="lead" id="team-real"></p>
+        </div>
+        <div class="countdown"><div class="muted small">New team in</div><div id="countdown">--:--:--</div></div>
+      </div>
+
+      <div id="builder">
+        <div class="capbar card">
+          <div class="capline">
+            <div><span class="muted small">Payroll</span><div id="payroll" class="big"></div></div>
+            <div><span class="muted small">Cap space</span><div id="space" class="big"></div></div>
+            <div><span class="muted small">Players</span><div id="count" class="big"></div></div>
+            <button id="play" class="primary">Lock roster and play the season</button>
+          </div>
+          <div class="meter"><div id="meter-fill"></div></div>
+          <p class="muted small how">Every player is real, but names stay hidden until your season is over. You get one try today.</p>
+        </div>
+
+        <div class="card">
+          <nav class="subtabs">
+            <button class="subtab active" data-pane="roster">Your roster</button>
+            <button class="subtab" data-pane="fa">Free agents <span id="signed-n" class="pill hidden"></span></button>
+            <button class="subtab" data-pane="draft">Draft</button>
+          </nav>
+          <div class="filters" id="filters"></div>
+          <div id="pane-roster" class="pane"></div>
+          <div id="pane-fa" class="pane hidden"></div>
+          <div id="pane-draft" class="pane hidden"></div>
+        </div>
+      </div>
+
+      <div id="results" class="hidden"></div>
+    </section>
+  </main>
+
+  <dialog id="confirm">
+    <form method="dialog">
+      <h3>Play the season?</h3>
+      <p>This is your one try for today. Your roster locks, the season plays out, and the names are revealed.</p>
+      <div class="row-end">
+        <button value="cancel" class="ghost">Not yet</button>
+        <button value="ok" class="primary">Play it</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="wrap foot muted small">
+    Data from <a href="https://github.com/nflverse" rel="noopener">nflverse</a> (CC-BY 4.0), contract figures via Over The Cap.
+    Best on Paper is not affiliated with the NFL or any team.
+  </footer>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
