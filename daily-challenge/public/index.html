@@ -60,6 +60,18 @@
         </div>
 
         <div class="card">
+          <nav class="subtabs" id="gm-modes">
+            <button class="subtab" data-gm="full">Full GM: run every spot</button>
+            <button class="subtab" data-gm="quick">Quick GM: up to 3 moves</button>
+          </nav>
+          <p class="muted small mode-note" id="mode-note"></p>
+        </div>
+
+        <div class="card" id="needs"></div>
+
+        <div class="card hidden" id="quick"></div>
+
+        <div class="card" id="full">
           <nav class="subtabs">
             <button class="subtab active" data-pane="roster">Your roster</button>
             <button class="subtab" data-pane="fa">Free agents <span id="signed-n" class="pill hidden"></span></button>

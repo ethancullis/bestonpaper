@@ -13,7 +13,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "bestonpaper-db", "database_id": "93dd85a1-4b9d-4231-9f22-9a735cd818af" }
   ],
-  "vars": { "FIRST_DAY": "2026-12-11", "SIM_RUNS": "1000", "SIM_SD": "7", "SEASON_LUCK_SD": "4" },
+  "vars": { "FIRST_DAY": "2026-12-11", "SIM_RUNS": "1000", "SIM_SD": "7", "SEASON_LUCK_SD": "4", "MODEL2_AT": "2026-12-11T16:00:00Z" },
   "observability": { "enabled": true },
   "previews": {}
 }

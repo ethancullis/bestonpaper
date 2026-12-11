@@ -7,7 +7,7 @@ const SLOTS = {
   DL: [0.8, 0.8, 0.7, 0.6], LB: [0.7, 0.6, 0.4], CB: [0.9, 0.8, 0.5], S: [0.7, 0.6],
 };
 const TZ = "America/New_York";
-// Model 2 starts when the new data has been loaded (config key v2_at, written by the loader below).
+// Model 2 starts at MODEL2_AT (a Worker variable). Ratings come from static files, so no database rows are rewritten.
 // Results saved before then keep the first model, so nobody's finished season changes.
 // Model 2: the starting roster is the team's real offseason (who it kept plus who it really signed),
 // moves are judged against that, and each simulated season gets its own health-and-luck swing.
@@ -29,30 +29,21 @@ export default {
       return json({ error: "Something went wrong on our side." }, 500);
     }
   },
-  // One-time loader for the v2 ratings: runs on a schedule until done, then does nothing.
-  async scheduled(event, env, ctx) {
-    ctx.waitUntil(loadV2(env).catch((e) => console.error("v2 load", e)));
-  },
 };
 
-// The SQL lives in daily-challenge/migrate (static assets the public can't reach: /daily-challenge/* is a 404).
-// Each file holds one statement per line, so D1's exec() can run it. Progress is kept in config, so a retry
-// picks up where the last run stopped; when everything has run, v2_at marks the moment model 2 starts.
-async function loadV2(env) {
-  const get = async (k) => (await env.DB.prepare("SELECT value FROM config WHERE key = ?").bind(k).first())?.value;
-  if (await get("v2_at")) return;
-  const files = await (await env.ASSETS.fetch("https://assets.local/daily-challenge/migrate/index.json")).json();
-  for (let i = parseInt((await get("v2_step")) || "0", 10); i < files.length; i++) {
-    const sql = await (await env.ASSETS.fetch(`https://assets.local/daily-challenge/migrate/${files[i]}`)).text();
-    try {
-      await env.DB.exec(sql);
-    } catch (e) {
-      if (!(i === 0 && /duplicate column/i.test(String(e.message || e)))) throw e;
-    }
-    await env.DB.prepare("INSERT OR REPLACE INTO config(key, value) VALUES ('v2_step', ?)").bind(String(i + 1)).run();
-  }
-  await env.DB.prepare("INSERT OR REPLACE INTO config(key, value) VALUES ('v2_at', ?)").bind(new Date().toISOString()).run();
-  console.log("v2 ratings loaded");
+// Ratings live in static files (daily-challenge/ratings/<season>.json: gsis -> [rating2, ovr]), not in D1,
+// so loading or changing them never writes a database row. The public can't reach them (/daily-challenge/* is a 404).
+const K_V2 = 2.2826; // points a game per unit of roster value on the new rating (fit on every real team-season)
+const ratingCache = new Map();
+async function ratingsFor(env, season) {
+  if (ratingCache.has(season)) return ratingCache.get(season);
+  let map = {};
+  try {
+    const res = await env.ASSETS.fetch(`https://assets.local/daily-challenge/ratings/${season}.json`);
+    if (res.ok) map = await res.json();
+  } catch (e) { console.error("ratings", e); }
+  ratingCache.set(season, map);
+  return map;
 }
 
 // ---------- pages ----------
@@ -150,12 +141,18 @@ async function loadChallenge(env, day, model) {
     env.DB.prepare("SELECT * FROM challenge_players WHERE season = ? AND (team = ? OR kind IN ('fa','draft'))").bind(season, team),
   ]);
   const config = Object.fromEntries(cfg.results.map((r) => [r.key, r.value]));
-  const v2At = config.v2_at || env.MODEL2_AT || null;
+  // MODEL2_AT (a Worker variable) is when model 2 started; results saved before it replay on model 1.
+  const v2At = env.MODEL2_AT || config.v2_at || null;
   if (model == null) model = v2At ? 2 : 1;
   const rows = people.results;
+  const ratings = await ratingsFor(env, season);
+  for (const row of rows) {
+    const r = ratings[row.gsis];
+    if (r) { row.rating2 = r[0]; row.ovr = r[1]; }
+  }
   // Model 2 plays on Best on Paper's own rating (unit grades for linemen, efficiency for skill players,
   // 75% how each player really played that year and 25% his rating going in).
-  const v2 = model !== 1 && config.ppg_per_value_v2 && rows.some((x) => x.rating2 != null);
+  const v2 = model !== 1 && rows.some((x) => x.rating2 != null);
   if (v2) for (const row of rows) row.rating = row.rating2 ?? 0;
   // Daily anonymous ids: shuffle everyone with a seed only the server knows.
   const everyone = [...new Set(rows.map((r) => r.gsis))].sort();
@@ -187,7 +184,7 @@ async function loadChallenge(env, day, model) {
 
   const c = {
     day, season, team, model, v2At, ts: ts.results[0], cap: cap.results[0].cap, minSalary: cap.results[0].min_salary,
-    k: parseFloat(v2 ? config.ppg_per_value_v2 : config.ppg_per_value), roster, fa, draft, ourPicks,
+    k: v2 ? parseFloat(config.ppg_per_value_v2 || K_V2) : parseFloat(config.ppg_per_value), roster, fa, draft, ourPicks,
   };
   const realPicks = Object.fromEntries(draft.filter((d) => d.team === team).map((d) => [d.pick, d.id]));
   const start = { cut: [], sign: [], draft: realPicks };
@@ -232,6 +229,7 @@ async function today(request, env) {
     roster: c.roster.map(publicPlayer),
     freeAgents: c.fa.map(publicPlayer),
     draft: { ourPicks: c.ourPicks, prospects: c.draft.map(publicPlayer), realPicks: Object.fromEntries(c.draft.filter((d) => d.team === c.team).map((d) => [d.pick, d.id])) },
+    quick: { moves: QUICK_MOVES },
   };
   if (played) body.result = await buildResult(env, await challengeFor(env, c, played), JSON.parse(played.moves), id, false);
   return json(body, 200, headers);
@@ -250,19 +248,31 @@ async function submit(request, env) {
 
   let input;
   try { input = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
-  const moves = validate(c, input);
+  const mode = input.mode === "quick" && c.model !== 1 ? "quick" : "full";
+  const moves = mode === "quick" ? validate(c, expandQuick(c, input)) : validate(c, input);
   if (moves.error) return json({ error: moves.error }, 400);
+  if (mode === "quick") moves.mode = "quick";
 
   const result = await buildResult(env, c, moves, id, true);
-  const ins = await env.DB.prepare(
-    "INSERT OR IGNORE INTO results (day, anon_id, user_id, season, team, avg_wins, fw, fl, ft, roster_value, moves, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-  ).bind(day, id, null, c.season, c.team, result.sim.avgWins, result.sim.featured.wins, result.sim.featured.losses, result.sim.featured.ties,
-    result.rosterValue, JSON.stringify(moves), new Date().toISOString()).run();
+  // If the save fails (for example the database is refusing writes for the day), the player still gets
+  // the season they just played; it just can't count in today's rankings.
+  let ins;
+  try {
+    ins = await env.DB.prepare(
+      "INSERT OR IGNORE INTO results (day, anon_id, user_id, season, team, avg_wins, fw, fl, ft, roster_value, moves, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+    ).bind(day, id, null, c.season, c.team, result.sim.avgWins, result.sim.featured.wins, result.sim.featured.losses, result.sim.featured.ties,
+      result.rosterValue, JSON.stringify(moves), new Date().toISOString()).run();
+  } catch (e) {
+    console.error("save failed", e);
+    try { result.ranking = await ranking(env, day, result.sim.avgWins, mode, false); } catch { result.ranking = null; }
+    result.saved = false;
+    return json({ result });
+  }
   if (!ins.meta.changes) {
     const first = await env.DB.prepare("SELECT moves, created_at FROM results WHERE day = ? AND anon_id = ?").bind(day, id).first();
     return json({ alreadyPlayed: true, result: await buildResult(env, await challengeFor(env, c, first), JSON.parse(first.moves), id, false) });
   }
-  result.ranking = await ranking(env, day, result.sim.avgWins);
+  result.ranking = await ranking(env, day, result.sim.avgWins, mode);
   delete result.rosterValue;
   return json({ result });
 }
@@ -272,6 +282,29 @@ async function challengeFor(env, c, row) {
   const cutoff = c.v2At;
   if (c.model !== 1 && cutoff && row.created_at && row.created_at < cutoff) return loadChallenge(env, c.day, 1);
   return c;
+}
+
+// Quick mode: up to QUICK_MOVES signings, each one replacing the lowest-rated player at his position,
+// plus a choice at the team's first pick. Everything else stays as the real team had it.
+// app.js mirrors this rule so the page shows the same roster the server plays.
+const QUICK_MOVES = 3;
+function expandQuick(c, input) {
+  const faById = new Map(c.fa.map((p) => [p.id, p]));
+  const sign = [...new Set(input.sign || [])].filter((x) => faById.has(x)).slice(0, QUICK_MOVES);
+  const cut = quickCuts(c.roster, sign.map((x) => faById.get(x)));
+  const draft = Object.fromEntries(c.draft.filter((d) => d.team === c.team).map((d) => [d.pick, d.id]));
+  const first = c.ourPicks[0];
+  if (first != null && input.draft && Object.prototype.hasOwnProperty.call(input.draft, first)) draft[first] = input.draft[first] || null;
+  return { cut, sign, draft };
+}
+function quickCuts(roster, signings) {
+  const cut = new Set();
+  for (const s of signings) {
+    const same = roster.filter((p) => p.pos === s.pos && !cut.has(p.id))
+      .sort((a, b) => (a.ovr ?? 50) - (b.ovr ?? 50) || (a.prev_snap ?? 0) - (b.prev_snap ?? 0) || b.cost - a.cost);
+    if (same.length) cut.add(same[0].id);
+  }
+  return [...cut];
 }
 
 function validate(c, input) {
@@ -387,16 +420,24 @@ async function buildResult(env, c, moves, id, fresh) {
       cut: f.cutPlayers.map((p) => reveal(p, "cut")).sort((a, b) => b.cost - a.cost),
     },
   };
-  if (!fresh) out.ranking = await ranking(env, c.day, (await env.DB.prepare("SELECT avg_wins FROM results WHERE day = ? AND anon_id = ?").bind(c.day, id).first())?.avg_wins ?? sim.avgWins);
+  out.mode = moves.mode === "quick" ? "quick" : "full";
+  if (!fresh) {
+    const mineRow = await env.DB.prepare("SELECT avg_wins FROM results WHERE day = ? AND anon_id = ?").bind(c.day, id).first();
+    out.ranking = await ranking(env, c.day, mineRow?.avg_wins ?? sim.avgWins, out.mode);
+  }
   return out; // rosterValue is stripped by json() before anything reaches the browser
 }
 
-async function ranking(env, day, avgWins) {
+// Quick-mode and full-mode GMs are ranked separately, since quick mode allows far fewer moves.
+// The mode is kept inside the saved moves, so no table change was needed.
+async function ranking(env, day, avgWins, mode = "full", included = true) {
   const row = await env.DB.prepare(
-    "SELECT COUNT(*) AS n, SUM(CASE WHEN avg_wins < ? THEN 1 ELSE 0 END) AS below, AVG(avg_wins) AS avg FROM results WHERE day = ?",
-  ).bind(avgWins, day).first();
+    "SELECT COUNT(*) AS n, SUM(CASE WHEN avg_wins < ? THEN 1 ELSE 0 END) AS below, AVG(avg_wins) AS avg FROM results WHERE day = ? AND COALESCE(json_extract(moves, '$.mode'), 'full') = ?",
+  ).bind(avgWins, day, mode).first();
+  if (!included) row.n += 1; // the player's own unsaved season, counted for the percentage below
   const others = Math.max(row.n - 1, 0);
   return {
+    mode,
     players: row.n,
     betterThanPct: others ? Math.round((row.below / others) * 100) : null,
     averageWins: row.avg ? Math.round(row.avg * 10) / 10 : null,
