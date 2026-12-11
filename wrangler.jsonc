@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "bestonpaper",
+  "main": "daily-challenge/src/index.js",
+  "compatibility_date": "2026-12-08",
+  // The whole repo is the site. .assetsignore keeps code and raw data out.
+  // The Worker runs first so it can send / to /daily and serve the original game at /classic.
+  "assets": { "directory": ".", "binding": "ASSETS", "run_worker_first": true },
+  "routes": [
+    { "pattern": "bestonpaper.com", "custom_domain": true },
+    { "pattern": "www.bestonpaper.com", "custom_domain": true }
+  ],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "bestonpaper-db", "database_id": "93dd85a1-4b9d-4231-9f22-9a735cd818af" }
+  ],
+  "vars": { "FIRST_DAY": "2026-12-11", "SIM_RUNS": "1000", "SIM_SD": "6" },
+  "observability": { "enabled": true },
+  "previews": {}
+}

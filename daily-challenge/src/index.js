@@ -1,5 +1,5 @@
 // Best on Paper: daily challenge API.
-// Static pages come from ./public; this Worker answers /api/*.
+// Serves the whole site: the daily challenge at /daily, the original game at /classic, and /api/*.
 // Player names never leave the server until the season has been played.
 
 const SLOTS = {
@@ -12,16 +12,59 @@ const COOKIE = "bop_id";
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const path = url.pathname;
     try {
-      if (url.pathname === "/api/today" && request.method === "GET") return await today(request, env);
-      if (url.pathname === "/api/submit" && request.method === "POST") return await submit(request, env);
-      return json({ error: "Not found" }, 404);
+      if (path.startsWith("/api/")) {
+        if (path === "/api/today" && request.method === "GET") return await today(request, env);
+        if (path === "/api/submit" && request.method === "POST") return await submit(request, env);
+        return json({ error: "Not found" }, 404);
+      }
+      return await site(request, env, url);
     } catch (err) {
       console.error(err);
       return json({ error: "Something went wrong on our side." }, 500);
     }
   },
 };
+
+// ---------- pages ----------
+// /daily      the daily challenge (daily-challenge/public)
+// /classic    the original scenario game (index.html at the repo root, unchanged)
+// /           sends people to /daily
+// Everything else (seasons/, brand/, denver-2022) is served from the repo as before.
+const DAILY_DIR = "/daily-challenge/public";
+
+function redirect(url, to, status = 302) {
+  return Response.redirect(new URL(to, url).toString(), status);
+}
+
+function asset(env, request, url, path) {
+  const u = new URL(url);
+  u.pathname = path;
+  u.search = "";
+  return env.ASSETS.fetch(new Request(u.toString(), { method: request.method === "HEAD" ? "HEAD" : "GET", headers: request.headers }));
+}
+
+async function site(request, env, url) {
+  const path = url.pathname;
+  if (path === "/" || path === "/index.html") return redirect(url, "/daily");
+  if (path === "/daily/") return redirect(url, "/daily", 301);
+  if (path === "/daily") return asset(env, request, url, DAILY_DIR + "/");
+  if (path.startsWith("/daily/")) return asset(env, request, url, DAILY_DIR + path.slice("/daily".length));
+  if (path === "/classic") return redirect(url, "/classic/", 301);
+  if (path === "/selectteam" || path === "/selectteam/") return redirect(url, "/classic/selectteam");
+  if (path === "/classic/selectteam" || path === "/classic/selectteam/") return redirect(url, "/classic/#selectteam");
+  if (path === "/classic/") {
+    const res = await asset(env, request, url, "/");
+    return new HTMLRewriter()
+      .on('a[data-nav="random"]', { element: (el) => el.setAttribute("href", "/classic/") })
+      .on('a[data-nav="select"]', { element: (el) => el.setAttribute("href", "/classic/selectteam") })
+      .on('nav.topnav', { element: (el) => el.append('<a href="/daily">Daily challenge</a>', { html: true }) })
+      .transform(res);
+  }
+  if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
+  return env.ASSETS.fetch(request);
+}
 
 // ---------- time ----------
 function easternParts(date) {
