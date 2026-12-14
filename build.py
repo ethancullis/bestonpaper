@@ -46,3 +46,20 @@ daily=dh+'<script>\n'+prelude+'\n</script>\n<script>\n'+r('src/engine.js')+'\n</
 os.makedirs(os.path.join(d,'daily-challenge/public'),exist_ok=True)
 open(os.path.join(d,'daily-challenge/public/index.html'),'w').write(daily)
 print('daily', len(daily), 'kept', len(kept), 'replaced', sorted(n for n,_ in dropped))
+
+# ---- Survivor (/survivor) and 3-Year (/3-year): the classic game with src/modes.js in its block ----
+mh=head.replace('<title>Best on Paper</title>','<title>Best on Paper: Survivor and 3-Year</title>')
+mh=mh.replace('<a class="logo" href="/"','<a class="logo" href="/daily"')
+NAV_OLD='<a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a>'
+assert NAV_OLD in mh, 'modes nav not set'
+mh=mh.replace(NAV_OLD,'<a href="/daily" data-nav="daily">Daily</a><a href="/survivor" data-nav="survivor">Survivor</a><a href="/3-year" data-nav="3year">3-Year</a><a href="/classic/" data-nav="classic">Classic</a>')
+mh=mh.replace('</style>','.topnav{overflow-x:auto;scrollbar-width:none}</style>',1)
+mh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. In 3-Year, players you add keep their real later-season production wherever they really played. Cap figures are estimates. Player names stay hidden until you lock in.</div>',mh,flags=re.S)
+app=r('src/app4.js'); END="if(SELECT) render(); else randomTeam();\n}"
+assert app.rstrip().endswith(END.strip()), 'app4 end changed'
+app=app.rstrip()[:-len(END.strip())]
+app=app.replace("{ const a=document.querySelector(`[data-nav=\"${SELECT?'select':'random'}\"]`); if(a) a.classList.add('on'); }\n","")
+modes=mh+'<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+app+'\n'+r('src/modes.js')+'\n}\n</script>\n</body>\n</html>\n'
+os.makedirs(os.path.join(d,'modes'),exist_ok=True)
+open(os.path.join(d,'modes/index.html'),'w').write(modes)
+print('modes', len(modes))

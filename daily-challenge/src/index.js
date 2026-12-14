@@ -15,6 +15,8 @@ export default {
       if (path.startsWith("/api/")) {
         if (path === "/api/today" && request.method === "GET") return await today(request, env);
         if (path === "/api/finish" && request.method === "POST") return await finish(request, env);
+        if (path === "/api/run" && request.method === "POST") return await saveRun(request, env);
+        if (path === "/api/board" && request.method === "GET") return await board(request, env, url);
         return json({ error: "Not found" }, 404);
       }
       return await site(request, env, url);
@@ -48,8 +50,10 @@ async function site(request, env, url) {
   const path = url.pathname;
   if (path === "/" || path === "/index.html") return redirect(url, "/daily");
   if (path === "/daily/") return redirect(url, "/daily", 301);
-  if (path === "/daily") return asset(env, request, url, DAILY_DIR + "/");
   if (path.startsWith("/daily/")) return asset(env, request, url, DAILY_DIR + path.slice("/daily".length));
+  if (path === "/survivor" || path === "/3-year") return modesPage(request);
+  if (path === "/survivor/" || path === "/3-year/") return redirect(url, path.slice(0, -1), 301);
+  if (/^\/seasons\/20(1[1-9]|2[0-5])\/players\.json$/.test(path)) return fromRepo(path.slice(1), "application/json; charset=utf-8", request);
   if (path === "/classic") return redirect(url, "/classic/", 301);
   if (path === "/selectteam" || path === "/selectteam/") return redirect(url, "/classic/selectteam");
   if (path === "/classic/selectteam" || path === "/classic/selectteam/") return redirect(url, "/classic/#selectteam");
@@ -58,8 +62,12 @@ async function site(request, env, url) {
     return new HTMLRewriter()
       .on('a[data-nav="random"]', { element: (el) => el.setAttribute("href", "/classic/") })
       .on('a[data-nav="select"]', { element: (el) => el.setAttribute("href", "/classic/selectteam") })
-      .on('nav.topnav', { element: (el) => el.append('<a href="/daily">Daily challenge</a>', { html: true }) })
+      .on('nav.topnav', { element: (el) => el.append('<a href="/daily">Daily challenge</a>' + MODE_LINKS, { html: true }) })
       .transform(res);
+  }
+  if (path === "/daily") {
+    const res = await asset(env, request, url, DAILY_DIR + "/");
+    return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(res);
   }
   if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
   return env.ASSETS.fetch(request);
@@ -216,4 +224,78 @@ function json(body, status = 200, headers = {}) {
   return new Response(JSON.stringify(body), {
     status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...headers },
   });
+}
+
+// ---------- Survivor and 3-Year ----------
+// The page (modes/index.html) and the per-season player files (seasons/*/players.json) come from the repo's "modes" branch.
+// Runs live in mode_runs: one row per run, ranked by score (Survivor: seasons survived; 3-Year: wins above the real team).
+const REPO = "https://raw.githubusercontent.com/ethancullis/bestonpaper/modes/";
+const MODE_LINKS = '<a href="/survivor">Survivor</a><a href="/3-year">3-Year</a>';
+async function fromRepo(file, type, request) {
+  const res = await fetch(REPO + file, { cf: { cacheTtl: 300, cacheEverything: true } });
+  if (!res.ok) return new Response(res.status === 404 ? "Not found" : "Updating, try again in a minute.", { status: res.status === 404 ? 404 : 503 });
+  return new Response(request.method === "HEAD" ? null : res.body, { headers: { "Content-Type": type, "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" } });
+}
+function modesPage(request) { return fromRepo("modes/index.html", "text/html; charset=utf-8", request); }
+
+const RUN_MODES = { survivor: "survivor", "3year": "3year" };
+function cleanNick(n) { return String(n || "").replace(/[^\p{L}\p{N} ._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20); }
+async function saveRun(request, env) {
+  let id = anonId(request);
+  const headers = {};
+  if (!id) { id = crypto.randomUUID(); headers["Set-Cookie"] = cookieHeader(id); }
+  let b;
+  try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  const mode = RUN_MODES[b.mode], nickname = cleanNick(b.nickname), runId = String(b.runId || "");
+  const seasons = Array.isArray(b.seasons) ? b.seasons : [];
+  if (!mode || !nickname || !/^[\w-]{6,40}$/.test(runId) || !seasons.length || seasons.length > 60) return json({ error: "Bad request." }, 400);
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const real = [];
+  for (const s of seasons) {
+    if (!int(s.y, 2011, 2025) || typeof s.T !== "string" || !/^[A-Z]{2,3}$/.test(s.T) || !int(s.w, 0, 17) || !int(s.l, 0, 17) || !int(s.t, 0, 3)) return json({ error: "That run doesn't add up." }, 400);
+    const ts = await env.DB.prepare("SELECT wins, losses, ties, name FROM team_seasons WHERE season = ? AND team = ?").bind(s.y, s.T).first();
+    if (!ts || s.w + s.l + s.t !== ts.wins + ts.losses + ts.ties) return json({ error: "That run doesn't add up." }, 400);
+    real.push(ts);
+  }
+  const pct = (w, l, t) => (w + t / 2) / (w + l + t);
+  let score, detail;
+  if (mode === "survivor") {
+    const beat = seasons.map((s, i) => pct(s.w, s.l, s.t) > pct(real[i].wins, real[i].losses, real[i].ties));
+    if (beat.slice(0, -1).some((x) => !x)) return json({ error: "That run doesn't add up." }, 400);
+    score = beat.filter(Boolean).length;
+    const best = seasons.map((s, i) => ({ s, gap: s.w - real[i].wins })).sort((a, b) => b.gap - a.gap)[0];
+    detail = score ? `Best: ${best.s.y} ${real[seasons.indexOf(best.s)].name}, ${best.s.w}-${best.s.l}${best.s.t ? "-" + best.s.t : ""}` : `${seasons[0].y} ${real[0].name}`;
+  } else {
+    if (seasons.length !== 3 || seasons.some((s, i) => s.T !== seasons[0].T || s.y !== seasons[0].y + i)) return json({ error: "That run doesn't add up." }, 400);
+    const mine = seasons.reduce((a, s) => a + s.w + s.t / 2, 0), theirs = real.reduce((a, r) => a + r.wins + r.ties / 2, 0);
+    score = mine - theirs;
+    detail = `${real[0].name.replace(/^.* /, "")} ${seasons[0].y}-${seasons[2].y % 100}: ${seasons.map((s) => s.w + "-" + s.l + (s.t ? "-" + s.t : "")).join(", ")}`;
+  }
+  const now = new Date().toISOString();
+  const existing = await env.DB.prepare("SELECT anon_id FROM mode_runs WHERE run_id = ?").bind(runId).first();
+  if (existing && existing.anon_id !== id) return json({ error: "That run belongs to someone else." }, 403);
+  await env.DB.prepare(
+    `INSERT INTO mode_runs (run_id, mode, anon_id, user_id, nickname, score, seasons, detail, created_at) VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?)
+     ON CONFLICT(run_id) DO UPDATE SET nickname = excluded.nickname`,
+  ).bind(runId, mode, id, nickname, score, JSON.stringify(seasons), detail, now).run();
+  const row = await env.DB.prepare("SELECT score, created_at FROM mode_runs WHERE run_id = ?").bind(runId).first();
+  const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM mode_runs WHERE mode = ? AND (score > ? OR (score = ? AND created_at < ?))").bind(mode, row.score, row.score, row.created_at).first();
+  const total = (await env.DB.prepare("SELECT COUNT(*) AS n FROM mode_runs WHERE mode = ?").bind(mode).first()).n;
+  return json({ ok: true, score: row.score, rank: r.n + 1, total }, 200, headers);
+}
+async function board(request, env, url) {
+  const mode = RUN_MODES[url.searchParams.get("mode")];
+  if (!mode) return json({ error: "Bad request." }, 400);
+  const { results } = await env.DB.prepare("SELECT nickname, score, detail FROM mode_runs WHERE mode = ? ORDER BY score DESC, created_at ASC LIMIT 20").bind(mode).all();
+  const total = (await env.DB.prepare("SELECT COUNT(*) AS n FROM mode_runs WHERE mode = ?").bind(mode).first()).n;
+  let me = null;
+  const id = anonId(request);
+  if (id) {
+    const row = await env.DB.prepare("SELECT score, created_at FROM mode_runs WHERE mode = ? AND anon_id = ? ORDER BY score DESC, created_at ASC LIMIT 1").bind(mode, id).first();
+    if (row) {
+      const r = await env.DB.prepare("SELECT COUNT(*) AS n FROM mode_runs WHERE mode = ? AND (score > ? OR (score = ? AND created_at < ?))").bind(mode, row.score, row.score, row.created_at).first();
+      me = { score: row.score, rank: r.n + 1 };
+    }
+  }
+  return json({ top: results, total, me });
 }

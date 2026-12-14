@@ -37,3 +37,18 @@ CREATE TABLE IF NOT EXISTS results (
   PRIMARY KEY (day, anon_id)
 );
 CREATE INDEX IF NOT EXISTS results_day ON results(day, avg_wins);
+
+-- Survivor and 3-Year runs (one row per run; nickname only, no account needed yet)
+CREATE TABLE IF NOT EXISTS mode_runs (
+  run_id TEXT PRIMARY KEY,
+  mode TEXT NOT NULL,          -- 'survivor' or '3year'
+  anon_id TEXT NOT NULL,       -- bop_id cookie
+  user_id TEXT,                -- for sign-in later
+  nickname TEXT NOT NULL,
+  score REAL NOT NULL,         -- survivor: seasons survived; 3year: wins above the real team
+  seasons TEXT NOT NULL,       -- JSON [{y,T,w,l,t}]
+  detail TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS mode_runs_rank ON mode_runs (mode, score DESC, created_at);
+CREATE INDEX IF NOT EXISTS mode_runs_anon ON mode_runs (mode, anon_id);

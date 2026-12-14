@@ -289,6 +289,14 @@ for y in YEARS:
                   'playoff_teams': 7 if y >= 2020 else 6, 'league_epa': {'pass': round(lp, 4), 'run': round(lr, 4)}, 'teams': units, 'names': nm, 'games': gl}
     os.makedirs(f'{OUT}/{y}', exist_ok=True)
     json.dump(season_out, open(f'{OUT}/{y}/season.json', 'w'), separators=(',', ':'))
+    # every player's team, games and per-game value this season (lets moves carry into later seasons)
+    pl = {}
+    for pid, r in L.iterrows():
+        v = val_real.get(pid)
+        if not v or r.g < 1: continue
+        if all(abs(x) < 0.0005 for x in v.values()): continue
+        pl[pid] = [r.team, int(r.g), v['pass'], v['run'], v['dpass'], v['drun'], v['sack'], r.grp, r['name']]
+    json.dump(pl, open(f'{OUT}/{y}/players.json', 'w'), separators=(',', ':'))
     index['years'][y] = {}
 
     groups = ['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']
