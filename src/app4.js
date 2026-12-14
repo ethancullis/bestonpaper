@@ -49,6 +49,7 @@ async function home(app){
   const on=app.querySelector('.yrs .on'); if(on && on.scrollIntoView) on.scrollIntoView({block:'nearest', inline:'center'});
 }
 async function randomTeam(){
+  if(window.BOP_MODE) return window.BOP_MODE.home();
   try{ if(!S.idx) S.idx = await getJSON('index.json'); const ys=Object.keys(S.idx.years); const y=+ys[Math.floor(Math.random()*ys.length)]; const ts=Object.keys(S.idx.years[y]); return load(y, ts[Math.floor(Math.random()*ts.length)], true); }
   catch(e){ $('#app').innerHTML='<div class="box">Could not load a team. Try refreshing.</div>'; }
 }
@@ -87,7 +88,7 @@ function capInfo(){
   const used = S.team.slots.reduce((a,s,i)=>{ const c=slotPick(i); return a+(c?c.cost||0:0); },0);
   return {room, used, left: Math.round((room-used)*10)/10};
 }
-function realChoice(){ return {slots:S.team.slots.map(s=>s.real), draft:S.team.draft?S.team.draft.real:null, dl:{acq:S.team.acquired.map(c=>c.id), keep:[], buy:null}}; }
+function realChoice(){ return {isReal:true, slots:S.team.slots.map(s=>s.real), draft:S.team.draft?S.team.draft.real:null, dl:{acq:S.team.acquired.map(c=>c.id), keep:[], buy:null}}; }
 function myChoice(){ return {slots:S.choice.slots.slice(), draft:S.choice.draft, dl:S.season?S.season.dl:{acq:S.team.acquired.map(c=>c.id), keep:[], buy:null}}; }
 
 // ---- team model ----
@@ -120,6 +121,9 @@ function teamFor(i, kind, ch, inj, dlDone){
   const rq = ch.dl.startRookie && after ? S.team.draft && S.team.draft.cands.find(x=>x.id===ch.draft) : null;
   if(rq && rq.grp==='QB'){ const vet=currentQBVal(kind), rv = real ? (rq.real||ZERO) : {...ZERO, pass:0.04*Math.max(.4,1-(rq.pick-1)/40)}; addV(t, vet, -1); if(!out(rq.id)) addV(t, rv, 1); t.rookieQB=rq; }
   if(!real) here.forEach(c=>{ const f=fitFor(c, c.first?'mid':'pre')[0], b=FITV[f]; if(['DL','LB','DB'].includes(c.grp)) t.defPass-=b; else t.offPass+=b; });
+  // modes that carry your moves into later seasons (3-Year): players you added stay, players you passed on stay gone
+  if(window.BOP_MODE && window.BOP_MODE.carry && !ch.isReal) window.BOP_MODE.carry(ch).forEach(x=>{ const v=real?x.real:x.paper;
+    if(x.sign<0){ managed.add(x.id); gone.add(x.id); addV(t, v, -x.share); } else if(!out(x.id)){ here.push(x.c); addV(t, v, 1); } });
   // everyone starts healthy: add back what real injuries cost the rest of the roster, then take out today's injuries
   if(real){ S.team.keys.forEach(k=>{ if(managed.has(k.id)||gone.has(k.id)) return; const m=Math.max(0,1-k.g/ng); addV(t, k.real, m); if(out(k.id)) addV(t, k.real, -1); }); }
   // names
@@ -230,16 +234,16 @@ function navBar(ok, label){ const c=capInfo(); return `<div class="bar"><button 
 function bindNav(){ $('#back').onclick=()=>{ if(S.step===0){ if(SELECT) S.view='home'; else return randomTeam(); } else S.step--; render(); }; const n=$('#next'); if(n) n.onclick=()=>{ S.step++; render(); }; }
 function intro(app){
   const tm=S.team, p=tm.prev||{w:0,l:0,t:0,pf:0,pa:0}, y=S.year, c=capInfo();
-  app.innerHTML=`<div class="step">${S.random?'Random team · ':''}${city(S.T,y)} · ${y} offseason</div><h1>${S.random?`You've got the ${y} ${city(S.T,y)} job.`:"You're the GM. Build a winner."}</h1>
+  app.innerHTML=`<div class="step">${window.BOP_MODE?window.BOP_MODE.label()+' · ':S.random?'Random team · ':''}${city(S.T,y)} · ${y} offseason</div><h1>${S.random?`You've got the ${y} ${city(S.T,y)} job.`:"You're the GM. Build a winner."}</h1>
    <div class="box kv"><div><b>${p.w}–${p.l}${p.t?'–'+p.t:''}</b><small>${y-1} record</small></div><div><b>${p.pf}</b><small>Pts for</small></div><div><b>${p.pa}</b><small>Pts against</small></div></div>
    <div class="box note"><b>Head coach:</b> ${esc(tm.coach||'—')}. Everything you don't change stays as it really was in ${y}.</div>
    <div class="box"><b>Your calls</b><table style="margin-top:6px">
     ${tm.slots.map((s,i)=>`<tr><td>${GRPNAME[s.grp]}</td><td class="r muted">the team's biggest real addition here, or someone else</td></tr>`).join('')}
     ${tm.draft?`<tr><td>Draft</td><td class="r muted">pick #${tm.draft.pick}</td></tr>`:''}
     <tr><td>Trade deadline</td><td class="r muted">after Week ${S.sea.deadline_week}</td></tr></table></div>
-   ${needsBoard('pre', false)}
+   ${needsBoard('pre', false)}${window.BOP_MODE&&window.BOP_MODE.introExtra?window.BOP_MODE.introExtra():''}
    <p class="muted note">Names stay hidden until you lock in. Cap figures are estimates.</p>
-   <div class="bar"><button class="ghost" id="back">${SELECT?'All teams':'New random team'}</button><span class="cap">Cap room <b>~$${c.room.toFixed(1)}M</b></span><button id="next">Start</button></div>`;
+   <div class="bar"><button class="ghost" id="back">${window.BOP_MODE?'Back':SELECT?'All teams':'New random team'}</button><span class="cap">Cap room <b>~$${c.room.toFixed(1)}M</b></span><button id="next">Start</button></div>`;
   bindNav();
 }
 const TAGL = 'ABCDEFG';
@@ -530,6 +534,7 @@ function summary(app){
    <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">${SELECT?'Pick another team':'Another random team'}</button></div>`;
   $('#again').onclick=()=>{ newSeason(); S.mode='weekly'; render(); };
   $('#other').onclick=()=>{ S.season=null; if(SELECT){ S.view='home'; render(); } else randomTeam(); };
+  if(window.BOP_MODE) window.BOP_MODE.summary(app);
   const c=myChoice(), real=realChoice();
   const after=b=>distribution('real',c,NS,rd=>distribution('paper',c,Math.round(NS/2),pp=>drawDist(rd,pp,b)));
   if(S.baseline) after(S.baseline); else distribution('real',real,NS,b=>{ S.baseline=b; after(b); });
