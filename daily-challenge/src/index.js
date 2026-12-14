@@ -227,9 +227,9 @@ function json(body, status = 200, headers = {}) {
 }
 
 // ---------- Survivor and 3-Year ----------
-// The page (modes/index.html) and the per-season player files (seasons/*/players.json) come from the repo's "modes" branch.
+// The page (modes/index.html) and the per-season player files (seasons/*/players.json) come from the repo's "daily-challenge" branch.
 // Runs live in mode_runs: one row per run, ranked by score (Survivor: seasons survived; 3-Year: wins above the real team).
-const REPO = "https://raw.githubusercontent.com/ethancullis/bestonpaper/modes/";
+const REPO = "https://raw.githubusercontent.com/ethancullis/bestonpaper/daily-challenge/";
 const MODE_LINKS = '<a href="/survivor">Survivor</a><a href="/3-year">3-Year</a>';
 async function fromRepo(file, type, request) {
   const res = await fetch(REPO + file, { cf: { cacheTtl: 300, cacheEverything: true } });
