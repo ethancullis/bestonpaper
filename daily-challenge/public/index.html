@@ -411,32 +411,6 @@ function needsBoard(kind, compact){
 const needOf = (grp, kind) => { const n=(kind==='mid'?S.team.needs_mid:S.team.needs_pre||[]).find(x=>x.grp===grp); return n?n.level:null; };
 
 // ---- team fit (built from data: coach history, front, offense style, role) ----
-function fitFor(c, ctx){
-  ctx=ctx||'pre'; const tm=S.team, coach=tm.coach, rate=S.sea.teams[S.T].pass_rate, need=needOf(c.grp, ctx), why=[]; let sc=0;
-  const pc = ctx==='mid' ? c.cur_coach : c.prev_coach;
-  if(pc && coach && pc===coach){ sc+=2; why.push(`Already plays for ${coach}`); }
-  if(c.grp==='QB' && !c.pick){
-    if(rate>=.62 && c.ypa>=7.4){ sc+=1; why.push('Big-play passer for a pass-first offense'); }
-    if(rate<=.57 && c.rush_g>=15){ sc+=1; why.push('Mobile QB for a run-first offense'); }
-    if(rate>=.62 && c.ypa && c.ypa<6.6){ sc-=1; why.push('Short-area passer in a pass-heavy offense'); }
-    if(c.age>=36){ sc-=1; why.push(`Age ${c.age}`); }
-  }
-  const pos=c.prev_pos||c.pos;
-  const lastSk=((c.hist||[]).filter(h=>!h.dnp).slice(-1)[0]||{}).sk||0, rusher = lastSk>=3 || (c.first&&c.first.sk>=2) || (c.pick && ['DE','OLB','EDGE'].includes(c.pos));
-  if(['DL','LB'].includes(c.grp) && tm.front && rusher && ['DE','OLB','LB','EDGE'].includes(pos)){
-    if(tm.front==='3-4' && pos==='DE'){ sc-=1; why.push('Would move from hand-down end to stand-up linebacker in a 3-4'); }
-    else if(tm.front==='4-3' && pos==='OLB'){ sc-=1; why.push('Would move from stand-up linebacker to hand-down end in a 4-3'); }
-    else if(tm.front==='3-4' && pos==='OLB'){ sc+=1; why.push('Already plays in a 3-4 front'); }
-    else if(tm.front==='4-3' && pos==='DE'){ sc+=1; why.push('Already plays in a 4-3 front'); }
-  }
-  if(c.grp!=='QB' || !c.pick){
-    if(need==='Critical'||need==='High'){ sc+=1; why.push(c.pick?'Fills a big need right away':'Steps straight into a starting role'); }
-    if(need==='Low'){ sc-=1; why.push('Crowded position, smaller role'); }
-  }
-  if(c.grp==='QB' && c.pick) why.push('Rookie QB: he starts only if he really did for this team, or if you hand him the job at the deadline');
-  const g = sc>=2?'Strong':sc>=0?'OK':'Mixed';
-  return [g, why.slice(0,2).join('. ') || 'Nothing stands out either way'];
-}
 const FITV = {Strong:0.008, OK:0, Mixed:-0.008};
 const fitLine = f => `<div class="fit"><span class="badge b-${f[0]}">${f[0]} fit</span> ${esc(f[1])}</div>`;
 
@@ -738,10 +712,52 @@ function plan(ch, kind, after, gone){
   const taken=new Set(), out=[], moves=ch.adds.map(id=>({c:byId(id), dl:false})).filter(m=>m.c);
   if(after) (ch.dl.buys||[]).forEach(id=>{ const c=dlById(id); if(c) moves.push({c, dl:true}); });
   // who starts is decided on paper, the way a coach would going in; how he actually plays comes later
+  // when everyone involved has a rating, the coach goes by the ratings the player sees on the cards
+  const R=id=>(S.market&&S.market.ovr||{})[id];
   moves.forEach(m=>{ const v=vsum(m.dl?vDL(m.c,'paper'):V(m.c,'paper'));
-    const ks=keysOf(m.c.grp).filter(k=>!taken.has(k.id) && !(gone&&gone.has(k.id))).sort((a,b)=>vsum(a.real)-vsum(b.real)), d=ks[0];
-    if(d && vsum(d.real)<v){ taken.add(d.id); out.push({...m, d}); } else out.push({...m, d:null}); });
+    const ks=keysOf(m.c.grp).filter(k=>!taken.has(k.id) && !(gone&&gone.has(k.id))), byR=m.c.ovr!=null && ks.length && ks.every(k=>R(k.id)!=null);
+    ks.sort(byR ? (a,b)=>R(a.id)-R(b.id) : (a,b)=>vsum(a.real)-vsum(b.real)); const d=ks[0];
+    if(d && (byR ? R(d.id)<m.c.ovr : vsum(d.real)<v)){ taken.add(d.id); out.push({...m, d}); } else out.push({...m, d:null}); });
   return out;
+}
+// ---- team fit: scheme and coach, plus whether he'd actually start for you ----
+// role: {d: the starter he'd replace, or null} from the same depth logic the season uses. null = unknown (draft picks, the real deadline deals).
+function roleOf(c, ctx){
+  const mid = ctx==='mid', ch=myChoice();
+  if(mid){ if(!dlById(c.id)) return null; const sel=((S.season&&S.season.dlSel)||ch.dl.buys||[]).filter(id=>id!==c.id); ch.dl={...ch.dl, buys:[...sel, c.id]}; }
+  else { if(c.pick || !byId(c.id)) return null; ch.adds=ch.adds.filter(id=>id!==c.id); ch.adds.push(c.id); }
+  const gone=new Set(), dr=S.team.draft; if(dr && ch.draft && ch.draft!==dr.real) gone.add(dr.real);
+  const m=plan(ch,'paper',mid,gone).find(x=>x.c.id===c.id); return m?{d:m.d}:null;
+}
+function fitFor(c, ctx, role){
+  ctx=ctx||'pre'; const tm=S.team, coach=tm.coach, rate=S.sea.teams[S.T].pass_rate, need=needOf(c.grp, ctx), why=[]; let sc=0;
+  if(role===undefined) role=roleOf(c, ctx);
+  if(role){ if(role.d){ const r=c.ovr!=null?(S.market.ovr||{})[role.d.id]:null; sc+=1; why.push(`Would start over ${role.d.name}${r!=null?` (rated ${r})`:''}`);
+      if(need==='Critical'||need==='High'){ sc+=1; why.push('Fills a big need'); } }
+    else { sc-=1; why.push(`Backup: your starting ${c.grp}${keysOf(c.grp).length<2?' rates':'s all rate'} higher`); } }
+  const pc = ctx==='mid' ? c.cur_coach : c.prev_coach;
+  if(pc && coach && pc===coach){ sc+=2; why.push(`Already plays for ${coach}`); }
+  if(c.grp==='QB' && !c.pick){
+    if(rate>=.62 && c.ypa>=7.4){ sc+=1; why.push('Big-play passer for a pass-first offense'); }
+    if(rate<=.57 && c.rush_g>=15){ sc+=1; why.push('Mobile QB for a run-first offense'); }
+    if(rate>=.62 && c.ypa && c.ypa<6.6){ sc-=1; why.push('Short-area passer in a pass-heavy offense'); }
+    if(c.age>=36){ sc-=1; why.push(`Age ${c.age}`); }
+  }
+  const pos=c.prev_pos||c.pos;
+  const lastSk=((c.hist||[]).filter(h=>!h.dnp).slice(-1)[0]||{}).sk||0, rusher = lastSk>=3 || (c.first&&c.first.sk>=2) || (c.pick && ['DE','OLB','EDGE'].includes(c.pos));
+  if(['DL','LB'].includes(c.grp) && tm.front && rusher && ['DE','OLB','LB','EDGE'].includes(pos)){
+    if(tm.front==='3-4' && pos==='DE'){ sc-=1; why.push('Would move from hand-down end to stand-up linebacker in a 3-4'); }
+    else if(tm.front==='4-3' && pos==='OLB'){ sc-=1; why.push('Would move from stand-up linebacker to hand-down end in a 4-3'); }
+    else if(tm.front==='3-4' && pos==='OLB'){ sc+=1; why.push('Already plays in a 3-4 front'); }
+    else if(tm.front==='4-3' && pos==='DE'){ sc+=1; why.push('Already plays in a 4-3 front'); }
+  }
+  if(!role && (c.grp!=='QB' || !c.pick)){
+    if(need==='Critical'||need==='High'){ sc+=1; why.push(c.pick?'Fills a big need right away':'Steps straight into a starting role'); }
+    if(need==='Low'){ sc-=1; why.push('Crowded position, smaller role'); }
+  }
+  if(c.grp==='QB' && c.pick) why.push('Rookie QB: he starts only if he really did for this team, or if you hand him the job at the deadline');
+  const g = sc>=2?'Strong':sc>=0?'OK':'Mixed';
+  return [g, why.slice(0,2).join('. ') || 'Nothing stands out either way'];
 }
 function starterQB(ch){ const p=plan(ch,'paper',false).find(m=>m.c.grp==='QB'&&m.d); return p?p.c:null; }
 function currentQBName(){ const q=starterQB(myChoice()); if(q) return q.name; const k=realQBKey(); if(k) return k.name; const nm=S.sea.names[S.T].qb.find(q=>!S.team.draft||q.id!==S.team.draft.real); return nm?nm.n:'your starter'; }
@@ -775,7 +791,8 @@ function teamFor(i, kind, ch, inj, dlDone){
   if(rq && rq.grp==='QB'){ const vet=currentQBVal(kind), rv = real ? (rq.real||ZERO) : {...ZERO, pass:0.04*Math.max(.4,1-(rq.pick-1)/40)}; addV(t, vet, -1); if(!out(rq.id)) addV(t, rv, 1); t.rookieQB=rq; }
   // scheme fit counts on the field too, and so does filling a real hole
   const lift=(c,b)=>{ if(['DL','LB','DB'].includes(c.grp)) t.defPass-=b; else t.offPass+=b; };
-  here.forEach(c=>lift(c, FITV[fitFor(c, c.first?'mid':'pre')[0]]*FIT_X));
+  const roles=new Map(P.map(m=>[m.c.id,{d:m.d}]));
+  here.forEach(c=>lift(c, FITV[fitFor(c, c.first?'mid':'pre', roles.get(c.id)||null)[0]]*FIT_X));
   P.forEach(m=>{ if(m.d && !out(m.c.id)) lift(m.c, NEED_B[needOf(m.c.grp, m.dl?'mid':'pre')]||0); });
   // everyone starts healthy: add back what real injuries cost the rest of the roster, then take out today's injuries
   if(real){ S.team.keys.forEach(k=>{ if(managed.has(k.id)||gone.has(k.id)) return; const mm=Math.max(0,1-k.g/ng); addV(t, k.real, mm); if(out(k.id)) addV(t, k.real, -1); }); }
