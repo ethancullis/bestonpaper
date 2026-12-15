@@ -143,7 +143,9 @@ function teamFor(i, kind, ch, inj, dlDone){
     if(c.grp==='RB') t.names.rb.unshift({tag:c.name, w:Math.max(20,(yl.car||0)/g*17)});
     if(['WR','TE','RB'].includes(c.grp)) t.names.tg.push({tag:c.name, w:Math.max(15,(yl.rec||0)/g*17*1.4)});
     if(['DL','LB'].includes(c.grp)) t.names.rush.push({tag:c.name, w:Math.max(1,(yl.sk||0)/g*17)});
-    if(['DB','LB'].includes(c.grp)) t.names.cover.push({tag:c.name}); });
+    if(['DB','LB'].includes(c.grp)) t.names.cover.push({tag:c.name});
+    if(['DB','LB','DL'].includes(c.grp)) (t.tklr=t.tklr||[]).push(tklRate(c)); });
+  if(t.tklr) capTkl(t);
   if(!t.names.rb.length) t.names.rb=[{tag:T+' RB',w:1}]; if(!t.names.tg.length) t.names.tg=[{tag:T+' WR',w:1}];
   if(!qbHere && nm.qb[0] && out(nm.qb[0].id)) t.names.qb = (nm.qb[1]&&nm.qb[1].n) || 'Backup QB';
   t.here=here; t.gone=gone; if(S.season && real) S.season.here=here;
@@ -265,7 +267,8 @@ function histRows(c){
 function histTable(h){ return `<table class="hist-t">${h.map((r,i)=>`<tr class="${i===0?'hh':''}">${r.map((x,j)=>`<td class="${j?'r':''}">${x}</td>`).join('')}</tr>`).join('')}</table>`; }
 function slotStep(app, k, steps){
   const s=S.team.slots[k], sel=S.choice.slots[k], c=capInfo(), capLeft=c.left+((slotPick(k)||{}).cost||0);
-  const cands = s.cands.map((x,i)=>({...x, tag:`${s.grp}-${TAGL[i]}`})).sort((a,b)=>a.tag<b.tag?-1:1);
+  const kept=window.BOP_MODE && window.BOP_MODE.carried ? new Set(window.BOP_MODE.carried()) : null;
+  const cands = s.cands.filter(x=>!kept||x.id===s.real||!kept.has(x.id)).map((x,i)=>({...x, tag:`${s.grp}-${TAGL[i]}`})).sort((a,b)=>a.tag<b.tag?-1:1);
   // shuffle display order so the real move isn't always first, but keep it stable per scenario
   const order = cands.map((x,i)=>({x, r:(x.id.charCodeAt(x.id.length-1)*7+i*13)%17})).sort((a,b)=>a.r-b.r).map(o=>o.x).map((x,i)=>({...x, tag:`${s.grp}-${TAGL[i]}`}));
   S.tags = S.tags||{}; order.forEach(x=>S.tags[x.id]=x.tag);
@@ -344,8 +347,13 @@ function narrate(x){ const plays=[], good=[], bad=[];
   if(x.give>=2) bad.push(`${x.give} turnovers`); if(x.rush.yds<80) bad.push(`Run game stalled: ${x.rush.yds} yds`); if(x.qb.yds<170) bad.push(`Passing offense sputtered: ${x.qb.yds} yds`);
   if(x.qb.sk>=4) bad.push(`${esc(x.qb.who)} sacked ${x.qb.sk} times`); if(x.b>=30) bad.push(`Defense gave up ${x.b}`); if(x.oppPass>=300) bad.push(`Torched through the air: ${x.oppPass} yds allowed`);
   return {plays, good:good.slice(0,2), bad:bad.slice(0,2)}; }
+// tackle chances per opposing play for a defender you added, from his real tackles per game (that season, else last season, else a typical starter)
+function tklRate(c, share){ const ls=[c.yline, c.second, c.first, ...((c.hist||[]).filter(h=>!h.dnp).slice(-1))].filter(l=>l&&l.tkl!=null&&l.g>0);
+  const l=ls[0], tpg = l ? l.tkl/l.g : ({DB:3.5, LB:5.5, DL:2.5})[c.grp]||0, w=({DB:[1.4,.6], LB:[1,1], DL:[.4,1.6]})[c.grp]||[0,0], f=(share==null?1:share)*tpg/40;
+  return {tag:c.name, pp:w[0]*f, pr:w[1]*f}; }
+function capTkl(t){ ['pp','pr'].forEach(k=>{ const tot=t.tklr.reduce((a,x)=>a+x[k],0); if(tot>.85) t.tklr.forEach(x=>x[k]*=.85/tot); }); }
 function mineLine(m){ const s=m.s, b=[]; if(s.att) b.push(`${s.cmp}/${s.att}, ${s.pyds} yds, ${s.ptd} TD, ${s.int} INT`); if(s.car) b.push(`${s.car} car, ${s.ryds} yds`); if(s.rec) b.push(`${s.rec} rec, ${s.reyds} yds`);
-  if(s.rtd+s.retd) b.push(`${s.rtd+s.retd} TD`); if(s.dsk) b.push(`${s.dsk} sack${s.dsk>1?'s':''}`); if(s.dint) b.push(`${s.dint} INT`); return b.join(' · '); }
+  if(s.rtd+s.retd) b.push(`${s.rtd+s.retd} TD`); if(s.dtkl) b.push(`${s.dtkl} tkl`); if(s.dsk) b.push(`${s.dsk} sack${s.dsk>1?'s':''}`); if(s.dint) b.push(`${s.dint} INT`); return b.join(' · '); }
 function gameCard(x, open){
   const w=x.a>x.b, tie=x.a===x.b, y=S.year, sc=x.i!=null&&x.i>=0?S.team.schedule[x.i]:null, title=x.round?`${x.round} · ${x.home||x.pm&&x.pm.neutral?'vs':'@'} ${city(x.opp,y)}`:`Wk ${sc.week} · ${x.home?'vs':'@'} ${city(x.opp,y)}`;
   const inj=(x.injuries||[]).map(j=>`${esc(j.name)}: ${j.what}, ${j.dur===99?'out for the season':`out ${j.dur} week${j.dur>1?'s':''}`}`).join(' · '), n=x.notes;
@@ -434,15 +442,18 @@ function skipTo(v){ const s=S.season, ng=S.team.schedule.length;
   if(s.i>=ng){ if(!s.po) startPlayoffs(); S.mode='playoffs'; return render(); }
   S.mode='weekly'; render(); }
 function canAfford(round){ const p=S.season.picks; for(let k=round;k>=1;k--) if(p[k]>0) return true; return false; }
+// players already yours: this offseason's signings and pick, plus (3-Year) players carried over from earlier seasons
+function rosterNow(){ const r=new Set(); (S.choice.slots||[]).forEach(id=>{ if(id&&id!=='none') r.add(id); }); if(S.choice.draft) r.add(S.choice.draft);
+  if(window.BOP_MODE && window.BOP_MODE.carried) window.BOP_MODE.carried().forEach(id=>r.add(id)); return r; }
 function deadline(app){
   const s=S.season, tm=S.team, y=S.year, sel=s.dlSel, filt=s.filt||'All';
   if(!s.dlInit){ s.dlInit=true; s.acqSel=tm.acquired.map(c=>c.id); s.keepSel=[]; }
-  const posOf=c=>c.grp; const groups=['All',...new Set(tm.deadline.map(posOf))];
+  const mine=rosterNow(), open=tm.deadline.filter(c=>!mine.has(c.id)), posOf=c=>c.grp; const groups=['All',...new Set(open.map(posOf))];
   const tag=(c,i)=>`${c.grp}-T${i+1}`; const line=l=>!l?'—':l.att!=null?`${l.cmp}/${l.att}, ${f1(l.yds)} yds, ${l.td} TD, ${l.int} INT`:l.car!=null?`${l.car} car, ${f1(l.ruyds)} yds · ${l.rec} rec, ${f1(l.reyds)} yds`:`${l.tkl} tkl, ${l.sk} sk, ${l.int} INT`;
   const card=(c,i)=>`<div class="card ${sel===c.id?'sel':''} ${!canAfford(c.round)?'off':''}" data-id="${esc(c.id)}" tabindex="0" role="button"><div class="top"><span class="tag">${tag(c,i)}</span><span class="cost">${['','1st','2nd','3rd','4th','5th','6th','7th'][c.round]}-round pick${c.kind==='shopped'?' (est.)':''}</span></div>
     <div class="who">${c.age?'Age '+c.age+' · ':''}${esc(c.pos)} · ${c.kind==='real'?'traded at the real deadline':'on a losing team, could be had'}</div>
     <div class="stats">${histTable([['Season','','',''],...(c.hist||[]).slice(-1).map(h=>[h.yr, h.dnp?'Did not play':h.g+' G', '', '']),[`${y} so far`, c.first?c.first.g+' G':'', line(c.first), '']])}</div>${(()=>{ const n=needOf(c.grp,'mid'); return n?`<div class="note">Need: <span class="need n-${n}">${n}</span></div>`:''; })()}${fitLine(fitFor(c,'mid'))}${!canAfford(c.round)?'<div class="warn">You don\'t have the picks for this</div>':''}</div>`;
-  const list=tm.deadline.map((c,i)=>({c,i})).filter(o=>filt==='All'||posOf(o.c)===filt||o.c.id===sel);
+  const list=tm.deadline.map((c,i)=>({c,i})).filter(o=>!mine.has(o.c.id)).filter(o=>filt==='All'||posOf(o.c)===filt||o.c.id===sel);
   app.innerHTML=`<div class="step">Trade deadline · after Week ${S.sea.deadline_week}</div><h1>Deadline day. You're ${recStr(s.games)}.</h1>
    ${injuryReport()}
    ${needsBoard('mid', true)}
@@ -521,7 +532,7 @@ function realPostseason(){ const y=S.year, gs=S.sea.games.filter(g=>g[1]!=='REG'
   return won&&last[1]==='SB'?'won the championship':`lost in the ${nm[last[1]]}`; }
 function summary(app){
   const s=S.season, y=S.year, tm=S.team, reg=s.games, pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), rr=tm.record;
-  const totals={}; reg.forEach(x=>x.mine.forEach(m=>{ const t=totals[m.name]||(totals[m.name]={name:m.name,grp:m.grp,s:{att:0,cmp:0,pyds:0,ptd:0,int:0,car:0,ryds:0,rtd:0,rec:0,reyds:0,retd:0,dsk:0,dint:0}}); for(const k in t.s) t.s[k]+=m.s[k]||0; }));
+  const totals={}; reg.forEach(x=>x.mine.forEach(m=>{ const t=totals[m.name]||(totals[m.name]={name:m.name,grp:m.grp,s:{att:0,cmp:0,pyds:0,ptd:0,int:0,car:0,ryds:0,rtd:0,rec:0,reyds:0,retd:0,dsk:0,dint:0,dtkl:0}}); for(const k in t.s) t.s[k]+=m.s[k]||0; }));
   const moves=[]; tm.slots.forEach((sl,k)=>{ const c=slotPick(k); if(c) moves.push({c, how:`${GRPNAME[sl.grp]} (${S.tags[c.id]})`}); });
   const d=draftPick(); if(d) moves.push({c:d, how:`Pick #${tm.draft.pick} (${S.tags[d.id]})`, rookie:true});
   if(s.dl.buy){ const c=tm.deadline.find(x=>x.id===s.dl.buy); moves.push({c, how:'Deadline trade', dl:true}); }

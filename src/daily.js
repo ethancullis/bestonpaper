@@ -38,6 +38,9 @@ function vDL(c, kind){ if(!c) return ZERO; if(kind!=='real') return c.paper_dl |
 // ---- the market ----
 const byId = id => S.pool && S.pool.all[id];
 const dlById = id => S.dlPool && S.dlPool.find(c=>c.id===id);
+// players already yours (signed, traded for, drafted) never show up as deadline targets
+function rosterIds(){ const r=new Set(S.choice?S.choice.adds:[]); if(S.choice&&S.choice.draft) r.add(S.choice.draft); return r; }
+function dlOpen(){ const r=rosterIds(); return (S.dlPool||[]).filter(c=>!r.has(c.id)); }
 const costOf = c => c ? (c.cost||0) : 0;
 function buildPool(){
   const m=S.market, T=S.T, mine=new Set(S.team.keys.map(k=>k.id)), all={}, fa=[], tr=[];
@@ -74,9 +77,15 @@ function plan(ch, kind, after, gone){
   // when everyone involved has a rating, the coach goes by the ratings the player sees on the cards
   const R=id=>(S.market&&S.market.ovr||{})[id];
   moves.forEach(m=>{ const v=vsum(m.dl?vDL(m.c,'paper'):V(m.c,'paper'));
-    const ks=keysOf(m.c.grp).filter(k=>!taken.has(k.id) && !(gone&&gone.has(k.id))), byR=m.c.ovr!=null && ks.length && ks.every(k=>R(k.id)!=null);
-    ks.sort(byR ? (a,b)=>R(a.id)-R(b.id) : (a,b)=>vsum(a.real)-vsum(b.real)); const d=ks[0];
-    if(d && (byR ? R(d.id)<m.c.ovr : vsum(d.real)<v)){ taken.add(d.id); out.push({...m, d}); } else out.push({...m, d:null}); });
+    // who he'd push out: the real starters still in place, plus (at the deadline) your own offseason adds who are starting
+    const ks=keysOf(m.c.grp).filter(k=>!taken.has(k.id) && !(gone&&gone.has(k.id))).map(k=>({k, r:R(k.id), v:vsum(k.real)}));
+    if(m.dl) out.filter(o=>!o.dl && o.d && o.c.grp===m.c.grp).forEach(o=>ks.push({o, r:R(o.c.id), v:vsum(V(o.c,'paper'))}));
+    const byR=m.c.ovr!=null && ks.length && ks.every(x=>x.r!=null);
+    ks.sort(byR ? (a,b)=>a.r-b.r : (a,b)=>a.v-b.v); const w=ks[0];
+    if(w && (byR ? w.r<m.c.ovr : w.v<v)){
+      if(w.k){ taken.add(w.k.id); out.push({...m, d:w.k}); }
+      else { out.push({...m, d:w.o.d, over:w.o.c}); w.o.d=null; w.o.benched=true; } }
+    else out.push({...m, d:null}); });
   return out;
 }
 // ---- team fit: scheme and coach, plus whether he'd actually start for you ----
@@ -86,7 +95,7 @@ function roleOf(c, ctx){
   if(mid){ if(!dlById(c.id)) return null; const sel=((S.season&&S.season.dlSel)||ch.dl.buys||[]).filter(id=>id!==c.id); ch.dl={...ch.dl, buys:[...sel, c.id]}; }
   else { if(c.pick || !byId(c.id)) return null; ch.adds=ch.adds.filter(id=>id!==c.id); ch.adds.push(c.id); }
   const gone=new Set(), dr=S.team.draft; if(dr && ch.draft && ch.draft!==dr.real) gone.add(dr.real);
-  const m=plan(ch,'paper',mid,gone).find(x=>x.c.id===c.id); return m?{d:m.d}:null;
+  const m=plan(ch,'paper',mid,gone).find(x=>x.c.id===c.id); return m?{d:m.over||m.d}:null;
 }
 function fitFor(c, ctx, role){
   ctx=ctx||'pre'; const tm=S.team, coach=tm.coach, rate=S.sea.teams[S.T].pass_rate, need=needOf(c.grp, ctx), why=[]; let sc=0;
@@ -143,6 +152,7 @@ function teamFor(i, kind, ch, inj, dlDone){
   S.team.keeps.forEach(c=>{ managed.add(c.id); if(ch.dl.keep.includes(c.id)&&after){ here.push(c); if(!out(c.id)) addV(t, real?c.real_dl:c.paper_dl, 1); } else if(wk>D) gone.add(c.id); });
   // your signings and trades, then your deadline pickups
   const P=plan(ch, kind, after, gone);
+  const bench=new Set(P.filter(m=>!m.d).map(m=>m.c.id));
   P.forEach(m=>{ const c=m.c, v=m.dl?vDL(c,kind):val(c); here.push(c);
     if(m.d){ const d=m.d; managed.add(d.id); gone.add(d.id); addV(t, d.real, -Math.min(1,d.g/ng)); if(!out(c.id)) addV(t, v, 1); else addV(t, d.real, 1); }
     else if(keysOf(c.grp).some(k=>out(k.id) && !gone.has(k.id)) && !out(c.id)) addV(t, v, 1); });
@@ -166,7 +176,9 @@ function teamFor(i, kind, ch, inj, dlDone){
     if(c.grp==='RB') t.names.rb.unshift({tag:c.name, w:Math.max(20,(yl.car||0)/g*17)});
     if(['WR','TE','RB'].includes(c.grp)) t.names.tg.push({tag:c.name, w:Math.max(15,(yl.rec||0)/g*17*1.4)});
     if(['DL','LB'].includes(c.grp)) t.names.rush.push({tag:c.name, w:Math.max(1,(yl.sk||0)/g*17)});
-    if(['DB','LB'].includes(c.grp)) t.names.cover.push({tag:c.name}); });
+    if(['DB','LB'].includes(c.grp)) t.names.cover.push({tag:c.name});
+    if(['DB','LB','DL'].includes(c.grp)) (t.tklr=t.tklr||[]).push(tklRate(c, bench.has(c.id)?.3:1)); });
+  if(t.tklr) capTkl(t);
   if(!t.names.rb.length) t.names.rb=[{tag:T+' RB',w:1}]; if(!t.names.tg.length) t.names.tg=[{tag:T+' WR',w:1}];
   if(!qbHere && nm.qb[0] && out(nm.qb[0].id)) t.names.qb = (nm.qb[1]&&nm.qb[1].n) || 'Backup QB';
   t.here=here; t.gone=gone; if(S.season && real) S.season.here=here;
@@ -268,7 +280,11 @@ function intro(app){
 function filled(grp){ return S.choice.adds.map(byId).some(c=>c&&c.grp===grp); }
 function needsMini(){ const ns=needsList('pre').filter(n=>n.level!=='Low').slice(0,5);
   return `<div class="box"><b>Needs</b><div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px">${ns.map(n=>`<span class="need n-${filled(n.grp)?'Low':n.level}" style="margin:0">${n.grp}: ${filled(n.grp)?'addressed':n.level}</span>`).join('')}</div></div>`; }
-function depthLine(grp){ const ks=keysOf(grp).map(k=>(S.market.ovr||{})[k.id]).filter(x=>x!=null).sort((a,b)=>b-a); return ks.length?`Your ${grp} ratings: ${ks.join(', ')}`:''; }
+// your starters at a position right now: the real ones still in place plus your adds who start (deadline picks not counted until the deal is done)
+function startersNow(grp){ const ch=myChoice(), dr=S.team.draft, gone=new Set(); ch.dl={...ch.dl, buys:[]}; if(dr && ch.draft && ch.draft!==dr.real) gone.add(dr.real);
+  const P=plan(ch,'paper',false,gone), taken=new Set(P.filter(m=>m.d).map(m=>m.d.id));
+  return [...keysOf(grp).filter(k=>!taken.has(k.id)&&!gone.has(k.id)).map(k=>k.id), ...P.filter(m=>m.d&&m.c.grp===grp).map(m=>m.c.id)]; }
+function depthLine(grp){ const ks=startersNow(grp).map(id=>(S.market.ovr||{})[id]).filter(x=>x!=null).sort((a,b)=>b-a); return ks.length?`Your ${grp} ratings: ${ks.join(', ')}`:''; }
 function candCard(x, sel, offWhy){
   const nl=needOf(x.grp,'pre'), ov=x.ovr!=null?`<span class="badge" title="Best on Paper rating going in">${x.ovr}</span>`:'';
   const price = x.how==='trade' ? `${RNDN[x.round]}-round pick · ~$${costOf(x).toFixed(1)}M` : `~$${costOf(x).toFixed(1)}M est.`;
@@ -340,7 +356,7 @@ function signed(app){
 function deadline(app){
   const s=S.season, tm=S.team, y=S.year, filt=s.filt||'All';
   if(!s.dlInit){ s.dlInit=true; s.acqSel=tm.acquired.map(c=>c.id); s.keepSel=[]; s.dlSel=[]; }
-  const pool=S.dlPool, groups=['All',...GRPS.filter(g=>pool.some(c=>c.grp===g))], sel=s.dlSel;
+  const pool=dlOpen(), groups=['All',...GRPS.filter(g=>pool.some(c=>c.grp===g))], sel=s.dlSel;
   const line=l=>!l?'—':l.att!=null?`${l.cmp}/${l.att}, ${f1(l.yds)} yds, ${l.td} TD, ${l.int} INT`:l.car!=null?`${l.car} car, ${f1(l.ruyds)} yds · ${l.rec} rec, ${f1(l.reyds)} yds`:`${l.tkl} tkl, ${l.sk} sk, ${l.int} INT`;
   const why = c => sel.length>=MAX_DL ? `You've made your ${MAX_DL} deadline deals` : !picksFor([...tradeRounds(S.choice.adds), ...sel.map(id=>dlById(id).round), c.round]) ? "You don't have the picks for this" : null;
   const card=c=>{ const on=sel.includes(c.id), w=why(c), n=needOf(c.grp,'mid'), sr=c.seller;
@@ -367,7 +383,7 @@ function deadline(app){
   bindCards(app, id=>keep(()=>{ s.dlSel = sel.includes(id) ? sel.filter(x=>x!==id) : [...sel, id]; }));
   $('#pat').onclick=()=>{ if(sel.length){ s.dlSel=[]; render(); } else finishDeadline(); }; $('#go').onclick=finishDeadline;
 }
-function applyDeadline(dl){ const s=S.season, tm=S.team, y=S.year; s.dl={done:true, acq:dl.acq||[], keep:dl.keep||[], buys:(dl.buys||[]).filter(dlById), startRookie:!!dl.startRookie}; s.startRookie=s.dl.startRookie;
+function applyDeadline(dl){ const s=S.season, tm=S.team, y=S.year; s.dl={done:true, acq:dl.acq||[], keep:dl.keep||[], buys:(dl.buys||[]).filter(id=>dlById(id)&&!rosterIds().has(id)), startRookie:!!dl.startRookie}; s.startRookie=s.dl.startRookie;
   const p=picksFor([...tradeRounds(S.choice.adds), ...s.dl.buys.map(id=>dlById(id).round)]); if(p) s.picks=p.p;
   const bits=[]; s.dl.buys.map(dlById).forEach(c=>bits.push(`You acquired <b>${esc(c.name)}</b> (${c.pos}) from ${city(c.from,y)} for a ${RNDN[c.round]}-round pick.`));
   tm.acquired.filter(a=>!s.dl.acq.includes(a.id)).forEach(a=>bits.push(`You called off the real trade for ${esc(a.name)}.`));
@@ -402,7 +418,7 @@ function played(app){ const r=DAY.info.result, tm=r.team;
 function summary(app){
   const s=S.season, y=S.year, tm=S.team, reg=s.games, pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), rr=tm.record;
   saveState({done:true});
-  const totals={}; reg.forEach(x=>x.mine.forEach(m=>{ const t=totals[m.name]||(totals[m.name]={name:m.name,grp:m.grp,s:{att:0,cmp:0,pyds:0,ptd:0,int:0,car:0,ryds:0,rtd:0,rec:0,reyds:0,retd:0,dsk:0,dint:0}}); for(const k in t.s) t.s[k]+=m.s[k]||0; }));
+  const totals={}; reg.forEach(x=>x.mine.forEach(m=>{ const t=totals[m.name]||(totals[m.name]={name:m.name,grp:m.grp,s:{att:0,cmp:0,pyds:0,ptd:0,int:0,car:0,ryds:0,rtd:0,rec:0,reyds:0,retd:0,dsk:0,dint:0,dtkl:0}}); for(const k in t.s) t.s[k]+=m.s[k]||0; }));
   const moves=S.choice.adds.map(byId).map(c=>({c, how:`${c.how==='trade'?'Trade':'Signing'} (${S.tags[c.id]})`}));
   const d=draftPick(); if(d) moves.push({c:d, how:`Pick #${tm.draft.pick} (${S.tags[d.id]})`, rookie:true});
   s.dl.buys.map(dlById).forEach(c=>moves.push({c, how:'Deadline trade', dl:true}));

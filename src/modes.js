@@ -121,6 +121,7 @@ window.BOP_MODE = {
   home: modeHome,
   label: () => { const run=getRun(); if(!run) return MODE_NAME; return MODE_KEY==='3year' ? `3-Year · season ${run.seasons.length+(run.cur&&run.cur.done?0:1)} of 3` : `Survivor · streak ${run.seasons.length-(run.over?1:0)}`; },
   carry: ch => CARRY.filter(x=> x.sign<0 || !(ch.slots||[]).includes(x.id) && ch.draft!==x.id && !(ch.dl&&ch.dl.buy===x.id)),
+  carried: () => CARRY.filter(x=>x.sign>0).map(x=>x.id),
   introExtra: carryBox,
   summary: onSummary,
 };
