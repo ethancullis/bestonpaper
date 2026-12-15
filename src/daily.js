@@ -412,12 +412,13 @@ function summary(app){
     return `Real ${y}${m.dl?' after the deadline':''}${team?` with ${city(team,y)}`:''}: ${st} in ${l.g} games.`; };
   app.innerHTML=`<div class="step">Daily challenge · ${city(S.T,y)} · ${y}</div><h1>Your season: ${recStr(reg)}</h1>
    <p><b>${poResult(s.po)}.</b> ${pf} points for, ${pa} against. The real ${city(S.T,y)} went <b>${rr.w}–${rr.l}${rr.t?'–'+rr.t:''}</b> (${rr.pf}–${rr.pa}) and ${realPostseason()}.</p>
+   ${beatBox(reg, rr, city(S.T,y))}
    <div id="rank"><div class="box"><b>Ranking your season against today's GMs…</b></div></div>
    ${s.po&&s.po.mine.length?`<div class="box"><b>Playoffs</b><table style="margin-top:6px">${s.po.mine.map(x=>`<tr><td>${x.round} · ${x.home||x.pm&&x.pm.neutral?'vs':'@'} ${city(x.opp,y)}</td><td class="r"><span class="${x.a>x.b?'W':'L'}">${x.a>x.b?'W':'L'}</span> ${x.a}–${x.b}</td></tr>`).join('')}</table></div>`:''}
+   <div id="dist"><div class="box"><b>Was it skill or luck? Replaying your roster ${NS} more times…</b><div class="muted note">Takes a few seconds.</div></div></div>
    <h2>Your moves</h2><div class="cards reveal">${moves.map(m=>{ const t=totals[m.c.name]; return `<div class="card"><div class="top"><span class="tag">${m.how}</span></div><div class="name big2">${esc(m.c.name)}</div>
      <div class="note"><b>Your season:</b> ${t?mineLine(t):'No stats'}</div><div class="note muted">${realLine(m)}</div></div>`; }).join('')||'<div class="muted note">You stood pat all year.</div>'}</div>
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
-   <div id="dist"><div class="box"><b>Was it skill or luck? Replaying your roster ${NS} more times…</b><div class="muted note">Takes a few seconds.</div></div></div>
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
    <div class="bar"><span class="cap">New team in ${untilReset()}</span><a class="btnlink" href="/classic/">Play the classic game</a></div>`;
   const st=loadState()||{};

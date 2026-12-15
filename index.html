@@ -95,6 +95,7 @@ button:hover{background:var(--red);border-color:var(--red)}
 button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button.ghost:hover{background:var(--paper2);color:var(--ink);border-color:var(--line)}
 button:disabled{opacity:.35;cursor:not-allowed}
+.beat b{font-size:18px}.beat.up{border-color:var(--good,#2e7d4f)}.beat.down{border-color:var(--bad,#b23a2e)}
 .bar{position:sticky;bottom:0;background:var(--paper);border-top:4px solid var(--navy);padding:10px 0;margin-top:18px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:4}
 .bar button:not(.ghost){background:var(--gold);color:var(--navy);border:3px solid var(--navy);font:italic 900 17px var(--display)}
 .bar button:not(.ghost):hover{background:var(--red);color:var(--cream)}
@@ -330,6 +331,10 @@ const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT']
 const CONF = t => Object.keys(DIVS).find(c => Object.values(DIVS[c]).flat().includes(t));
 const ROUNDS = ['Wild Card','Divisional','Conference Championship','Championship Game'];
 const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',DL:'Defensive line',LB:'Linebacker',DB:'Defensive back',X:'Offensive line'};
+// One line on how the season compares with the real team's record, shown near the top of the season summary.
+function beatBox(reg, rr, name){ const w=reg.filter(x=>x.a>x.b).length, d=w-rr.w, n=Math.abs(d), ws=n===1?'win':'wins';
+  const t=d>0?`You beat the real ${name} by ${n} ${ws}.`:d<0?`You finished ${n} ${ws} behind the real ${name}.`:`You matched the real ${name}'s ${rr.w} wins.`;
+  return `<div class="box beat ${d>0?'up':d<0?'down':''}"><b>${t}</b></div>`; }
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
@@ -839,11 +844,12 @@ function summary(app){
     return `Real ${y}${m.dl?' after the deadline':''}${team?` with ${city(team,y)}`:''}: ${st} in ${l.g} games.`; };
   app.innerHTML=`<div class="step">${city(S.T,y)} · ${y} season</div><h1>Your season: ${recStr(reg)}</h1>
    <p><b>${poResult(s.po)}.</b> ${pf} points for, ${pa} against. The real ${city(S.T,y)} went <b>${rr.w}–${rr.l}${rr.t?'–'+rr.t:''}</b> (${rr.pf}–${rr.pa}) and ${realPostseason()}.</p>
+   ${beatBox(reg, rr, city(S.T,y))}
    ${s.po&&s.po.mine.length?`<div class="box"><b>Playoffs</b><table style="margin-top:6px">${s.po.mine.map(x=>`<tr><td>${x.round} · ${x.home||x.pm&&x.pm.neutral?'vs':'@'} ${city(x.opp,y)}</td><td class="r"><span class="${x.a>x.b?'W':'L'}">${x.a>x.b?'W':'L'}</span> ${x.a}–${x.b}</td></tr>`).join('')}</table></div>`:''}
+   <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
    <h2>Your moves</h2><div class="cards reveal">${moves.map(m=>{ const t=totals[m.c.name]; return `<div class="card"><div class="top"><span class="tag">${m.how}</span></div><div class="name big2">${esc(m.c.name)}</div>
      <div class="note"><b>Your season:</b> ${t?mineLine(t):'No stats'}</div><div class="note muted">${realLine(m)}</div></div>`; }).join('')||'<div class="muted note">You stood pat all year.</div>'}</div>
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
-   <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
    <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">${SELECT?'Pick another team':'Another random team'}</button></div>`;
   $('#again').onclick=()=>{ newSeason(); S.mode='weekly'; render(); };
