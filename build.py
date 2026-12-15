@@ -28,7 +28,7 @@ den=den.replace('<a href="/" data-nav="random">','<a href="/" data-nav="random">
 open(os.path.join(d,'denver-2022.html'),'w').write(disc(den))
 gen=head.replace('<title>Best on Paper</title>','<title>Best on Paper</title>')
 gen=og(gen,'Best on Paper: the classic football GM game','https://bestonpaper.com/classic/')
-gen=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Prototype. Stats, team strengths, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Offseason options, deadline availability and cap figures are generated from that data and are estimates. Player names stay hidden until you lock in.</div>',gen,flags=re.S)
+gen=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Prototype. Stats, team strengths, rosters, drafts and trades come from nflverse data; the play model is calibrated to real pro football play-by-play. Offseason options, deadline availability and cap figures are generated from that data and are estimates. Player names stay hidden until you lock in.</div>',gen,flags=re.S)
 gen+='<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app4.js')+'\n</script>\n</body>\n</html>\n'
 open(os.path.join(d,'index.html'),'w').write(disc(gen)); print('built', len(gen), len(den))
 
@@ -62,7 +62,7 @@ dh=og(dh,'Best on Paper: the daily football GM challenge','https://bestonpaper.c
 dh=dh.replace('<a class="logo" href="/"','<a class="logo" href="/daily"')
 dh=dh.replace('<a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a>','<a href="/daily" data-nav="daily">Daily challenge</a><a href="/classic/" data-nav="classic">Classic game</a>')
 assert 'data-nav="daily"' in dh, 'daily nav not set'
-dh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">One team a day, the same for everyone, with a new team at midnight Eastern. Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Trade prices, cap figures and who is available are estimates built from that data. Player names stay hidden until you lock in.</div>',dh,flags=re.S)
+dh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">One team a day, the same for everyone, with a new team at midnight Eastern. Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real pro football play-by-play. Trade prices, cap figures and who is available are estimates built from that data. Player names stay hidden until you lock in.</div>',dh,flags=re.S)
 daily=dh+'<script>\n'+prelude+'\n</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n{\n'+'\n'.join(c for _,c in kept)+'\n'+daily_src+'\n}\n</script>\n</body>\n</html>\n'
 os.makedirs(os.path.join(d,'daily-challenge/public'),exist_ok=True)
 open(os.path.join(d,'daily-challenge/public/index.html'),'w').write(disc(daily))
@@ -76,7 +76,7 @@ NAV_OLD='<a href="/" data-nav="random">Random team</a><a href="/selectteam" data
 assert NAV_OLD in mh, 'modes nav not set'
 mh=mh.replace(NAV_OLD,'<a href="/daily" data-nav="daily">Daily</a><a href="/survivor" data-nav="survivor">Survivor</a><a href="/3-year" data-nav="3year">3-Year</a><a href="/classic/" data-nav="classic">Classic</a>')
 mh=mh.replace('</style>','.topnav{overflow-x:auto;scrollbar-width:none}</style>',1)
-mh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. In 3-Year, players you add keep their real later-season production wherever they really played. Cap figures are estimates. Player names stay hidden until you lock in.</div>',mh,flags=re.S)
+mh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real pro football play-by-play. In 3-Year, players you add keep their real later-season production wherever they really played. Cap figures are estimates. Player names stay hidden until you lock in.</div>',mh,flags=re.S)
 app=r('src/app4.js'); END="if(SELECT) render(); else randomTeam();\n}"
 assert app.rstrip().endswith(END.strip()), 'app4 end changed'
 app=app.rstrip()[:-len(END.strip())]

@@ -100,7 +100,7 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <style>body{margin:0;background:#efe6d2;color:#10264a;font:16px/1.6 'Libre Franklin',system-ui,sans-serif}header{background:#10264a;border-bottom:6px solid #b23a2e;padding:14px 20px}header a{color:#fbf6e9;font-weight:800;text-decoration:none;letter-spacing:.04em;text-transform:uppercase}main{max-width:720px;margin:0 auto;padding:28px 20px 10px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-style:italic;text-transform:uppercase}h2{font-size:18px;margin:26px 0 6px}a{color:#b23a2e}.muted{color:#4e5a6c;font-size:14px}</style></head>
 <body><header><a href="/daily">Best on Paper</a></header><main>
 <h1>Privacy</h1><p class="muted">Last updated December 15, 2026</p>
-<p>Best on Paper is a free NFL general manager game. This page explains what the site keeps about you and how ads work here.</p>
+<p>Best on Paper is a free football general manager game. This page explains what the site keeps about you and how ads work here.</p>
 <h2>What we keep</h2>
 <p>You don't need an account to play. The first time you load the game, the site sets a cookie with a random ID so it can save today's result, stop a second try at the same daily challenge, and show where you rank. We store that ID with your results, the moves you made, and any nickname you type for the Survivor or 3-Year leaderboards. We don't ask for your name, email or location.</p>
 <p>If you send feedback, we keep your message, the page you sent it from, and an email or name only if you choose to add one.</p>
