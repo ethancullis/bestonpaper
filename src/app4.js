@@ -18,6 +18,10 @@ const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT']
 const CONF = t => Object.keys(DIVS).find(c => Object.values(DIVS[c]).flat().includes(t));
 const ROUNDS = ['Wild Card','Divisional','Conference Championship','Super Bowl'];
 const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',DL:'Defensive line',LB:'Linebacker',DB:'Defensive back',X:'Offensive line'};
+// Fixed ad spots on the end screens only, never during play. AD_SLOT is the display ad unit's number from AdSense; empty shows nothing.
+const AD_CLIENT='ca-pub-8988577320237505', AD_SLOT='';
+function adSpot(){ return AD_SLOT&&ONSITE?`<div class="ad-spot"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`:''; }
+function fillAds(){ document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{ try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} }); }
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
@@ -532,11 +536,13 @@ function summary(app){
      <div class="note"><b>Your season:</b> ${t?mineLine(t):'No stats'}</div><div class="note muted">${realLine(m)}</div></div>`; }).join('')||'<div class="muted note">You stood pat all year.</div>'}</div>
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
    <div id="dist"><div class="box"><b>Replaying your roster ${NS} more times…</b><div class="muted note">Full seasons with injuries and playoffs. Takes a few seconds.</div></div></div>
+   ${adSpot()}
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
    <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">${SELECT?'Pick another team':'Another random team'}</button></div>`;
   $('#again').onclick=()=>{ newSeason(); S.mode='weekly'; render(); };
   $('#other').onclick=()=>{ S.season=null; if(SELECT){ S.view='home'; render(); } else randomTeam(); };
   if(window.BOP_MODE) window.BOP_MODE.summary(app);
+  fillAds();
   const c=myChoice(), real=realChoice();
   const after=b=>distribution('real',c,NS,rd=>distribution('paper',c,Math.round(NS/2),pp=>drawDist(rd,pp,b)));
   if(S.baseline) after(S.baseline); else distribution('real',real,NS,b=>{ S.baseline=b; after(b); });
