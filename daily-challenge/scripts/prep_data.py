@@ -22,19 +22,17 @@ FR = {"SL": "LA", "CLV": "CLE", "ARZ": "ARI", "BLT": "BAL", "HST": "HOU", "OAK":
       "GNB": "GB", "KAN": "KC", "NOR": "NO", "NWE": "NE", "SFO": "SF", "TAM": "TB"}
 fr = lambda t: FR.get(t, t)
 
-NAMES = {"ARI": "Arizona Cardinals", "ATL": "Atlanta Falcons", "BAL": "Baltimore Ravens", "BUF": "Buffalo Bills",
-         "CAR": "Carolina Panthers", "CHI": "Chicago Bears", "CIN": "Cincinnati Bengals", "CLE": "Cleveland Browns",
-         "DAL": "Dallas Cowboys", "DEN": "Denver Broncos", "DET": "Detroit Lions", "GB": "Green Bay Packers",
-         "HOU": "Houston Texans", "IND": "Indianapolis Colts", "JAX": "Jacksonville Jaguars", "KC": "Kansas City Chiefs",
-         "MIA": "Miami Dolphins", "MIN": "Minnesota Vikings", "NE": "New England Patriots", "NO": "New Orleans Saints",
-         "NYG": "New York Giants", "NYJ": "New York Jets", "PHI": "Philadelphia Eagles", "PIT": "Pittsburgh Steelers",
-         "SEA": "Seattle Seahawks", "SF": "San Francisco 49ers", "TB": "Tampa Bay Buccaneers", "TEN": "Tennessee Titans"}
+# Teams are named by city only (no club nicknames); the two LA and NY teams are told apart by conference.
+NAMES = {"ARI": "Arizona", "ATL": "Atlanta", "BAL": "Baltimore", "BUF": "Buffalo", "CAR": "Carolina", "CHI": "Chicago",
+         "CIN": "Cincinnati", "CLE": "Cleveland", "DAL": "Dallas", "DEN": "Denver", "DET": "Detroit", "GB": "Green Bay",
+         "HOU": "Houston", "IND": "Indianapolis", "JAX": "Jacksonville", "KC": "Kansas City", "MIA": "Miami", "MIN": "Minnesota",
+         "NE": "New England", "NO": "New Orleans", "NYG": "New York (NFC)", "NYJ": "New York (AFC)", "PHI": "Philadelphia",
+         "PIT": "Pittsburgh", "SEA": "Seattle", "SF": "San Francisco", "TB": "Tampa Bay", "TEN": "Tennessee", "WAS": "Washington"}
 
 def team_name(t, y):
-    if t == "LV": return "Oakland Raiders" if y <= 2019 else "Las Vegas Raiders"
-    if t == "LAC": return "San Diego Chargers" if y <= 2016 else "Los Angeles Chargers"
-    if t == "LA": return "St. Louis Rams" if y <= 2015 else "Los Angeles Rams"
-    if t == "WAS": return "Washington Redskins" if y <= 2019 else ("Washington Football Team" if y <= 2021 else "Washington Commanders")
+    if t == "LV": return "Oakland" if y <= 2019 else "Las Vegas"
+    if t == "LAC": return "San Diego" if y <= 2016 else "Los Angeles (AFC)"
+    if t == "LA": return "St. Louis" if y <= 2015 else "Los Angeles (NFC)"
     return NAMES[t]
 
 GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "HB": "RB", "WR": "WR", "TE": "TE",

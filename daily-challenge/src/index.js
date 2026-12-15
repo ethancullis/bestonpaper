@@ -58,7 +58,8 @@ async function site(request, env, url) {
   if (path === "/selectteam" || path === "/selectteam/") return redirect(url, "/classic/selectteam");
   if (path === "/classic/selectteam" || path === "/classic/selectteam/") return redirect(url, "/classic/#selectteam");
   if (path === "/classic/") {
-    const res = await asset(env, request, url, "/");
+    const res = await fromRepo("index.html", HTML, request);
+    if (!res.ok) return res;
     return new HTMLRewriter()
       .on('a[data-nav="random"]', { element: (el) => el.setAttribute("href", "/classic/") })
       .on('a[data-nav="select"]', { element: (el) => el.setAttribute("href", "/classic/selectteam") })
@@ -66,9 +67,11 @@ async function site(request, env, url) {
       .transform(res);
   }
   if (path === "/daily") {
-    const res = await asset(env, request, url, DAILY_DIR + "/");
+    const res = await fromRepo("daily-challenge/public/index.html", HTML, request);
+    if (!res.ok) return res;
     return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(res);
   }
+  if (path === "/denver-2022" || path === "/denver-2022.html") return fromRepo("denver-2022.html", HTML, request);
   if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
   return env.ASSETS.fetch(request);
 }
@@ -236,7 +239,10 @@ async function fromRepo(file, type, request) {
   if (!res.ok) return new Response(res.status === 404 ? "Not found" : "Updating, try again in a minute.", { status: res.status === 404 ? 404 : 503 });
   return new Response(request.method === "HEAD" ? null : res.body, { headers: { "Content-Type": type, "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" } });
 }
-function modesPage(request) { return fromRepo("modes/index.html", "text/html; charset=utf-8", request); }
+// The HTML pages (daily, classic, Denver 2022, Survivor and 3-Year) come from the repo too, so a push updates them
+// without a new asset upload. Season data and brand images stay in the static assets.
+const HTML = "text/html; charset=utf-8";
+function modesPage(request) { return fromRepo("modes/index.html", HTML, request); }
 
 const RUN_MODES = { survivor: "survivor", "3year": "3year" };
 function cleanNick(n) { return String(n || "").replace(/[^\p{L}\p{N} ._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20); }
@@ -269,7 +275,7 @@ async function saveRun(request, env) {
     if (seasons.length !== 3 || seasons.some((s, i) => s.T !== seasons[0].T || s.y !== seasons[0].y + i)) return json({ error: "That run doesn't add up." }, 400);
     const mine = seasons.reduce((a, s) => a + s.w + s.t / 2, 0), theirs = real.reduce((a, r) => a + r.wins + r.ties / 2, 0);
     score = mine - theirs;
-    detail = `${real[0].name.replace(/^.* /, "")} ${seasons[0].y}-${seasons[2].y % 100}: ${seasons.map((s) => s.w + "-" + s.l + (s.t ? "-" + s.t : "")).join(", ")}`;
+    detail = `${real[0].name} ${seasons[0].y}-${seasons[2].y % 100}: ${seasons.map((s) => s.w + "-" + s.l + (s.t ? "-" + s.t : "")).join(", ")}`;
   }
   const now = new Date().toISOString();
   const existing = await env.DB.prepare("SELECT anon_id FROM mode_runs WHERE run_id = ?").bind(runId).first();

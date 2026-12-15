@@ -1,16 +1,23 @@
 """Build the site: index.html (every team, 2011-2025, loads seasons/*.json) and denver-2022.html (hand-built featured scenario)."""
 import os, re
 d=os.path.dirname(os.path.abspath(__file__)); r=lambda f: open(os.path.join(d,f)).read()
+# Shown in every page's footer. Teams are named by city only (LA and NY told apart by conference).
+DISCLAIMER=('<div class="disclaimer" style="margin-top:8px">Best on Paper is an independent fan project. It is not affiliated with, '
+  'endorsed by or sponsored by the National Football League, the NFL Players Association or any team. Teams are referred to by city, '
+  'and player statistics are factual records drawn from public data.</div>')
+def disc(html):
+    i=html.find('<div class="footer">'); assert i>=0, 'no footer'
+    j=html.find('</div>', i); return html[:j]+DISCLAIMER+html[j:]
 head=r('src/head.html')
 import json
 den_mid=json.dumps(json.load(open(os.path.join(d,'seasons/2022/DEN.json')))['needs_mid'])
 den=head+'<script>const DATA='+r('data/den2022.slim.json')+';const DEN_MID='+den_mid+';</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app3.js')+'\n</script>\n</body>\n</html>\n'
 den=den.replace('<a href="/" data-nav="random">','<a href="/" data-nav="random">')
-open(os.path.join(d,'denver-2022.html'),'w').write(den)
+open(os.path.join(d,'denver-2022.html'),'w').write(disc(den))
 gen=head.replace('<title>Best on Paper</title>','<title>Best on Paper</title>')
 gen=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Prototype. Stats, team strengths, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Offseason options, deadline availability and cap figures are generated from that data and are estimates. Player names stay hidden until you lock in.</div>',gen,flags=re.S)
 gen+='<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app4.js')+'\n</script>\n</body>\n</html>\n'
-open(os.path.join(d,'index.html'),'w').write(gen); print('built', len(gen), len(den))
+open(os.path.join(d,'index.html'),'w').write(disc(gen)); print('built', len(gen), len(den))
 
 # ---- the daily challenge (/daily): the classic game's code, with src/daily.js replacing the parts that differ ----
 def chunks(src):
@@ -44,7 +51,7 @@ assert 'data-nav="daily"' in dh, 'daily nav not set'
 dh=re.sub(r'<div class="footer">.*?</div>','<div class="footer">One team a day, the same for everyone, with a new team at midnight Eastern. Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Trade prices, cap figures and who is available are estimates built from that data. Player names stay hidden until you lock in.</div>',dh,flags=re.S)
 daily=dh+'<script>\n'+prelude+'\n</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n{\n'+'\n'.join(c for _,c in kept)+'\n'+daily_src+'\n}\n</script>\n</body>\n</html>\n'
 os.makedirs(os.path.join(d,'daily-challenge/public'),exist_ok=True)
-open(os.path.join(d,'daily-challenge/public/index.html'),'w').write(daily)
+open(os.path.join(d,'daily-challenge/public/index.html'),'w').write(disc(daily))
 print('daily', len(daily), 'kept', len(kept), 'replaced', sorted(n for n,_ in dropped))
 
 # ---- Survivor (/survivor) and 3-Year (/3-year): the classic game with src/modes.js in its block ----
@@ -61,5 +68,5 @@ app=app.rstrip()[:-len(END.strip())]
 app=app.replace("{ const a=document.querySelector(`[data-nav=\"${SELECT?'select':'random'}\"]`); if(a) a.classList.add('on'); }\n","")
 modes=mh+'<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+app+'\n'+r('src/modes.js')+'\n}\n</script>\n</body>\n</html>\n'
 os.makedirs(os.path.join(d,'modes'),exist_ok=True)
-open(os.path.join(d,'modes/index.html'),'w').write(modes)
+open(os.path.join(d,'modes/index.html'),'w').write(disc(modes))
 print('modes', len(modes))

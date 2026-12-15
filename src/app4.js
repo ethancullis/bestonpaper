@@ -8,9 +8,11 @@ const $ = s => document.querySelector(s);
 const f1 = v => Math.round(v).toLocaleString();
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pick = a => a[Math.floor(Math.random()*a.length)];
-const CITY = {ARI:'Arizona',ATL:'Atlanta',BAL:'Baltimore',BUF:'Buffalo',CAR:'Carolina',CHI:'Chicago',CIN:'Cincinnati',CLE:'Cleveland',DAL:'Dallas',DEN:'Denver',DET:'Detroit',GB:'Green Bay',HOU:'Houston',IND:'Indianapolis',JAX:'Jacksonville',KC:'Kansas City',LA:'LA Rams',LAC:'LA Chargers',LV:'Las Vegas',MIA:'Miami',MIN:'Minnesota',NE:'New England',NO:'New Orleans',NYG:'NY Giants',NYJ:'NY Jets',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SF:'San Francisco',TB:'Tampa Bay',TEN:'Tennessee',WAS:'Washington'};
+const CITY = {ARI:'Arizona',ATL:'Atlanta',BAL:'Baltimore',BUF:'Buffalo',CAR:'Carolina',CHI:'Chicago',CIN:'Cincinnati',CLE:'Cleveland',DAL:'Dallas',DEN:'Denver',DET:'Detroit',GB:'Green Bay',HOU:'Houston',IND:'Indianapolis',JAX:'Jacksonville',KC:'Kansas City',LA:'Los Angeles (NFC)',LAC:'Los Angeles (AFC)',LV:'Las Vegas',MIA:'Miami',MIN:'Minnesota',NE:'New England',NO:'New Orleans',NYG:'New York (NFC)',NYJ:'New York (AFC)',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SF:'San Francisco',TB:'Tampa Bay',TEN:'Tennessee',WAS:'Washington'};
 const city = (t, y) => t==='LV'&&y<2020 ? 'Oakland' : t==='LAC'&&y<2017 ? 'San Diego' : t==='LA'&&y<2016 ? 'St. Louis' : CITY[t];
-const abbr = (t, y) => t==='LV'&&y<2020 ? 'OAK' : t==='LAC'&&y<2017 ? 'SD' : t==='LA'&&y<2016 ? 'STL' : t;
+// short labels by city only; the two LA and NY teams are told apart by conference
+const ABBR = {LA:'LA-N',LAC:'LA-A',NYG:'NY-N',NYJ:'NY-A'};
+const abbr = (t, y) => t==='LV'&&y<2020 ? 'OAK' : t==='LAC'&&y<2017 ? 'SD' : t==='LA'&&y<2016 ? 'STL' : ABBR[t] || t;
 const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT'],South:['HOU','IND','JAX','TEN'],West:['DEN','KC','LAC','LV']},
               NFC:{East:['DAL','NYG','PHI','WAS'],North:['CHI','DET','GB','MIN'],South:['ATL','CAR','NO','TB'],West:['ARI','LA','SEA','SF']}};
 const CONF = t => Object.keys(DIVS).find(c => Object.values(DIVS[c]).flat().includes(t));
