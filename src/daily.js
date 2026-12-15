@@ -413,8 +413,8 @@ function resultBox(res){
 }
 function played(app){ const r=DAY.info.result, tm=r.team;
   app.innerHTML=`<div class="step">Daily challenge · ${dayLabel()}</div><h1>You've played today: ${r.record}.</h1>
-   <p>${esc(r.playoffText||'')}${r.playoffText?'. ':''}The real ${esc(tm.name)} went ${tm.real.wins}–${tm.real.losses}${tm.real.ties?'–'+tm.real.ties:''} in ${tm.season}.</p>${resultBox(r)}
-   <div class="bar"><span></span><a class="btnlink" href="/classic/">Play the classic game</a></div>`; }
+   <p>${esc(r.playoffText||'')}${r.playoffText?'. ':''}The real ${esc(tm.name)} went ${tm.real.wins}–${tm.real.losses}${tm.real.ties?'–'+tm.real.ties:''} in ${tm.season}.</p>${resultBox(r)}${adSpot()}
+   <div class="bar"><span></span><a class="btnlink" href="/classic/">Play the classic game</a></div>`; fillAds(); }
 function summary(app){
   const s=S.season, y=S.year, tm=S.team, reg=s.games, pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), rr=tm.record;
   saveState({done:true});
@@ -435,8 +435,10 @@ function summary(app){
    <h2>Your moves</h2><div class="cards reveal">${moves.map(m=>{ const t=totals[m.c.name]; return `<div class="card"><div class="top"><span class="tag">${m.how}</span></div><div class="name big2">${esc(m.c.name)}</div>
      <div class="note"><b>Your season:</b> ${t?mineLine(t):'No stats'}</div><div class="note muted">${realLine(m)}</div></div>`; }).join('')||'<div class="muted note">You stood pat all year.</div>'}</div>
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
+   ${adSpot()}
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
    <div class="bar"><span class="cap">New team in ${untilReset()}</span><a class="btnlink" href="/classic/">Play the classic game</a></div>`;
+  fillAds();
   const st=loadState()||{};
   (st.posted && st.server ? Promise.resolve(st.server) : postResult()).then(res=>{ const el=$('#rank'); if(el) el.innerHTML=resultBox(res); });
   // replays use fresh randomness, so they show the range of outcomes, not today's draw

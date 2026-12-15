@@ -110,6 +110,7 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 button.ghost:hover{background:var(--paper2);color:var(--ink);border-color:var(--line)}
 button:disabled{opacity:.35;cursor:not-allowed}
 .beat b{font-size:18px}.beat.up{border-color:var(--good,#2e7d4f)}.beat.down{border-color:var(--bad,#b23a2e)}
+.ad-spot{margin:18px 0}.ad-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:4px}.ad-spot:has(ins[data-ad-status="unfilled"]){display:none}
 .bar{position:sticky;bottom:0;background:var(--paper);border-top:4px solid var(--navy);padding:10px 0;margin-top:18px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:4}
 .bar button:not(.ghost){background:var(--gold);color:var(--navy);border:3px solid var(--navy);font:italic 900 17px var(--display)}
 .bar button:not(.ghost):hover{background:var(--red);color:var(--cream)}
@@ -352,6 +353,10 @@ const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight
 function beatBox(reg, rr, name){ const w=reg.filter(x=>x.a>x.b).length, d=w-rr.w, n=Math.abs(d), ws=n===1?'win':'wins';
   const t=d>0?`You beat the real ${name} by ${n} ${ws}.`:d<0?`You finished ${n} ${ws} behind the real ${name}.`:`You matched the real ${name}'s ${rr.w} wins.`;
   return `<div class="box beat ${d>0?'up':d<0?'down':''}"><b>${t}</b></div>`; }
+// Fixed ad spots on the end screens only, never during play. AD_SLOT is the display ad unit's number from AdSense; empty shows nothing.
+const AD_CLIENT='ca-pub-8988577320237505', AD_SLOT='4236003605';
+function adSpot(){ return AD_SLOT&&ONSITE?`<div class="ad-spot"><div class="ad-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${AD_SLOT}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`:''; }
+function fillAds(){ document.querySelectorAll('ins.adsbygoogle:not([data-adsbygoogle-status])').forEach(()=>{ try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){} }); }
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
 // ---- state ----
@@ -878,11 +883,13 @@ function summary(app){
    <h2>Your moves</h2><div class="cards reveal">${moves.map(m=>{ const t=totals[m.c.name]; return `<div class="card"><div class="top"><span class="tag">${m.how}</span></div><div class="name big2">${esc(m.c.name)}</div>
      <div class="note"><b>Your season:</b> ${t?mineLine(t):'No stats'}</div><div class="note muted">${realLine(m)}</div></div>`; }).join('')||'<div class="muted note">You stood pat all year.</div>'}</div>
    <div class="box"><table><tr><td>Injuries</td><td class="r">${s.injLog.length}${s.injLog.filter(j=>j.dur>=4).length?' · major: '+s.injLog.filter(j=>j.dur>=4).slice(0,3).map(j=>esc(j.name)+' ('+j.what+')').join(', '):''}</td></tr></table></div>
+   ${adSpot()}
    <h2>Game by game</h2>${reg.map(x=>gameCard(x,false)).join('')}
    <div class="bar"><button class="ghost" id="again">Replay season</button><button id="other">${SELECT?'Pick another team':'Another random team'}</button></div>`;
   $('#again').onclick=()=>{ newSeason(); S.mode='weekly'; render(); };
   $('#other').onclick=()=>{ S.season=null; if(SELECT){ S.view='home'; render(); } else randomTeam(); };
   if(window.BOP_MODE) window.BOP_MODE.summary(app);
+  fillAds();
   const c=myChoice(), real=realChoice();
   const after=b=>distribution('real',c,NS,rd=>distribution('paper',c,Math.round(NS/2),pp=>drawDist(rd,pp,b)));
   if(S.baseline) after(S.baseline); else distribution('real',real,NS,b=>{ S.baseline=b; after(b); });
