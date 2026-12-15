@@ -17,6 +17,7 @@ export default {
         if (path === "/api/finish" && request.method === "POST") return await finish(request, env);
         if (path === "/api/run" && request.method === "POST") return await saveRun(request, env);
         if (path === "/api/board" && request.method === "GET") return await board(request, env, url);
+        if (path === "/api/feedback" && request.method === "POST") return await feedback(request, env);
         return json({ error: "Not found" }, 404);
       }
       return await site(request, env, url);
@@ -53,6 +54,7 @@ async function site(request, env, url) {
   if (path.startsWith("/daily/")) return asset(env, request, url, DAILY_DIR + path.slice("/daily".length));
   if (path === "/survivor" || path === "/3-year") return withAds(await modesPage(request));
   if (path === "/ads.txt") return new Response(request.method === "HEAD" ? null : ADS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  if (path === "/feedback" || path === "/feedback/") return withAds(new Response(request.method === "HEAD" ? null : FEEDBACK_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } }));
   if (path === "/privacy" || path === "/privacy/") return withAds(new Response(request.method === "HEAD" ? null : PRIVACY_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } }));
   if (path === "/survivor/" || path === "/3-year/") return redirect(url, path.slice(0, -1), 301);
   if (/^\/seasons\/20(1[1-9]|2[0-5])\/players\.json$/.test(path)) return fromRepo(path.slice(1), "application/json; charset=utf-8", request);
@@ -74,7 +76,7 @@ async function site(request, env, url) {
     return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(withAds(res));
   }
   if (path === "/denver-2022" || path === "/denver-2022.html") return fromRepo("denver-2022.html", HTML, request);
-  if (path === "/terms" || path === "/terms.html") return fromRepo("terms.html", HTML, request);
+  if (path === "/terms" || path === "/terms.html") return withAds(await fromRepo("terms.html", HTML, request));
   if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
   return env.ASSETS.fetch(request);
 }
@@ -85,7 +87,7 @@ async function site(request, env, url) {
 const ADSENSE_PUB = "pub-8988577320237505";
 const ADS_TXT = `google.com, ${ADSENSE_PUB}, DIRECT, f08c47fec0942fa0\n`;
 const AD_TAG = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB}" crossorigin="anonymous"></script>`;
-const PRIVACY_LINK = '<p style="text-align:center;font:12px/1.4 \'Libre Franklin\',system-ui,sans-serif;margin:28px 0 20px;opacity:.75"><a href="/privacy" style="color:inherit">Privacy</a></p>';
+const PRIVACY_LINK = '<p style="text-align:center;font:12px/1.4 \'Libre Franklin\',system-ui,sans-serif;margin:28px 0 20px;opacity:.75"><a href="/privacy" style="color:inherit">Privacy</a> · <a href="/feedback" style="color:inherit">Send feedback</a></p>';
 function withAds(res) {
   if (!res.ok || !(res.headers.get("Content-Type") || "").includes("text/html")) return res;
   return new HTMLRewriter()
@@ -101,6 +103,7 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <p>Best on Paper is a free NFL general manager game. This page explains what the site keeps about you and how ads work here.</p>
 <h2>What we keep</h2>
 <p>You don't need an account to play. The first time you load the game, the site sets a cookie with a random ID so it can save today's result, stop a second try at the same daily challenge, and show where you rank. We store that ID with your results, the moves you made, and any nickname you type for the Survivor or 3-Year leaderboards. We don't ask for your name, email or location.</p>
+<p>If you send feedback, we keep your message, the page you sent it from, and an email or name only if you choose to add one.</p>
 <h2>Ads</h2>
 <p>The site shows ads from Google AdSense to pay for itself. Google and its partners use cookies to show ads based on your visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads to you based on those visits.</p>
 <p>You can turn off personalized ads in <a href="https://adssettings.google.com">Google's Ad Settings</a>, and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p>
@@ -109,6 +112,49 @@ const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"
 <h2>Changes</h2>
 <p>If this page changes, the date at the top changes with it.</p>
 </main></body></html>`;
+
+// ---------- feedback ----------
+// /feedback is a short form; POST /api/feedback saves one row. Guards: a hidden field bots fill in, a length limit,
+// 5 messages per sender per day (sender = salted hash of the IP, never the IP itself) and 200 per day in total.
+const FB_PER_SENDER = 5, FB_PER_DAY = 200;
+async function feedback(request, env) {
+  let b;
+  try { b = await request.json(); } catch { return json({ error: "Bad request." }, 400); }
+  if (b.website) return json({ ok: true });
+  const message = String(b.message || "").replace(/\r\n/g, "\n").trim().slice(0, 1000);
+  const contact = String(b.contact || "").replace(/\s+/g, " ").trim().slice(0, 120) || null;
+  const page = String(b.page || "").replace(/[^\w\/.#?=&-]/g, "").slice(0, 100) || null;
+  if (message.length < 3) return json({ error: "Write a little more first." }, 400);
+  const day = easternDay();
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const who = (await sha256hex(`${env.ID_SALT || "local-dev-salt"}|fb|${ip}`)).slice(0, 32);
+  const c = await env.DB.prepare("SELECT SUM(who = ?) AS mine, COUNT(*) AS total FROM feedback WHERE day = ?").bind(who, day).first();
+  if ((c.mine || 0) >= FB_PER_SENDER || (c.total || 0) >= FB_PER_DAY) return json({ error: "Thanks, that's plenty for today. Try again tomorrow." }, 429);
+  await env.DB.prepare("INSERT INTO feedback (created_at, day, page, message, contact, who) VALUES (?, ?, ?, ?, ?, ?)")
+    .bind(new Date().toISOString(), day, page, message, contact, who).run();
+  return json({ ok: true });
+}
+async function sha256hex(t) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+const FEEDBACK_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Send feedback | Best on Paper</title><link rel="icon" type="image/png" sizes="32x32" href="/brand/logo-32.png">
+<style>body{margin:0;background:#efe6d2;color:#10264a;font:16px/1.6 'Libre Franklin',system-ui,sans-serif}header{background:#10264a;border-bottom:6px solid #b23a2e;padding:14px 20px}header a{color:#fbf6e9;font-weight:800;text-decoration:none;letter-spacing:.04em;text-transform:uppercase}main{max-width:620px;margin:0 auto;padding:28px 20px 10px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-style:italic;text-transform:uppercase}label{display:block;font-weight:700;margin:16px 0 6px}textarea,input{width:100%;box-sizing:border-box;font:inherit;padding:10px;border:2px solid #10264a;background:#fbf6e9;color:#10264a}textarea{min-height:150px}.muted{color:#4e5a6c;font-size:14px}button{margin-top:16px;font:800 16px 'Libre Franklin',system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;background:#e9a92b;color:#10264a;border:2px solid #10264a;padding:10px 22px;cursor:pointer}button:disabled{opacity:.6}.hp{position:absolute;left:-9999px}#msg{margin-top:14px;font-weight:700}</style></head>
+<body><header><a href="/daily">Best on Paper</a></header><main>
+<h1>Send feedback</h1><p class="muted">Found a bug, have an idea, or think a trade price is off? Tell us here.</p>
+<form id="fb"><label for="m">Your feedback</label><textarea id="m" maxlength="1000" required></textarea>
+<label for="c">Email or name <span class="muted">(optional, only if you'd like a reply)</span></label><input id="c" maxlength="120" autocomplete="email">
+<input class="hp" id="w" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send</button><div id="msg" role="status"></div></form>
+</main><script>
+const f=document.getElementById('fb'),out=document.getElementById('msg');
+let from='';try{const r=new URL(document.referrer);if(r.host===location.host)from=r.pathname+r.hash;}catch(e){}
+f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('button');btn.disabled=true;out.textContent='Sending…';
+try{const res=await fetch('/api/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:document.getElementById('m').value,contact:document.getElementById('c').value,website:document.getElementById('w').value,page:from})});
+const j=await res.json().catch(()=>({}));if(res.ok){f.innerHTML='<p><b>Thanks, got it.</b></p><p><a href="/daily">Back to the game</a></p>';}else{out.textContent=j.error||'That didn\\u2019t send. Try again in a minute.';btn.disabled=false;}}
+catch(err){out.textContent='That didn\\u2019t send. Check your connection and try again.';btn.disabled=false;}};
+</script></body></html>`;
 
 // ---------- time ----------
 function easternParts(date) {
