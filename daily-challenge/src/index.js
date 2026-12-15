@@ -51,7 +51,9 @@ async function site(request, env, url) {
   if (path === "/" || path === "/index.html") return redirect(url, "/daily");
   if (path === "/daily/") return redirect(url, "/daily", 301);
   if (path.startsWith("/daily/")) return asset(env, request, url, DAILY_DIR + path.slice("/daily".length));
-  if (path === "/survivor" || path === "/3-year") return modesPage(request);
+  if (path === "/survivor" || path === "/3-year") return withAds(await modesPage(request));
+  if (path === "/ads.txt") return new Response(request.method === "HEAD" ? null : ADS_TXT, { headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
+  if (path === "/privacy" || path === "/privacy/") return withAds(new Response(request.method === "HEAD" ? null : PRIVACY_HTML, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300" } }));
   if (path === "/survivor/" || path === "/3-year/") return redirect(url, path.slice(0, -1), 301);
   if (/^\/seasons\/20(1[1-9]|2[0-5])\/players\.json$/.test(path)) return fromRepo(path.slice(1), "application/json; charset=utf-8", request);
   if (path === "/classic") return redirect(url, "/classic/", 301);
@@ -64,17 +66,48 @@ async function site(request, env, url) {
       .on('a[data-nav="random"]', { element: (el) => el.setAttribute("href", "/classic/") })
       .on('a[data-nav="select"]', { element: (el) => el.setAttribute("href", "/classic/selectteam") })
       .on('nav.topnav', { element: (el) => el.append('<a href="/daily">Daily challenge</a>' + MODE_LINKS, { html: true }) })
-      .transform(res);
+      .transform(withAds(res));
   }
   if (path === "/daily") {
     const res = await fromRepo("daily-challenge/public/index.html", HTML, request);
     if (!res.ok) return res;
-    return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(res);
+    return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(withAds(res));
   }
   if (path === "/denver-2022" || path === "/denver-2022.html") return fromRepo("denver-2022.html", HTML, request);
   if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
   return env.ASSETS.fetch(request);
 }
+
+// ---------- ads ----------
+// Google AdSense: the loader goes in the <head> of every game page, ads.txt names the publisher, and every page links the privacy page.
+// Where ads show is set in the AdSense account (Auto ads), so nothing here touches the game itself.
+const ADSENSE_PUB = "pub-8988577320237505";
+const ADS_TXT = `google.com, ${ADSENSE_PUB}, DIRECT, f08c47fec0942fa0\n`;
+const AD_TAG = `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${ADSENSE_PUB}" crossorigin="anonymous"></script>`;
+const PRIVACY_LINK = '<p style="text-align:center;font:12px/1.4 \'Libre Franklin\',system-ui,sans-serif;margin:28px 0 20px;opacity:.75"><a href="/privacy" style="color:inherit">Privacy</a></p>';
+function withAds(res) {
+  if (!res.ok || !(res.headers.get("Content-Type") || "").includes("text/html")) return res;
+  return new HTMLRewriter()
+    .on("head", { element: (el) => el.append(AD_TAG, { html: true }) })
+    .on("body", { element: (el) => el.append(PRIVACY_LINK, { html: true }) })
+    .transform(res);
+}
+const PRIVACY_HTML = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Privacy | Best on Paper</title><link rel="icon" type="image/png" sizes="32x32" href="/brand/logo-32.png">
+<style>body{margin:0;background:#efe6d2;color:#10264a;font:16px/1.6 'Libre Franklin',system-ui,sans-serif}header{background:#10264a;border-bottom:6px solid #b23a2e;padding:14px 20px}header a{color:#fbf6e9;font-weight:800;text-decoration:none;letter-spacing:.04em;text-transform:uppercase}main{max-width:720px;margin:0 auto;padding:28px 20px 10px}h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-style:italic;text-transform:uppercase}h2{font-size:18px;margin:26px 0 6px}a{color:#b23a2e}.muted{color:#4e5a6c;font-size:14px}</style></head>
+<body><header><a href="/daily">Best on Paper</a></header><main>
+<h1>Privacy</h1><p class="muted">Last updated December 15, 2026</p>
+<p>Best on Paper is a free NFL general manager game. This page explains what the site keeps about you and how ads work here.</p>
+<h2>What we keep</h2>
+<p>You don't need an account to play. The first time you load the game, the site sets a cookie with a random ID so it can save today's result, stop a second try at the same daily challenge, and show where you rank. We store that ID with your results, the moves you made, and any nickname you type for the Survivor or 3-Year leaderboards. We don't ask for your name, email or location.</p>
+<h2>Ads</h2>
+<p>The site shows ads from Google AdSense to pay for itself. Google and its partners use cookies to show ads based on your visits to this and other websites. Google's use of advertising cookies lets it and its partners serve ads to you based on those visits.</p>
+<p>You can turn off personalized ads in <a href="https://adssettings.google.com">Google's Ad Settings</a>, and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p>
+<h2>Game data</h2>
+<p>Stats, rosters, drafts and trades come from public nflverse data. Results are used only to run the game and its leaderboards, and are never sold.</p>
+<h2>Changes</h2>
+<p>If this page changes, the date at the top changes with it.</p>
+</main></body></html>`;
 
 // ---------- time ----------
 function easternParts(date) {
