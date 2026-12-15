@@ -50,7 +50,7 @@ function modeHome(){ RNGM.free(); S.season=null; S.view='mode'; const app=$('#ap
     : `<p>You get a random team-season. Make your moves and play it out. Win more games than the real team did and you survive to a new random team. Fall short once and the run is over.</p>`;
   const prog = live ? (MODE_KEY==='3year'
       ? `<div class="box"><b>Run in progress: ${city(run.T,run.y0)}, ${run.y0}–${run.y0+2}</b><div class="note">Season ${run.seasons.length+1} of 3${run.seasons.length?' · so far '+run.seasons.map(recTxt).join(', '):''}.</div></div>`
-      : `<div class="box"><b>Run in progress: ${run.seasons.length} ${run.seasons.length===1?'season':'seasons'} survived</b><div class="note">Up next: the ${run.cur.y} ${city(run.cur.T,run.cur.y)}.</div></div>`) : '';
+      : `<div class="box"><b>Run in progress: ${run.seasons.length} ${run.seasons.length===1?'season':'seasons'} survived</b><div class="note">Up next: ${city(run.cur.T,run.cur.y)} in ${run.cur.y}.</div></div>`) : '';
   app.innerHTML=`<div class="step">${MODE_NAME}</div><h1>${MODE_KEY==='3year'?'Three years to build it.':'Beat history or go home.'}</h1>${rules}${prog}
    <div class="bar"><span></span>${live?`<button class="ghost" id="fresh">New run</button><button id="go">Continue</button>`:`<button id="go">Start a run</button>`}</div>
    <div id="board"><div class="box"><b>Leaderboard</b><div class="muted note">Loading…</div></div></div>`;

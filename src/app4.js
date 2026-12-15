@@ -236,7 +236,7 @@ function navBar(ok, label){ const c=capInfo(); return `<div class="bar"><button 
 function bindNav(){ $('#back').onclick=()=>{ if(S.step===0){ if(SELECT) S.view='home'; else return randomTeam(); } else S.step--; render(); }; const n=$('#next'); if(n) n.onclick=()=>{ S.step++; render(); }; }
 function intro(app){
   const tm=S.team, p=tm.prev||{w:0,l:0,t:0,pf:0,pa:0}, y=S.year, c=capInfo();
-  app.innerHTML=`<div class="step">${window.BOP_MODE?window.BOP_MODE.label()+' · ':S.random?'Random team · ':''}${city(S.T,y)} · ${y} offseason</div><h1>${S.random?`You've got the ${y} ${city(S.T,y)} job.`:"You're the GM. Build a winner."}</h1>
+  app.innerHTML=`<div class="step">${window.BOP_MODE?window.BOP_MODE.label()+' · ':S.random?'Random team · ':''}${city(S.T,y)} · ${y} offseason</div><h1>${S.random?`You've got the ${city(S.T,y)} job in ${y}.`:"You're the GM. Build a winner."}</h1>
    <div class="box kv"><div><b>${p.w}–${p.l}${p.t?'–'+p.t:''}</b><small>${y-1} record</small></div><div><b>${p.pf}</b><small>Pts for</small></div><div><b>${p.pa}</b><small>Pts against</small></div></div>
    <div class="box note"><b>Head coach:</b> ${esc(tm.coach||'—')}. Everything you don't change stays as it really was in ${y}.</div>
    <div class="box"><b>Your calls</b><table style="margin-top:6px">

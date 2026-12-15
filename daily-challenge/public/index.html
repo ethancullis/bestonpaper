@@ -894,7 +894,7 @@ function bindNav(){ $('#back').onclick=()=>{ if(S.step>0) S.step--; render(); };
 function dayLabel(){ const d=new Date(DAY.info.day+'T12:00:00Z'); return d.toLocaleDateString('en-US',{month:'short', day:'numeric', timeZone:'UTC'}); }
 function intro(app){
   const tm=S.team, p=tm.prev||{w:0,l:0,t:0,pf:0,pa:0}, y=S.year, c=capInfo();
-  app.innerHTML=`<div class="step">Daily challenge · ${dayLabel()} · new team in ${untilReset()}</div><h1>Today you run the ${y} ${esc(DAY.info.team.name||city(S.T,y))}.</h1>
+  app.innerHTML=`<div class="step">Daily challenge · ${dayLabel()} · new team in ${untilReset()}</div><h1>Today you run ${esc(DAY.info.team.name||city(S.T,y))} in ${y}.</h1>
    <p class="muted">Can you do better than they really did? One try. Everyone gets the same team today.</p>
    <div class="box kv"><div><b>${p.w}–${p.l}${p.t?'–'+p.t:''}</b><small>${y-1} record</small></div><div><b>${p.pf}</b><small>Pts for</small></div><div><b>${p.pa}</b><small>Pts against</small></div></div>
    <div class="box note"><b>Head coach:</b> ${esc(tm.coach||'—')}. Every real move the team made stays. You add to it.</div>
@@ -1040,7 +1040,7 @@ function resultBox(res){
 }
 function played(app){ const r=DAY.info.result, tm=r.team;
   app.innerHTML=`<div class="step">Daily challenge · ${dayLabel()}</div><h1>You've played today: ${r.record}.</h1>
-   <p>${esc(r.playoffText||'')}${r.playoffText?'. ':''}The real ${tm.season} ${esc(tm.name)} went ${tm.real.wins}–${tm.real.losses}${tm.real.ties?'–'+tm.real.ties:''}.</p>${resultBox(r)}
+   <p>${esc(r.playoffText||'')}${r.playoffText?'. ':''}The real ${esc(tm.name)} went ${tm.real.wins}–${tm.real.losses}${tm.real.ties?'–'+tm.real.ties:''} in ${tm.season}.</p>${resultBox(r)}
    <div class="bar"><span></span><a class="btnlink" href="/classic/">Play the classic game</a></div>`; }
 function summary(app){
   const s=S.season, y=S.year, tm=S.team, reg=s.games, pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), rr=tm.record;
