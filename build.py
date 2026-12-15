@@ -9,12 +9,25 @@ def disc(html):
     i=html.find('<div class="footer">'); assert i>=0, 'no footer'
     j=html.find('</div>', i); return html[:j]+DISCLAIMER+html[j:]
 head=r('src/head.html')
+# Link previews (X, iMessage, Slack and the like). The image is served from the repo so it updates with a push.
+OG_IMG='https://raw.githubusercontent.com/ethancullis/bestonpaper/daily-challenge/brand/og.png'
+OG_DESC='One real team and one real season every day. Sign free agents, make trades, draft, and play it out game by game. Can you beat what they really did?'
+def og(h, title, url, desc=OG_DESC):
+    e=lambda t: t.replace('&','&amp;').replace('"','&quot;')
+    tags=(f'<meta name="description" content="{e(desc)}">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="Best on Paper">\n'
+      f'<meta property="og:title" content="{e(title)}">\n<meta property="og:description" content="{e(desc)}">\n<meta property="og:url" content="{url}">\n'
+      f'<meta property="og:image" content="{OG_IMG}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n'
+      '<meta property="og:image:alt" content="Best on Paper: the daily football GM challenge">\n'
+      f'<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{e(title)}">\n<meta name="twitter:description" content="{e(desc)}">\n<meta name="twitter:image" content="{OG_IMG}">\n')
+    i=h.find('</title>'); assert i>=0, 'no title'; i+=len('</title>\n')
+    return h[:i]+tags+h[i:]
 import json
 den_mid=json.dumps(json.load(open(os.path.join(d,'seasons/2022/DEN.json')))['needs_mid'])
 den=head+'<script>const DATA='+r('data/den2022.slim.json')+';const DEN_MID='+den_mid+';</script>\n<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app3.js')+'\n</script>\n</body>\n</html>\n'
 den=den.replace('<a href="/" data-nav="random">','<a href="/" data-nav="random">')
 open(os.path.join(d,'denver-2022.html'),'w').write(disc(den))
 gen=head.replace('<title>Best on Paper</title>','<title>Best on Paper</title>')
+gen=og(gen,'Best on Paper: the classic football GM game','https://bestonpaper.com/classic/')
 gen=re.sub(r'<div class="footer">.*?</div>','<div class="footer">Prototype. Stats, team strengths, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Offseason options, deadline availability and cap figures are generated from that data and are estimates. Player names stay hidden until you lock in.</div>',gen,flags=re.S)
 gen+='<script>\n'+r('src/engine.js')+'\n</script>\n<script>\n'+r('src/app4.js')+'\n</script>\n</body>\n</html>\n'
 open(os.path.join(d,'index.html'),'w').write(disc(gen)); print('built', len(gen), len(den))
@@ -44,7 +57,8 @@ window.RNG=(function(){ const nat=Math.random; let cur=nat;
   function mb(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
   Math.random=function(){ return cur(); };
   return {seed:function(s){ cur=mb(s>>>0); }, free:function(){ cur=nat; }}; })();"""
-dh=head.replace('<title>Best on Paper</title>','<title>Best on Paper: the daily NFL GM challenge</title>')
+dh=head.replace('<title>Best on Paper</title>','<title>Best on Paper: the daily football GM challenge</title>')
+dh=og(dh,'Best on Paper: the daily football GM challenge','https://bestonpaper.com/daily')
 dh=dh.replace('<a class="logo" href="/"','<a class="logo" href="/daily"')
 dh=dh.replace('<a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a>','<a href="/daily" data-nav="daily">Daily challenge</a><a href="/classic/" data-nav="classic">Classic game</a>')
 assert 'data-nav="daily"' in dh, 'daily nav not set'
@@ -56,6 +70,7 @@ print('daily', len(daily), 'kept', len(kept), 'replaced', sorted(n for n,_ in dr
 
 # ---- Survivor (/survivor) and 3-Year (/3-year): the classic game with src/modes.js in its block ----
 mh=head.replace('<title>Best on Paper</title>','<title>Best on Paper: Survivor and 3-Year</title>')
+mh=og(mh,'Best on Paper: Survivor and 3-Year','https://bestonpaper.com/survivor')
 mh=mh.replace('<a class="logo" href="/"','<a class="logo" href="/daily"')
 NAV_OLD='<a href="/" data-nav="random">Random team</a><a href="/selectteam" data-nav="select">Pick a team</a>'
 assert NAV_OLD in mh, 'modes nav not set'
