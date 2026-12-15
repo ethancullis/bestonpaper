@@ -74,6 +74,7 @@ async function site(request, env, url) {
     return new HTMLRewriter().on('nav.topnav', { element: (el) => el.append(MODE_LINKS, { html: true }) }).transform(withAds(res));
   }
   if (path === "/denver-2022" || path === "/denver-2022.html") return fromRepo("denver-2022.html", HTML, request);
+  if (path === "/terms" || path === "/terms.html") return fromRepo("terms.html", HTML, request);
   if (path.startsWith("/daily-challenge/")) return new Response("Not found", { status: 404 });
   return env.ASSETS.fetch(request);
 }
@@ -179,7 +180,7 @@ async function today(request, env) {
 
 // ---------- POST /api/finish ----------
 // One row per player per day. A player who finished an older version of today's challenge can still save this one.
-const PLAYOFF_TEXT = ["Missed the playoffs", "Lost in the Wild Card round", "Lost in the Divisional round", "Lost in the Conference Championship", "Lost the Super Bowl", "Won the Super Bowl"];
+const PLAYOFF_TEXT = ["Missed the playoffs", "Lost in the Wild Card round", "Lost in the Divisional round", "Lost in the Conference Championship", "Lost the championship game", "Won the championship"];
 async function finish(request, env) {
   const id = anonId(request);
   if (!id) return json({ error: "Load today's team first." }, 400);
@@ -278,6 +279,29 @@ const HTML = "text/html; charset=utf-8";
 function modesPage(request) { return fromRepo("modes/index.html", HTML, request); }
 
 const RUN_MODES = { survivor: "survivor", "3year": "3year" };
+// ---- nickname filter ----
+// Letters only, lowercased, with common look-alike swaps undone and repeats squeezed ("fuuuck", "f.u.c.k", "5h1t").
+// BLOCK_ANY is matched anywhere inside the squeezed name; BLOCK_WORD only as a whole word, since those letters turn up
+// inside ordinary words. Reserved names stop people posing as the site.
+const LEET = { "0": "o", "1": "i", "!": "i", "|": "i", "3": "e", "4": "a", "@": "a", "5": "s", "$": "s", "7": "t", "+": "t", "8": "b", "9": "g" };
+const BLOCK_ANY = ["fuck", "fuk", "fck", "shit", "bitch", "cunt", "nigg", "niga", "faggot", "fagot", "retard", "whore", "slut",
+  "rapist", "molest", "pedoph", "paedoph", "nazi", "hitler", "kkk", "pussy", "penis", "vagina", "boob", "titties", "porn",
+  "jizz", "dildo", "asshole", "bastard", "twat", "wank", "chink", "gook", "kike", "beaner", "wetback", "tranny",
+  "killyourself", "kys", "terrorist"];
+const BLOCK_WORD = ["ass", "fag", "fags", "tit", "tits", "nig", "sex", "hoe", "hoes", "jap", "gay", "homo", "nsfw", "rape",
+  "raped", "pedo", "dick", "dicks", "cock", "cocks", "cum", "anal", "spic", "coon", "coons", "dyke", "heil", "isis"];
+const RESERVED = ["admin", "administrator", "moderator", "mod", "bestonpaper", "official", "staff", "support", "nfl", "nflpa"];
+function squeeze(t) { return t.replace(/(.)\1+/g, "$1"); }
+function nickProblem(nick) {
+  const low = nick.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+  const swapped = low.replace(/[0134578!|@$+9]/g, (c) => LEET[c] || c);
+  const raw = swapped.replace(/[^a-z]/g, ""), joined = squeeze(raw);
+  const rawWords = swapped.split(/[^a-z]+/).filter(Boolean), words = rawWords.concat(rawWords.map(squeeze));
+  if (BLOCK_ANY.some((w) => raw.includes(w) || joined.includes(w))) return "bad";
+  if (words.some((w) => BLOCK_WORD.includes(w))) return "bad";
+  if (RESERVED.includes(joined) || words.some((w) => RESERVED.includes(w))) return "reserved";
+  return null;
+}
 function cleanNick(n) { return String(n || "").replace(/[^\p{L}\p{N} ._'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 20); }
 async function saveRun(request, env) {
   let id = anonId(request);
@@ -288,6 +312,8 @@ async function saveRun(request, env) {
   const mode = RUN_MODES[b.mode], nickname = cleanNick(b.nickname), runId = String(b.runId || "");
   const seasons = Array.isArray(b.seasons) ? b.seasons : [];
   if (!mode || !nickname || !/^[\w-]{6,40}$/.test(runId) || !seasons.length || seasons.length > 60) return json({ error: "Bad request." }, 400);
+  const problem = nickProblem(nickname);
+  if (problem) return json({ error: problem === "reserved" ? "That nickname is reserved. Pick another one." : "Pick a different nickname." }, 400);
   const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
   const real = [];
   for (const s of seasons) {

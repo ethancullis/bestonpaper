@@ -267,7 +267,7 @@ for _, g in reg.iterrows():
 def po_text(po):
     if po is None: return "missed the playoffs"
     gt, won = po
-    if gt == "SB": return "won the Super Bowl" if won else "lost in the Super Bowl"
+    if gt == "SB": return "won the championship" if won else "lost in the championship game"
     return {"WC": "lost in the Wild Card round", "DIV": "lost in the Divisional round", "CON": "lost in the conference championship"}[gt]
 def po_code(po):
     if po is None: return 0

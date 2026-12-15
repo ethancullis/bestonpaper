@@ -163,7 +163,7 @@ tr.me td{font-weight:800;color:var(--red)}
 <div class="wrap">
   <div class="step" id="stepLbl" style="margin:-8px 0 12px;min-height:1em"></div>
   <main id="app"></main>
-  <div class="footer">One team a day, the same for everyone, with a new team at midnight Eastern. Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Trade prices, cap figures and who is available are estimates built from that data. Player names stay hidden until you lock in.<div class="disclaimer" style="margin-top:8px">Best on Paper is an independent fan project. It is not affiliated with, endorsed by or sponsored by the National Football League, the NFL Players Association or any team. Teams are referred to by city, and player statistics are factual records drawn from public data.</div></div>
+  <div class="footer">One team a day, the same for everyone, with a new team at midnight Eastern. Stats, rosters, drafts and trades come from nflverse data; the play model is calibrated to real NFL play-by-play. Trade prices, cap figures and who is available are estimates built from that data. Player names stay hidden until you lock in.<div class="disclaimer" style="margin-top:8px">Best on Paper is an independent fan project. It is not affiliated with, endorsed by or sponsored by the National Football League, the NFL Players Association or any team. Teams are referred to by city, and player statistics are factual records drawn from public data. <a href="/terms">Terms of use</a></div></div>
 </div>
 <script>
 // seeded randomness for the daily: the same player gets the same season on a reload
@@ -333,7 +333,7 @@ const abbr = (t, y) => t==='LV'&&y<2020 ? 'OAK' : t==='LAC'&&y<2017 ? 'SD' : t==
 const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT'],South:['HOU','IND','JAX','TEN'],West:['DEN','KC','LAC','LV']},
               NFC:{East:['DAL','NYG','PHI','WAS'],North:['CHI','DET','GB','MIN'],South:['ATL','CAR','NO','TB'],West:['ARI','LA','SEA','SF']}};
 const CONF = t => Object.keys(DIVS).find(c => Object.values(DIVS[c]).flat().includes(t));
-const ROUNDS = ['Wild Card','Divisional','Conference Championship','Super Bowl'];
+const ROUNDS = ['Wild Card','Divisional','Conference Championship','Championship Game'];
 const GRPNAME = {QB:'Quarterback',RB:'Running back',WR:'Wide receiver',TE:'Tight end',DL:'Defensive line',LB:'Linebacker',DB:'Defensive back',X:'Offensive line'};
 const ZERO = {pass:0, run:0, dpass:0, drun:0, sack:0};
 
@@ -596,7 +596,7 @@ function playoffScreen(app){
   if(!po.seed){ head=`<h1>${me.w}–${me.l}${me.t?'–'+me.t:''}. Out of the playoffs.</h1>`; btn='Season summary'; }
   else if(po.alive&&nm){ head=`<h1>${po.round===0?`You're in: the ${ord[po.seed]} seed.`:`On to the ${ROUNDS[po.round]}.`}</h1><p>Next: ${ROUNDS[po.round]} ${nm.neutral||nm.h===S.T?'vs':'@'} ${city(nm.h===S.T?nm.a:nm.h,y)}.</p>`; btn=`Play the ${ROUNDS[po.round]}`; }
   else if(po.alive){ head=`<h1>First-round bye.</h1><p>The top seed${byes()>1?'s rest':' rests'} while the Wild Card round plays out.</p>`; btn='Sim the Wild Card round'; }
-  else { head=po.champ===S.T?'<h1>Super Bowl champions.</h1>':`<h1>Season over.</h1><p>Eliminated in the ${lastG?lastG.round:''}.</p>`; btn='Season summary'; }
+  else { head=po.champ===S.T?'<h1>Champions.</h1>':`<h1>Season over.</h1><p>Eliminated in the ${lastG?lastG.round:''}.</p>`; btn='Season summary'; }
   app.innerHTML=`<div class="step">${city(S.T,y)} · ${y} postseason</div>${head}${lastG?gameCard(lastG,true):''}
    ${last?`<div class="box"><b>${last.round} results</b><table style="margin-top:6px">${last.games.map(g=>`<tr class="${g.h===S.T||g.a===S.T?'me':''}"><td>${city(g.a,y)} @ ${city(g.h,y)}</td><td class="r">${g.as}–${g.hs} · <b>${abbr(g.win,y)}</b></td></tr>`).join('')}</table></div>`:''}
    ${po.round===0?`<div class="box"><b>${po.conf} playoff picture</b><table style="margin-top:6px">${sd.map((t,i)=>`<tr class="${t===S.T?'me':''}"><td>${i+1}. ${city(t,y)}</td><td class="r">${r[t].w}–${r[t].l}${r[t].t?'–'+r[t].t:''}</td></tr>`).join('')}</table><div class="muted note">Other teams' records are their real ${y} results, adjusted for their games against you.</div></div>`:''}
@@ -609,10 +609,10 @@ function playoffScreen(app){
 }
 
 // ---- summary + replays ----
-function poResult(po){ if(!po||!po.seed) return 'Missed the playoffs'; if(po.champ===S.T) return 'Won the Super Bowl'; const l=po.mine[po.mine.length-1]; return l?`Lost in the ${l.round} (${po.seed} seed)`:`${po.seed} seed`; }
+function poResult(po){ if(!po||!po.seed) return 'Missed the playoffs'; if(po.champ===S.T) return 'Won the championship'; const l=po.mine[po.mine.length-1]; return l?`Lost in the ${l.round} (${po.seed} seed)`:`${po.seed} seed`; }
 function realPostseason(){ const y=S.year, gs=S.sea.games.filter(g=>g[1]!=='REG'&&(g[2]===S.T||g[3]===S.T)); if(!gs.length) return 'missed the playoffs';
-  const last=gs[gs.length-1], won=(last[2]===S.T?last[4]>last[5]:last[5]>last[4]); const nm={WC:'Wild Card round',DIV:'Divisional round',CON:'Conference Championship',SB:'Super Bowl'};
-  return won&&last[1]==='SB'?'won the Super Bowl':`lost in the ${nm[last[1]]}`; }
+  const last=gs[gs.length-1], won=(last[2]===S.T?last[4]>last[5]:last[5]>last[4]); const nm={WC:'Wild Card round',DIV:'Divisional round',CON:'Conference Championship',SB:'Championship Game'};
+  return won&&last[1]==='SB'?'won the championship':`lost in the ${nm[last[1]]}`; }
 function fastSeason(kind, ch){
   const ng=S.team.schedule.length, inj=kind==='real'&&S.injOn?{}:null, games=[], Di=D_IDX(), excl=excluded(ch);
   for(let i=0;i<ng;i++){ const g=S.team.schedule[i], Dt=teamFor(i,kind,ch,inj,i>=Di), O=oppTeam(g.opp,Math.random()<OPP_QB_OUT,excl), r=g.home?ENGINE.playGame(Dt,O,{neutral:g.neutral}):ENGINE.playGame(O,Dt,{neutral:g.neutral});
@@ -637,7 +637,7 @@ const NS=250;
 function drawDist(real,paper,base){ const el=$('#dist'); if(!el) return; const max=Math.max(...real.wins), diff=real.avg-base.avg, P=v=>Math.round(v*100)+'%', rw=S.team.record.w;
   el.innerHTML=`<h2>${diff>0.25?`Over ${NS} seasons, you beat history`:(diff<-0.25?`Over ${NS} seasons, history wins`:`Over ${NS} seasons, about even with history`)}</h2>
    <div class="vs"><div class="box" style="text-align:center"><div class="big">${paper.avg.toFixed(1)}</div><div class="muted">wins on paper</div></div><div class="box" style="text-align:center"><div class="big" style="color:${diff>=0?'var(--good)':'var(--bad)'}">${real.avg.toFixed(1)}</div><div class="muted">wins in reality</div></div></div>
-   <div class="box"><table><tr><td></td><td class="r">Your build</td><td class="r">Real roster</td></tr><tr><td>Average wins</td><td class="r">${real.avg.toFixed(1)}</td><td class="r">${base.avg.toFixed(1)}</td></tr><tr><td>Made the playoffs</td><td class="r">${P(real.po)}</td><td class="r">${P(base.po)}</td></tr><tr><td>Won the Super Bowl</td><td class="r">${P(real.sb)}</td><td class="r">${P(base.sb)}</td></tr></table></div>
+   <div class="box"><table><tr><td></td><td class="r">Your build</td><td class="r">Real roster</td></tr><tr><td>Average wins</td><td class="r">${real.avg.toFixed(1)}</td><td class="r">${base.avg.toFixed(1)}</td></tr><tr><td>Made the playoffs</td><td class="r">${P(real.po)}</td><td class="r">${P(base.po)}</td></tr><tr><td>Won the championship</td><td class="r">${P(real.sb)}</td><td class="r">${P(base.sb)}</td></tr></table></div>
    <p class="note">"On paper" uses what each player had done before ${S.year}, with no injuries. "Reality" uses what they actually did in ${S.year}, with injuries. The real roster is the team's actual moves, replayed the same way.</p>
    <div class="box"><b>Win distribution</b><div class="hist">${real.wins.map((c,w)=>`<div class="${w===rw?'real':''}" style="height:${(c/max*100).toFixed(1)}%" title="${w} wins"></div>`).join('')}</div><div class="hlab">${real.wins.map((c,w)=>`<span>${w}</span>`).join('')}</div><div class="muted" style="font-size:12px;margin-top:4px">Dark bar = the real result (${rw} wins)</div></div>`; }
 

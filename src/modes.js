@@ -111,9 +111,9 @@ function onSummary(app){
     try{ localStorage.setItem('bop_nick', nm); }catch(e){}
     pb.disabled=true; const r=getRun();
     try{ const res=await fetch('/api/run',{method:'POST', credentials:'same-origin', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mode:MODE_KEY, runId:r.id, nickname:nm, seasons:r.seasons.map(s=>({y:s.y, T:s.T, w:s.w, l:s.l, t:s.t}))})});
-      const j=await res.json(); if(!res.ok) throw new Error(j.error||'error'); r.posted=true; putRun(r);
+      const j=await res.json(); if(!res.ok){ const er=new Error(j.error||'error'); er.shown=res.status===400&&!!j.error; throw er; } r.posted=true; putRun(r);
       $('#postMsg').innerHTML=`Saved. You're <b>#${j.rank}</b> of ${j.total}.`; pb.textContent='Update'; }
-    catch(e){ $('#postMsg').textContent="Couldn't save it right now. Try again in a minute."; }
+    catch(e){ $('#postMsg').textContent= e.shown ? e.message : "Couldn't save it right now. Try again in a minute."; }
     pb.disabled=false; };
 }
 

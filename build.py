@@ -4,7 +4,7 @@ d=os.path.dirname(os.path.abspath(__file__)); r=lambda f: open(os.path.join(d,f)
 # Shown in every page's footer. Teams are named by city only (LA and NY told apart by conference).
 DISCLAIMER=('<div class="disclaimer" style="margin-top:8px">Best on Paper is an independent fan project. It is not affiliated with, '
   'endorsed by or sponsored by the National Football League, the NFL Players Association or any team. Teams are referred to by city, '
-  'and player statistics are factual records drawn from public data.</div>')
+  'and player statistics are factual records drawn from public data. <a href="/terms">Terms of use</a></div>')
 def disc(html):
     i=html.find('<div class="footer">'); assert i>=0, 'no footer'
     j=html.find('</div>', i); return html[:j]+DISCLAIMER+html[j:]

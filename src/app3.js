@@ -3,7 +3,7 @@
 ENGINE.init(DATA.league);
 const P = DATA.players, T = DATA.teams, NM = DATA.names, DL = DATA.deadline, DB = DATA.den_base, CAP = 40;
 const STAFF = {
-  off:'New head coach from a Super Bowl-caliber passing offense: outside-zone runs, play-action, bootlegs, QB under center.',
+  off:'New head coach from a title-winning passing offense: outside-zone runs, play-action, bootlegs, QB under center.',
   def:'New coordinator: 3-4 front with two-high safeties. Edge rushers rush standing up as outside linebackers.'
 };
 const CITY = {ARI:'Arizona',ATL:'Atlanta',BAL:'Baltimore',BUF:'Buffalo',CAR:'Carolina',CHI:'Chicago',CIN:'Cincinnati',CLE:'Cleveland',DAL:'Dallas',DEN:'Denver',DET:'Detroit',GB:'Green Bay',HOU:'Houston',IND:'Indianapolis',JAX:'Jacksonville',KC:'Kansas City',LA:'Los Angeles (NFC)',LAC:'Los Angeles (AFC)',LV:'Las Vegas',MIA:'Miami',MIN:'Minnesota',NE:'New England',NO:'New Orleans',NYG:'New York (NFC)',NYJ:'New York (AFC)',PHI:'Philadelphia',PIT:'Pittsburgh',SEA:'Seattle',SF:'San Francisco',TB:'Tampa Bay',TEN:'Tennessee',WAS:'Washington'};
@@ -11,7 +11,7 @@ const SCOUT = {SEA:'Run-first offense, new starting QB',HOU:'Rebuilding roster',
 const DIVS = {AFC:{East:['BUF','MIA','NE','NYJ'],North:['BAL','CIN','CLE','PIT'],South:['HOU','IND','JAX','TEN'],West:['DEN','KC','LAC','LV']},
               NFC:{East:['DAL','NYG','PHI','WAS'],North:['CHI','DET','GB','MIN'],South:['ATL','CAR','NO','TB'],West:['ARI','LA','SEA','SF']}};
 const REAL_ORDER = {AFC:['KC','BUF','CIN','JAX','LAC','BAL','MIA','PIT','NE','NYJ','TEN','CLE','LV','DEN','IND','HOU'],NFC:['PHI','SF','MIN','TB','DAL','NYG','SEA','DET','WAS','GB','CAR','NO','ATL','LA','ARI','CHI']};
-const ROUNDS = ['Wild Card','Divisional','Conference Championship','Super Bowl'];
+const ROUNDS = ['Wild Card','Divisional','Conference Championship','Championship Game'];
 
 // ---- offseason choices ----
 const QBS = [
@@ -28,7 +28,7 @@ const QBS = [
 ];
 const EDGES = [
  {id:'gregory', tag:'EDGE-1', who:'Age 29 · free agent', cap:14, cost:'5 yrs, $70M', fit:['Mixed','Played hand-in-the-dirt end in a 4-3. Would convert to standing outside linebacker.'], after:'The real signing. 2022: 6 games, 2 sacks (knee injury).'},
- {id:'reddick', tag:'EDGE-2', who:'Age 27 · free agent', cap:15, cost:'3 yrs, $45M', fit:['Strong','Breakout came once he moved to a stand-up edge role.'], after:'Signed with Philadelphia. 2022: 16 sacks, Pro Bowl, played in the Super Bowl.'},
+ {id:'reddick', tag:'EDGE-2', who:'Age 27 · free agent', cap:15, cost:'3 yrs, $45M', fit:['Strong','Breakout came once he moved to a stand-up edge role.'], after:'Signed with Philadelphia. 2022: 16 sacks, Pro Bowl, played in the championship game.'},
  {id:'von', tag:'EDGE-3', who:'Age 33 · free agent, just won a title', cap:20, cost:'6 yrs, $120M', fit:['Strong','Career 3-4 outside linebacker. Your new coordinator coached him last year.'], after:'Signed with Buffalo. 2022: 8 sacks in 11 games before tearing his ACL.'},
  {id:'zadarius', tag:'EDGE-4', who:'Age 29 · free agent, coming off back surgery', cap:14, cost:'3 yrs, $42M', fit:['Strong','Stand-up 3-4 outside linebacker his whole career.'], after:'Signed with Minnesota. 2022: 10 sacks, Pro Bowl.'},
  {id:'chandler', tag:'EDGE-5', who:'Age 32 · free agent', cap:17, cost:'3 yrs, $51M', fit:['Strong','Long-time 3-4 outside linebacker.'], after:'Signed with Las Vegas. 2022: 4.5 sacks.'},
@@ -53,7 +53,7 @@ const TARGETS = [
  {id:'cooks', tag:'WR-T2', pos:'WR', who:'Age 29 · veteran route runner on a losing team', cost:'2023 2nd (reported asking price)', need:[2], fit:['Strong','Precise route runner with speed. Thrives off play-action.'], kind:'wr', after:'Houston kept him through the deadline.'},
  {id:'claypool', tag:'WR-T3', pos:'WR', who:'Age 24 · big-bodied outside receiver', cost:'Early 2023 2nd', need:[2], fit:['OK','Contested-catch receiver. Not much separation, but a red-zone target.'], kind:'wr', after:'Traded to Chicago for an early 2nd-round pick.'},
  {id:'emoore', tag:'WR-T4', pos:'WR', who:'Age 22 · second-year receiver who asked out', cost:'2023 3rd (estimated)', need:[3], fit:['OK','Quick slot receiver. Unhappy with his role.'], kind:'wr', after:'New York (AFC) kept him through the deadline.'},
- {id:'toney', tag:'WR-T5', pos:'WR', who:'Age 23 · gadget playmaker, injury-prone', cost:'2023 3rd + 6th', need:[3,6], fit:['OK','Motion and screen weapon. Has barely stayed on the field.'], kind:'wr', after:'Traded to Kansas City and won the Super Bowl there.'},
+ {id:'toney', tag:'WR-T5', pos:'WR', who:'Age 23 · gadget playmaker, injury-prone', cost:'2023 3rd + 6th', need:[3,6], fit:['OK','Motion and screen weapon. Has barely stayed on the field.'], kind:'wr', after:'Traded to Kansas City and won the championship there.'},
  {id:'hock', tag:'TE-T1', pos:'TE', who:'Age 25 · former top-10 pick, playmaking tight end', cost:'2023 2nd + 2024 3rd (late picks come back)', need:[2,3], fit:['OK','Reliable target who wins over the middle. Average blocker for a zone scheme.'], kind:'te', after:'Traded to Minnesota on deadline day.'},
  {id:'gesicki', tag:'TE-T2', pos:'TE', who:'Age 27 · receiving tight end playing on the franchise tag', cost:'2023 4th (estimated)', need:[4], fit:['Mixed','Big slot receiver. Rarely blocks, which hurts in a zone-run offense.'], kind:'te', after:'Miami kept him through the deadline.'},
  {id:'roquan', tag:'LB-T1', pos:'LB', who:'Age 25 · tackling machine in a contract year', cost:'2023 2nd + 5th + a backup linebacker', need:[2,5], fit:['Strong','Sideline-to-sideline inside linebacker. Fits any front.'], kind:'lb', after:'Traded to Baltimore, then signed a 5-yr extension.'},
@@ -587,7 +587,7 @@ function playoffScreen(app){
   if(!po.denSeed){ head=`<h1>${den.w}–${den.l}${den.t?'–'+den.t:''}. Out of the playoffs.</h1><p>Seven AFC teams got in. You weren't one of them.</p>`; btn='Season summary'; }
   else if(po.denAlive && nm){ head=`<h1>${po.round===0?`You're in: the ${['','1st','2nd','3rd','4th','5th','6th','7th'][po.denSeed]} seed.`:`On to the ${ROUNDS[po.round]}.`}</h1><p>Next: ${ROUNDS[po.round]} ${nm.neutral?'vs':nm.h==='DEN'?'vs':'@'} ${CITY[nm.h==='DEN'?nm.a:nm.h]}.</p>`; btn=`Play the ${ROUNDS[po.round]}`; }
   else if(po.denAlive && !nm){ head=`<h1>First-round bye.</h1><p>The 1 seed rests while the Wild Card round plays out.</p>`; btn='Sim the Wild Card round'; }
-  else { head = po.champ==='DEN' ? `<h1>Super Bowl champions.</h1>` : `<h1>Season over.</h1><p>Eliminated in the ${po.denGames.length?po.denGames[po.denGames.length-1].round:''}.</p>`; btn='Season summary'; }
+  else { head = po.champ==='DEN' ? `<h1>Champions.</h1>` : `<h1>Season over.</h1><p>Eliminated in the ${po.denGames.length?po.denGames[po.denGames.length-1].round:''}.</p>`; btn='Season summary'; }
   app.innerHTML=`<div class="step">Denver · 2022 postseason</div>${head}${denG}${lastHTML}
    ${po.round===0?`<div class="box"><b>AFC playoff picture</b><table style="margin-top:6px">${tbl}</table><div class="muted note">Other teams' records are their real 2022 results, adjusted for their games against you.</div></div>`:''}
    ${po.denAlive?injuryReport():''}
@@ -614,7 +614,7 @@ function identity(t,pf,pa){ const s=[], w=[], g=17;
   (pa/g<=19?s:pa/g>=24?w:[]).push(`Scoring defense: ${(pa/g).toFixed(1)} pts/game`);
   (pf/g>=23?s:pf/g<18?w:[]).push(`Scoring offense: ${(pf/g).toFixed(1)} pts/game`);
   return {s,w}; }
-function poResult(po){ if(!po||!po.denSeed) return 'Missed the playoffs'; if(po.champ==='DEN') return 'Won the Super Bowl'; const last=po.denGames[po.denGames.length-1]; return last?`Lost in the ${last.round} (${po.denSeed} seed)`:`${po.denSeed} seed`; }
+function poResult(po){ if(!po||!po.denSeed) return 'Missed the playoffs'; if(po.champ==='DEN') return 'Won the championship'; const last=po.denGames[po.denGames.length-1]; return last?`Lost in the ${last.round} (${po.denSeed} seed)`:`${po.denSeed} seed`; }
 function summary(app){
   const s=S.sea, reg=s.games, t=totals(reg), q=by(QBS,S.qb), e=by(EDGES,S.edge), d=S.pick?by(DRAFT,S.pick):null, tr=s.dl.buy?by(TARGETS,s.dl.buy):null, L=labels(ch(),s.dl);
   const pf=reg.reduce((a,x)=>a+x.a,0), pa=reg.reduce((a,x)=>a+x.b,0), id=identity(t,pf,pa);
@@ -702,7 +702,7 @@ function drawDist(real,paper,base){
    <tr><td></td><td class="r">Your build</td><td class="r">Real roster</td></tr>
    <tr><td>Average wins</td><td class="r">${real.avg.toFixed(1)}</td><td class="r">${base.avg.toFixed(1)}</td></tr>
    <tr><td>Made the playoffs</td><td class="r">${pctS(real.po)}</td><td class="r">${pctS(base.po)}</td></tr>
-   <tr><td>Won the Super Bowl</td><td class="r">${pctS(real.sb)}</td><td class="r">${pctS(base.sb)}</td></tr>
+   <tr><td>Won the championship</td><td class="r">${pctS(real.sb)}</td><td class="r">${pctS(base.sb)}</td></tr>
   </table></div>
   <p class="note">"On paper" uses each player's stats before 2022 (and before the deadline for trade targets), plus scheme fit and team needs, with no injuries. "Reality" uses what they actually did in 2022, with injuries. The real roster is Denver's actual moves (including selling Chubb), replayed the same way.</p>
   <div class="box"><b>Win distribution</b>
